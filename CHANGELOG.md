@@ -1,5 +1,19 @@
 # Ändringar i Sisyfos
 
+## 0.20.7
+
+Filformat 12, oförändrat. Inloggning, lösenord och nycklar fungerar som förut – det som ändras är vägen in för den som är ny.
+
+- **Startrutan med tre val:** *Jag har ett konto* (logga in), *Jag har en inbjudningskod* (skapa konto) och *Prova utan konto* (boken sparas bara på den här enheten – guiden för ny bok). Under valen: *Har du en bok som fil? Importera den …*. Ordet kryptering är borta ur startrutan och de vanliga texterna om kontot; tekniken beskrivs som förut i *Data och integritet*.
+- **Exemplet i ett eget fönster.** Exempelboken ligger inte längre bakom startrutan och laddas aldrig in som den egna boken. *Se hur det ser ut* (startrutan) och *Titta på exempelboken …* (menyn *Sisyfos* och Inställningar → Spara boken) öppnar den i ett fönster ovanpå, där man kan klicka runt fritt: ingenting sparas, inget skrivs till webbläsarens lagring, och inloggning, import och nycklar är spärrade. Bakom startrutan ligger i stället en tom platshållare (*Ingen bok än*) som inte sparas.
+- **Skapa konto som guide i tre steg** i stället för tre dialoger efter varandra, med stegräknare:
+  1. Inbjudningskod, e-postadress och vilken bok kontot börjar med – en tom bok, boken på enheten eller *Ta med en bok från fil* (.json, läggs in strax innan kontot skapas).
+  2. Lösenordet i ett riktigt formulär med e-postadressen som användarnamn (`autocomplete="username"`/`"new-password"`), så att Chrome och Safari kan föreslå ett starkt lösenord och spara det under adressen – med ett tips om just det.
+  3. Återställningsnyckeln: *Spara som PDF*, *Skriv ut …*, *Kopiera* och rådet att ta en skärmbild. ”Ingen – inte ens serverns ägare – kan återställa ditt lösenord. Nyckeln är din reserv.” Bekräftas med de fyra sista tecknen som förut; kontot skapas först då.
+  Går registreringen fel (t.ex. inbjudningskoden) kommer man tillbaka till steg 1 med felet, och nycklarna finns kvar – man rättar och trycker *Skapa kontot*. Har enheten redan nycklar (från en krypterad kopia) blir det två steg med det befintliga lösenordet. PDF:en med nyckeln heter efter kontot.
+
+Test: nya `konto_test.py` (startrutan, exemplet i eget fönster utan lagring, guiden med fil på dator och med tom bok och fel kod på iPad-storlek, inloggning från startrutan, ny bok utan konto, skärmbilder). `org_test.py`, `synk_test.py`, `webb_test.py`, `manad_test.py` och `faktura_test.py` följer de nya stegen; exempelboken som arbetsbok i testerna läggs in via provkroken (`?test`).
+
 ## 0.20.6
 
 Filformat 12, oförändrat. Inloggningen med lösenord är som förut – ingenting ändras för den som minns sitt lösenord.

@@ -66,3 +66,5 @@ jobs:
         run: python test/synk_test.py
       - name: Flytten – gamla och nya adressen
         run: python test/flytt_test.py
+      - name: Startrutan, exemplet i eget fönster och Skapa konto som guide
+        run: python test/konto_test.py

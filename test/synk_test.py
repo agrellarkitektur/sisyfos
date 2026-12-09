@@ -38,7 +38,8 @@ WEB_JS = """() => new Promise((res, rej) => { const r = indexedDB.open('sisyfos'
 
 def shell(page, text):
     page.wait_for_function("() => document.querySelector('.wel-v') || document.getElementById('quickIn')?.offsetParent")
-    if page.locator('.wel [data-act=welcomeSample]').count(): page.click('.wel [data-act=welcomeSample]'); page.wait_for_timeout(200)
+    # startrutan (0.20.7) har inget exempel att gå vidare till – testerna stänger den via provkroken (?test)
+    if page.locator('.wel-v').count(): page.evaluate('() => { SISYFOS.st.welcome = false; SISYFOS.render(); }'); page.wait_for_timeout(200)
     page.fill('#quickIn', text); page.wait_for_timeout(150); page.press('#quickIn', 'Enter'); page.wait_for_timeout(300)
 
 
@@ -91,8 +92,8 @@ def main():
 
             # A: konto med boken format 12
             shell(A, 'webb'); A.wait_for_selector('[data-act=webReg]'); A.click('[data-act=webReg]')
-            A.fill('#wInv', kod); A.fill('#wEmail', EMAIL); A.fill('#encPw', PW); A.fill('#encPw2', PW)
-            A.click('[data-act=webRegGo]'); A.wait_for_selector('.rk-key', timeout=30000)
+            A.fill('#wInv', kod); A.fill('#wEmail', EMAIL); A.click('#regGo'); A.fill('#encPw', PW); A.fill('#encPw2', PW)
+            A.click('#regGo'); A.wait_for_selector('.rk-key', timeout=30000)
             rk = A.inner_text('.rk-key').replace('\n', '').replace(' ', '')
             A.fill('#rkLast', rk[-4:]); A.click('[data-act=rkConfirm]'); vanta_synk(A, 30000)
             ok(True, 'A: konto skapat och boken synkad')

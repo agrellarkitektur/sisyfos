@@ -49,7 +49,8 @@ NYCKEL_JS = """async () => { const db = await new Promise(r => { const q = index
 def shell(page, text):
     # startrutan (0.17.2) döljer smartshell tills man valt hur man börjar
     page.wait_for_function("() => document.querySelector('.wel-v') || document.getElementById('quickIn')?.offsetParent")
-    if page.locator('.wel [data-act=welcomeSample]').count(): page.click('.wel [data-act=welcomeSample]'); page.wait_for_timeout(200)
+    # startrutan (0.20.7) har inget exempel att gå vidare till – testerna stänger den via provkroken (?test)
+    if page.locator('.wel-v').count(): page.evaluate('() => { SISYFOS.st.welcome = false; SISYFOS.render(); }'); page.wait_for_timeout(200)
     page.fill('#quickIn', text); page.wait_for_timeout(150); page.press('#quickIn', 'Enter'); page.wait_for_timeout(300)
 
 
@@ -93,7 +94,7 @@ def main():
             B = br.new_context(service_workers='block', accept_downloads=True).new_page()
             for pg in (A, B):
                 pg.on('pageerror', lambda e: fel.append('sidfel: ' + str(e)) or print('SIDFEL', e))
-                pg.goto(url); pg.wait_for_selector('#saveState')
+                pg.goto(url + '?test'); pg.wait_for_selector('#saveState')
 
             # --- A: importera en bok och skapa konto ---
             A.click('#brandBtn'); A.click('[data-act=importBook]')
@@ -101,13 +102,13 @@ def main():
             A.click('[data-act=doImport]'); A.wait_for_timeout(500)
             shell(A, 'webb'); A.wait_for_selector('[data-act=webReg]')
             A.click('[data-act=webReg]')
-            A.fill('#wInv', 'fel-kod'); A.fill('#wEmail', EMAIL); A.fill('#encPw', PW); A.fill('#encPw2', PW)
-            A.click('[data-act=webRegGo]'); A.wait_for_selector('.rk-key', timeout=20000)
+            A.fill('#wInv', 'fel-kod'); A.fill('#wEmail', EMAIL); A.click('#regGo'); A.fill('#encPw', PW); A.fill('#encPw2', PW)
+            A.click('#regGo'); A.wait_for_selector('.rk-key', timeout=20000)
             rk = A.inner_text('.rk-key').replace('\n', '').replace(' ', '')
             A.fill('#rkLast', rk[-4:]); A.click('[data-act=rkConfirm]')
             A.wait_for_function("() => /gäller inte/.test(document.querySelector('#encErr')?.textContent || '')", timeout=20000)
-            ok(True, 'fel inbjudningskod ger felmeddelande (krypteringen är ändå på)')
-            A.fill('#wInv', kod); A.fill('#wPw', PW); A.click('[data-act=webRegGo]')
+            ok(True, 'fel inbjudningskod ger felmeddelande (nycklarna är kvar – tillbaka i steg 1)')
+            A.fill('#wInv', kod); A.click('#regGo')
             vanta_synk(A)
             d = bok(A)
             ok(d['web']['rev'] == 1 and d['web']['email'] == EMAIL, f"A: konto skapat och boken sparad (version {d['web']['rev']})")
@@ -208,12 +209,12 @@ def main():
             shell(B, 'webb'); B.click('[data-act=webOut]'); B.check('input[name=wOut][value=wipe]'); B.click('[data-act=webOutGo]')
             B.wait_for_load_state('load'); B.wait_for_selector('#saveState'); B.wait_for_timeout(800)
             ls = B.evaluate('() => Object.keys(localStorage).filter(k => k.startsWith("sisyfos.bok"))')
-            ok('Exempel' in B.inner_text('#bookName'), f'B: allt borttaget, exempelboken visas ({ls})')
+            ok(B.locator('.wel-v').count() == 1 and 'Ingen bok än' in B.inner_text('#bookName'), f'B: allt borttaget, startrutan visas ({ls})')
 
             # --- 0.20.6: C (ny enhet, aldrig inloggad) har glömt lösenordet och använder återställningsnyckeln ---
             C = br.new_context(service_workers='block', accept_downloads=True).new_page()
             C.on('pageerror', lambda e: fel.append('sidfel: ' + str(e)) or print('SIDFEL', e))
-            C.goto(url); C.wait_for_selector('#saveState')
+            C.goto(url + '?test'); C.wait_for_selector('#saveState')
             shell(C, 'webb'); C.click('[data-act=webLogin]'); C.fill('#wEmail', EMAIL); C.click('[data-act=webRecover]')
             ok(C.input_value('#wEmail') == EMAIL, 'C: återställningsrutan tar med e-postadressen')
             fel_rk = ('0' if rk[0] != '0' else '1') + rk[1:]

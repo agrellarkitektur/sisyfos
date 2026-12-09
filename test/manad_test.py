@@ -92,9 +92,9 @@ with sync_playwright() as p:
     # Startrutan
     ctx, pg, js = starta(b)
     ok(pg.locator('.wel').count() == 1 and pg.locator('#shDock.sh-wel').count() == 1, 'startrutan visas utan bok (smartshell dold)')
-    ok(all(pg.locator(f'.wel [data-act={a}]').count() == 1 for a in ('webLogin', 'importBook', 'askNew', 'welcomeSample')), 'startrutans val: logga in, öppna fil, ny bok, exempelboken')
+    ok(all(pg.locator(f'.wel [data-act={a}]').count() == 1 for a in ('webLogin', 'webReg', 'askNew', 'importBook', 'welcomeSample')), 'startrutans val: konto, inbjudningskod, prova utan konto, importera, exemplet')
     pg.click('.wel [data-act=welcomeSample]'); pg.wait_for_timeout(300)
-    ok(pg.locator('.wel').count() == 0 and pg.locator('#quickIn').is_visible(), 'Titta på exempelboken visar tidboken')
+    ok(pg.locator('#dlg.demo:not([hidden]) iframe').count() == 1 and pg.locator('.wel').count() == 1, 'exemplet öppnas i ett eget fönster, startrutan kvar bakom')
     ctx.close()
     ctx, pg, js = starta(b)
     pg.click('.wel [data-act=importBook]'); pg.wait_for_timeout(300)

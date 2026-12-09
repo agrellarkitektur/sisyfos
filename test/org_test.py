@@ -43,7 +43,8 @@ def bok(page):
 def shell(page, text):
     # startrutan (0.17.2) döljer smartshell tills man valt hur man börjar
     page.wait_for_function("() => document.querySelector('.wel-v') || document.getElementById('quickIn')?.offsetParent")
-    if page.locator('.wel [data-act=welcomeSample]').count(): page.click('.wel [data-act=welcomeSample]'); page.wait_for_timeout(200)
+    # startrutan (0.20.7) har inget exempel att gå vidare till – testerna stänger den via provkroken (?test)
+    if page.locator('.wel-v').count(): page.evaluate('() => { SISYFOS.st.welcome = false; SISYFOS.render(); }'); page.wait_for_timeout(200)
     page.fill('#quickIn', text); page.wait_for_timeout(150); page.press('#quickIn', 'Enter'); page.wait_for_timeout(300)
 
 
@@ -62,14 +63,15 @@ def synka(page, rx='Synkad'):
 def konto(page, kod, email, pw, ny=True):
     """Skapa konto: ny = krypteringen slås på samtidigt (återställningsnyckeln bekräftas)"""
     shell(page, 'webb'); page.wait_for_selector('[data-act=webReg]'); page.click('[data-act=webReg]')
-    page.fill('#wInv', kod); page.fill('#wEmail', email)
+    # guiden (0.20.7): 1 kod och e-post → 2 lösenord → 3 återställningsnyckeln
+    page.fill('#wInv', kod); page.fill('#wEmail', email); page.click('#regGo')
     if ny:
-        page.fill('#encPw', pw); page.fill('#encPw2', pw); page.click('[data-act=webRegGo]')
+        page.fill('#encPw', pw); page.fill('#encPw2', pw); page.click('#regGo')
         page.wait_for_selector('.rk-key', timeout=20000)
         rk = page.inner_text('.rk-key').replace('\n', '').replace(' ', '')
         page.fill('#rkLast', rk[-4:]); page.click('[data-act=rkConfirm]')
     else:
-        page.fill('#wPw', pw); page.click('[data-act=webRegGo]')
+        page.fill('#wPw', pw); page.click('#regGo')
 
 
 def logga_in(page, email, pw):
@@ -126,7 +128,7 @@ def main():
             A, A2, N = (br.new_context(service_workers='block', accept_downloads=True).new_page() for _ in range(3))
             for namn, pg in (('A', A), ('A2', A2), ('N', N)):
                 pg.on('pageerror', lambda e, n=namn: fel.append(f'sidfel {n}: {e}') or print('SIDFEL', n, e))
-                pg.goto(url); pg.wait_for_selector('#saveState')
+                pg.goto(url + '?test'); pg.wait_for_selector('#saveState')
                 pg.evaluate(TOAST_JS)
 
             # --- Admin: en egen bok på webben, på två enheter ---
@@ -174,7 +176,7 @@ def main():
             vanta(N, 'Väntar på att admin')
             wn = bok(N)
             ok(wn['web']['org'] == oid and wn['web']['pid'] == anna['id'] and wn['web']['role'] == 'member' and wn['keys']['pid'] == anna['id'], 'N: Anna är medarbetare och har nycklar för sin person')
-            ok('Exempel' in N.inner_text('#bookName'), 'N: exempelboken visas medan hon väntar')
+            ok('Ingen bok än' in N.inner_text('#bookName'), 'N: tom platshållare (ingen bok än) medan hon väntar')
 
             # --- Admin tar in Anna ---
             synka(A)
@@ -236,7 +238,7 @@ def main():
             ok('togs bort' not in t and 'Ändrat på två' not in A.inner_text('body'), 'inga falska besked om borttagna ändringar eller krockar')
 
             # --- Anna på en ny enhet: samma nyckel ---
-            N2 = br.new_context(service_workers='block').new_page(); N2.goto(url); N2.wait_for_selector('#saveState')
+            N2 = br.new_context(service_workers='block').new_page(); N2.goto(url + '?test'); N2.wait_for_selector('#saveState')
             logga_in(N2, EMAIL_N, PW_N)
             tills(lambda: bok(N2)['bok']['session']['personId'] == anna['id']); vanta(N2, 'Synkad')
             ok(bok(N2)['keys']['fp'] == wn['keys']['fp'] and 'Ritade fasad' in json.dumps(bok(N2)['bok']['logs'], ensure_ascii=False), 'N2: Annas andra enhet har samma nyckel och hennes tid')

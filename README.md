@@ -22,7 +22,7 @@ Tidrapport och projektdagbok för en- och fåmansföretag. Körs i webbläsaren,
 
 ## Prova
 
-Öppna **https://tidfull.se/** (tidigare agrellarkitektur.se/sisyfos/, se *Flytten* nedan). Första gången väljer du hur du börjar: *Logga in och synka* (boken finns redan på webben), *Öppna en bok från fil* eller *Starta en ny bok*. Vill du bara se hur det fungerar finns *Titta på exempelboken* under valen – och i menyn *Sisyfos*.
+Öppna **https://tidfull.se/** (tidigare agrellarkitektur.se/sisyfos/, se *Flytten* nedan). Första gången väljer du hur du börjar: *Jag har ett konto* (logga in), *Jag har en inbjudningskod* (skapa ett konto i tre steg) eller *Prova utan konto* (boken sparas bara på enheten). En bok som fil importerar du med länken under valen. Vill du bara se hur det fungerar öppnar *Se hur det ser ut* exempelboken i ett eget fönster – där sparas ingenting, och den blandas aldrig ihop med din egen bok (också i menyn *Sisyfos*).
 
 I tidboken finns vyerna Månad, Vecka och Dag. I **månadsvyn** markerar du ett projekt genom att klicka på dess rad under kalendern (raden öppnar också smartmenyn med dagbok och hantering); projektets uppgifter fälls ut och kan markeras för sig, och *+ Projekt eller uppgift* markerar ett projekt utan tid i månaden. Klickar du sedan på en dag öppnas samma smartmeny som i veckan – timmar, snabbval och anteckning, med uppgifterna som knappar.
 
@@ -223,7 +223,7 @@ Som grund för flera personer i samma bok krypteras boken sedan 0.16.0 i **delar
 
 Sedan 0.13.0 kan boken sparas **krypterad på servern** där Sisyfos ligger, så att du når den från flera enheter – telefonen och datorn. Under *Inställningar → Spara boken → Spara på webben*:
 
-- **Skapa konto** med en inbjudningskod, din e-postadress och ett lösenord. Är krypteringen inte på slås den på samtidigt, och du får en återställningsnyckel att skriva ut. Är den på loggar du in med krypteringens lösenord.
+- **Skapa konto** – en guide i tre steg (0.20.7): inbjudningskod, e-postadress och vilken bok kontot börjar med (tom, den på enheten eller en fil); lösenordet (låt gärna webbläsaren föreslå och spara det); återställningsnyckeln att spara som PDF, skriva ut eller ta en skärmbild av. Har enheten redan nycklar från en krypterad kopia används samma lösenord och nyckel.
 - **Logga in** på en annan enhet med e-postadressen och lösenordet. Boken hämtas och låses upp där. Finns redan en annan bok i webbläsaren frågar Sisyfos om den ska ersättas eller slås ihop med boken på webben.
 - **Synk.** Varje ändring skickas krypterad några sekunder efter att den sparats, och boken hämtas vid start, när fönstret får fokus och när nätet kommer tillbaka. Utan nät fortsätter du som vanligt; ändringarna skickas när nätet finns. Sparindikatorn uppe till höger visar läget (*Synkad 10:42*, *Synkar …*, *Offline …*).
 - **Två enheter samtidigt.** Har boken ändrats på båda sedan förra synken slås ändringarna ihop: tidposter, projekt, kunder och anteckningar från båda kommer med. Har samma sak ändrats olika på båda behålls den här enhetens version, och en dialog låter dig välja den andra enhetens i stället. En ögonblicksbild tas före sammanslagningen.

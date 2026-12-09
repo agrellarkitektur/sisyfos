@@ -31,9 +31,9 @@ with sync_playwright() as p:
     pg = ctx.new_page(); js = []
     pg.on('pageerror', lambda e: js.append(str(e)))
     pg.clock.install(time='2026-11-04T10:00:00')
-    pg.goto(URL); pg.wait_for_timeout(800)
-    pg.click('#brandBtn'); pg.click('[data-act=askSample]'); pg.wait_for_timeout(300)
-    pg.locator('button:has-text("Ladda exempel")').last.click(); pg.wait_for_timeout(600)
+    pg.goto(URL + '?test'); pg.wait_for_timeout(800)
+    # exempelboken som arbetsbok (0.20.7: appen visar den bara i ett eget fönster) – via provkroken
+    pg.evaluate("() => SISYFOS.replaceBook(SISYFOS.sampleBook(), null)"); pg.wait_for_timeout(600)
 
     # OCR-numren (Luhn) – samma som bankgirots exempel 1234567 → 12345674
     pg.click('.rail [data-page=installningar]'); pg.wait_for_timeout(300)

@@ -1202,7 +1202,14 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .wel-ch{display:grid;gap:10px}.wel-c{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px 18px;border:1px solid var(--rule);border-radius:12px;background:var(--chrome);color:var(--ink);cursor:pointer;font:inherit}
 .wel-c:hover,.wel-c:focus-visible{border-color:var(--accent,var(--ink));background:color-mix(in srgb,var(--accent,var(--ink)) 5%,var(--chrome))}
 .wel-c svg{width:22px;height:22px;flex:none;margin-top:2px}.wel-c .r-text{display:flex;flex-direction:column;gap:3px}.wel-c b{font-size:15.5px}.wel-c .r-text span{color:var(--muted);font-size:13px;line-height:1.45}
-.wel-more{margin:18px 0 6px;font-size:13.5px}.wel-move{margin:14px 0 0;line-height:1.5}.wel .linkish{font-size:inherit}
+.wel-more{margin:18px 0 6px;font-size:13.5px}
+.dlg.reg{width:min(600px,calc(100vw - 24px))}.rg-steps .rg-count{margin-left:auto;font-variant-numeric:tabular-nums}.rg-tip .txt{line-height:1.45}.rg-shot{color:var(--ink)!important}
+#regUser[readonly]{background:var(--paper);color:var(--muted)}
+@media (max-width:560px){.rg-steps .rg-count{display:none}}.wel-foot{margin-top:18px}
+.dlg.demo:not([hidden]){display:flex;flex-direction:column;width:min(1320px,calc(100vw - 24px));height:calc(100vh - 32px);padding:10px 12px 12px}
+.demo-head{display:flex;align-items:center;gap:12px;padding:0 2px 10px}.demo-head h2{margin:0;white-space:nowrap}.demo-head .muted{flex:1;line-height:1.35}
+.demo-fr{flex:1;width:100%;min-height:0;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}
+@media (max-width:560px){.dlg.demo:not([hidden]){width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:8px}.demo-head .muted{font-size:11.5px}}.wel-move{margin:14px 0 0;line-height:1.5}.wel .linkish{font-size:inherit}
 .mtab tr.m-prow,.mtab tr.m-trow{cursor:pointer}.mtab tr.m-prow:hover td,.mtab tr.m-trow:hover td{background:color-mix(in srgb,var(--pc) 6%,transparent)}
 .mtab tr.m-trow td:first-child{padding-left:22px}.mt-b{font-size:12.5px}.mt-b .tdot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--pc);flex:none}
 .mtab tr.m-trow.on .tdot{background:var(--pc)}.m-add{margin-top:6px}.mfocus .mf-tip{font-weight:400}
@@ -1310,7 +1317,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 /* ───────────── Hjälpfunktioner ───────────── */
 const FORMAT = 'sisyfos', FORMAT_VERSION = 12, KEY = 'sisyfos.bok';
-const APP_VERSION = '0.20.6', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
+const APP_VERSION = '0.20.7', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
+/* Exemplet (0.20.7) körs i ett eget fönster (en iframe med ?exempel): exempelboken i minnet, ingen lagring, ingen
+   synk, inga konton – så att man aldrig blandar ihop exemplet med sin egen bok. */
+const DEMO = /[?&]exempel\b/.test(location.search);
 { const v = document.querySelector('#alfaBtn .v-num'); if (v) v.textContent = APP_VERSION; } // knappen följer alltid APP_VERSION
 /* Var appen ligger (0.20.5): tidfull.se, egen server hos one.com. agrellarkitektur.se/sisyfos (webbhotell hos
    Loopia) finns inte längre – hela datamappen flyttades till den nya servern, så konton, böcker och organisationer
@@ -1794,7 +1804,7 @@ function devLoad() {
   if (!d?.id) devStore();
   return DEV;
 }
-function devStore() { if (DEV) try { localStorage.setItem(DEVK, JSON.stringify(DEV)); } catch (_) {} }
+function devStore() { if (DEV && !DEMO) try { localStorage.setItem(DEVK, JSON.stringify(DEV)); } catch (_) {} }
 const devId = () => devLoad().id;
 function devAttach(b) {
   const D = devLoad(), p = b?.prefs; if (!p) return;
@@ -2602,7 +2612,7 @@ document.addEventListener('contextmenu', ev => { if (DRAG.p?.touch) ev.preventDe
    och autospar till en vald mapp på datorn (Chrome/Edge på dator). Inget lämnar datorn. */
 const DB_NAME = 'sisyfos', SNAP_DAILY = 14, SNAP_EVENT = 12;
 let db = null, saveT, dirT, lastRaw = null;
-const bc = 'BroadcastChannel' in window ? new BroadcastChannel('sisyfos') : null;
+const bc = !DEMO && 'BroadcastChannel' in window ? new BroadcastChannel('sisyfos') : null;
 const tabId = uid();
 function idbOpen() {
   return new Promise((res, rej) => {
@@ -2627,11 +2637,13 @@ const kvDel = k => idb('kv', 'readwrite', os => os.delete(k));
 // Metadata om lagringen (inte en del av boken): senaste säkerhetskopia, påminnelser, mapp
 st.meta = {};
 function metaSet(patch) {
-  Object.assign(st.meta, patch);
+  Object.assign(st.meta, patch); if (DEMO) return;
   if (db) kvSet('meta', st.meta).catch(() => {});
   else try { localStorage.setItem(KEY + '.meta', JSON.stringify(st.meta)); } catch (_) {}
 }
 const isExample = () => !!R()?.book?.example;
+// Bakom startrutan (0.20.7): en tom bok som räknas som exempel (sparas inte, skickas inte till webben) men inte visar något
+function placeholderBook() { const b = emptyBook(); Object.assign(b.register.book, { name: 'Ingen bok än', example: true, placeholder: true }); return b; }
 
 function save() {
   AGG = null; devStore();
@@ -2641,7 +2653,7 @@ function save() {
 }
 // Skriver direkt (även vid pagehide). localStorage synkront, IndexedDB asynkront.
 function writeNow() {
-  if (st.noSave) return;
+  if (st.noSave || DEMO) return;
   const raw = JSON.stringify(S), at = new Date().toISOString();
   if (raw === lastRaw && !st.saveErr) { st.saved = new Date(); renderSave(); return; }
   const prev = lastRaw; lastRaw = raw;
@@ -2675,6 +2687,7 @@ bc && (bc.onmessage = async ev => {
 });
 
 async function load() {
+  if (DEMO) { S = migrate(sampleBook()); derive(); st.welcome = false; return; }
   const cand = [];
   try {
     db = await idbOpen();
@@ -2700,7 +2713,7 @@ async function load() {
     st.loadErr = errs[0] || 'okänt fel'; st.noSave = true; st.badRaw = cand[0].raw;
     try { localStorage.setItem(KEY + '.reserv', cand[0].raw); } catch (_) {}
   }
-  S = d || migrate(sampleBook());
+  S = d || migrate(st.loadErr ? sampleBook() : placeholderBook());
   derive();
   st.welcome = !st.loadErr && !st.newer && (!used || isExample()) && !webOn();
   lastRaw = used && !used.migrated && used.src === 'idb' ? used.raw : null;
@@ -2715,11 +2728,12 @@ async function load() {
 
 function renderSave() {
   const el = $('#saveState'); if (!el) return;
+  if (DEMO) { el.classList.remove('err', 'warn'); el.dataset.act = 'demoInfo'; $('.t', el).textContent = 'Exempel – sparas inte'; el.title = 'Exempelboken sparas inte'; renderStatus(); return; }
   const dir = st.dir, dirBad = dir && !dir.ok;
   const ws = !st.noSave && !st.saveErr && !dirBad ? webSaveText() : null;
   if (ws) {
     el.classList.toggle('err', ws[1] === 'err'); el.classList.toggle('warn', ws[1] === 'warn'); el.dataset.act = 'webGo';
-    $('.t', el).textContent = ws[0]; el.title = 'Boken sparas här och krypterad på webben – inställningar'; renderStatus(); return;
+    $('.t', el).textContent = ws[0]; el.title = 'Boken sparas här och i ditt konto – inställningar'; renderStatus(); return;
   }
   el.classList.toggle('err', !!st.saveErr || !!st.noSave);
   el.classList.toggle('warn', !st.saveErr && !!dirBad);
@@ -3155,8 +3169,8 @@ async function decParts(file, master, opt) {
 
 /* Återställningsnyckeln som PDF att skriva ut, med QR-kod */
 function rkPdf(rk) {
-  const doc = makeDoc('Återställningsnyckel', `Sisyfos · ${R().book.name}`), { pdf } = doc;
-  pdfFacts(doc, [['Bok', R().book.name || '–'], ['Skapad', dLong(today())], ['Gäller', 'Krypterade kopior av boken – och senare boken på webben'], ['Nyckelns id', st.encNew?.vault.id || st.enc?.vault.id || '–']]);
+  const em = st.encNew?.web?.email, doc = makeDoc('Återställningsnyckel', `Sisyfos · ${em || R().book.name}`), { pdf } = doc;
+  pdfFacts(doc, [em ? ['Konto', `${em} på ${SITE.ours ? SITE.host : location.host}`] : ['Bok', R().book.name || '–'], ['Skapad', dLong(today())], ['Gäller', em ? 'Kontot – för att välja ett nytt lösenord om du har glömt det – och krypterade kopior av boken' : 'Krypterade kopior av boken – och senare boken på webben'], ['Nyckelns id', st.encNew?.vault.id || st.enc?.vault.id || '–']]);
   pdfH2(doc, 'Nyckeln');
   doc.ensure(190);
   const top = doc.y, B = qrMatrix('SISYFOS ' + rk), N = B.length, mod = 4, q = 4 * mod, size = N * mod + 2 * q, qx = doc.x + doc.w - size;
@@ -3548,7 +3562,7 @@ function webSectionHtml() {
   if (!srv && !webOn()) return h + `<p class="muted small">Kontrollerar servern …</p>`;
   if (srv?.err && !webOn() && !w?.expired) return h + `<p class="muted small">Servern för lagring på webben svarar inte här: ${esc(srv.err)} Den finns där Sisyfos ligger på ${SITE.ours ? SITE.host : NEW_HOST} – eller på ett eget webbhotell med filen api.php bredvid appen.</p>`;
   if (!webOn()) {
-    h += `<p class="muted small">Spara boken <b>krypterad</b> på servern där Sisyfos ligger, så når du den från flera enheter – telefonen och datorn. Boken krypteras på enheten innan den skickas; servern ser din e-postadress och en krypterad fil, aldrig innehållet. ${st.enc ? 'Du loggar in med krypteringens lösenord.' : 'Krypteringen slås på när du skapar kontot.'} Under testperioden krävs en inbjudningskod. <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p>`;
+    h += `<p class="muted small">Med ett konto sparas boken också på servern där Sisyfos ligger, så når du den från alla dina enheter – telefonen, plattan och datorn. Servern ser din e-postadress men aldrig vad som står i boken. Under testperioden krävs en inbjudningskod. <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p>`;
     if (w?.expired) h += `<p class="small"><span class="neg">Inloggningen för ${esc(w.email)} har gått ut.</span> Logga in igen – ändringar som inte har synkats slås ihop med boken på webben.</p>`;
     h += `<div class="btn-row"><button class="btn primary" data-act="webLogin">${ic('lock')}Logga in …</button><button class="btn" data-act="webReg">Skapa konto …</button></div>`;
   } else {
@@ -3565,7 +3579,7 @@ function webSectionHtml() {
 /* ── Dialoger: logga in, skapa konto, logga ut, radera, tidigare versioner, krock, admin ── */
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function webLoginDlg(email = st.web?.email || '') {
-  openDlg(`<h2 id="dlgTitle">Logga in på webben</h2><p>Logga in med e-postadressen och lösenordet för ditt Sisyfos-konto. Boken hämtas och låses upp på den här enheten.</p>
+  openDlg(`<h2 id="dlgTitle">Logga in</h2><p>Logga in med e-postadressen och lösenordet för ditt Sisyfos-konto. Boken hämtas till den här enheten.</p>
    <div class="form"><div class="fld full"><label for="wEmail">E-postadress</label><input type="email" id="wEmail" autocomplete="username" value="${esc(email)}"></div><div class="fld full"><label for="wPw">Lösenord</label><input type="password" id="wPw" autocomplete="current-password" data-enter="webLoginGo"></div>
    <div class="fld full"><button type="button" class="linkish" data-act="webRecover">Glömt lösenordet? Använd återställningsnyckeln</button></div><div class="err fld full" id="encErr"></div></div>
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="webLoginGo">${ic('lock')}Logga in</button></div>`);
@@ -3582,22 +3596,96 @@ function webRecoverDlg(email = '') {
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="webRecoverGo">${ic('lock')}Byt lösenord och logga in</button></div>`);
   $(email ? '#ulRk' : '#wEmail')?.focus();
 }
+/* Skapa konto som guide (0.20.7) i stället för tre dialoger efter varandra. Samma dialog, ett steg i taget:
+   1 inbjudningskod, e-post och vilken bok kontot börjar med (tom, boken här eller en fil); 2 lösenordet – i ett riktigt
+   formulär med e-postadressen som användarnamn, så att webbläsaren kan föreslå och spara det; 3 återställningsnyckeln.
+   Kontot skapas först när nyckeln är bekräftad. Finns nycklar redan på enheten (st.enc) blir det två steg med det
+   befintliga lösenordet. Går registreringen fel (t.ex. koden) behålls nycklarna och man rättar i steg 1. */
+const regSteps = () => st.enc && !st.reg?.keys ? ['Konto', 'Lösenord'] : ['Konto', 'Lösenord', 'Återställningsnyckel'];
 function webRegDlg(msg, pre = {}) {
-  const e = st.enc;
-  openDlg(`<h2 id="dlgTitle">Skapa konto på webben</h2><p>Boken sparas krypterad på servern där Sisyfos ligger och kan öppnas från dina andra enheter.${e ? ' Du loggar in med samma lösenord som krypteringen.' : ' Krypteringen slås på samtidigt – du får en återställningsnyckel att skriva ut.'}</p>
-   <div class="form"><div class="fld full"><label for="wInv">Inbjudningskod${REQ}</label><input id="wInv" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" value="${esc(pre.invite || '')}"></div>
-   <div class="fld full"><label for="wEmail">E-postadress${REQ}</label><input type="email" id="wEmail" autocomplete="username" value="${esc(pre.email || '')}"></div>
-   ${e ? `<div class="fld full"><label for="wPw">Krypteringens lösenord${REQ}</label><input type="password" id="wPw" autocomplete="current-password" data-enter="webRegGo"></div>` : `<div class="fld full"><label for="encPw">Lösenord${REQ}</label><input type="password" id="encPw" autocomplete="new-password"></div><div class="fld full"><label for="encPw2">Samma lösenord igen${REQ}</label><input type="password" id="encPw2" autocomplete="new-password" data-enter="webRegGo"></div><div class="fld full">${pwHint()}</div>`}
-   <div class="fld full"><p class="muted small">E-postadressen är ditt användarnamn. Den används för inloggningen och för att nå dig om tjänsten ändras eller avvecklas – inget annat.</p></div><div class="err fld full" id="encErr">${msg ? esc(msg) : ''}</div></div>
-   <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="webRegGo">Skapa konto</button></div>`);
+  st.encNew = null;
+  st.reg = { step: 1, invite: pre.invite || '', email: pre.email || '', src: isExample() ? 'empty' : 'here', book: null, fileName: '', err: msg || '', keys: pre.keys || null };
+  regRender();
+}
+function regRender() {
+  const g = st.reg; if (!g) return;
+  const steps = regSteps(), s = g.step, done = i => i + 1 < s || (g.keys && i > 0);
+  let h = `<div class="wz-head"><h2 id="dlgTitle">Skapa konto</h2><ol class="wz-steps rg-steps" aria-label="Steg ${s} av ${steps.length}">${steps.map((t, i) => `<li class="${i + 1 === s ? 'on' : done(i) ? 'done' : ''}"><span>${done(i) ? ic('check') : i + 1}</span>${t}</li>`).join('')}<li class="rg-count">Steg ${s} av ${steps.length}</li></ol></div>`;
+  const foot = (go, back) => `<div class="err fld full" id="encErr">${esc(g.err || '')}</div><div class="dlg-foot fld full">${back ? `<button type="button" class="btn ghost" data-act="regBack" style="margin-right:auto">${ic('left')}Tillbaka</button>` : ''}<button type="button" class="btn ghost" data-act="closeDlg">Avbryt</button>${go}</div>`;
+  if (s === 1) {
+    const opts = isExample() ? [['empty', 'Börja med en tom bok', 'Du lägger till företaget, kunder och projekt efter hand'], ['file', 'Ta med en bok från fil', 'En kopia (.json) som du sparat tidigare, t.ex. från en annan enhet']]
+      : [['here', 'Boken på den här enheten', esc(R().book.name)], ['file', 'En bok från fil', 'Ersätter boken på den här enheten']];
+    h += `<form class="form" id="regForm" data-go="${g.keys ? 'webRegGo' : 'regNext'}" novalidate><p class="fld full">Med ett konto sparas boken på ${esc(SITE.ours ? SITE.host : 'servern')}, och du når den från alla dina enheter – datorn, telefonen och plattan. Under testperioden behövs en inbjudningskod.</p>
+      <div class="fld full"><label for="wInv">Inbjudningskod${REQ}</label><input id="wInv" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" value="${esc(g.invite)}"></div>
+      <div class="fld full"><label for="wEmail">E-postadress${REQ}</label><input type="email" id="wEmail" name="email" autocomplete="email" value="${esc(g.email)}"><span class="fld-hint">Blir ditt användarnamn. Används bara för inloggningen och för att nå dig om tjänsten ändras.</span></div>
+      ${g.keys ? '' : `<div class="fld full"><span class="lbl">Vilken bok ska kontot börja med?</span><div class="wz-opts">${opts.map(([v, t, sub]) => `<label class="wz-opt"><input type="radio" name="regSrc" value="${v}" ${g.src === v ? 'checked' : ''}><span><b>${t}</b><small>${sub}</small></span></label>`).join('')}</div></div>
+      <div class="fld full" id="regFileF" ${g.src === 'file' ? '' : 'hidden'}><div class="file-pick"><label class="btn sm">${ic('import')}Välj fil …<input type="file" id="regFile" accept=".json,application/json"></label><span class="file-name${g.fileName ? ' on' : ''}" id="regFileName">${g.fileName ? esc(g.fileName) : 'Ingen fil vald'}</span></div><span class="fld-hint">En krypterad kopia (.sisyfos) öppnar du först med <i>Importera bok</i> – välj sedan <i>Boken på den här enheten</i> här.</span></div>`}
+      ${foot(g.keys ? `<button class="btn primary" type="submit" id="regGo">${ic('check')}Skapa kontot</button>` : `<button class="btn primary" type="submit" id="regGo">Nästa${ic('right')}</button>`)}</form>`;
+  } else if (s === 2 && st.enc) {
+    h += `<form class="form" id="regForm" data-go="webRegGo" novalidate><p class="fld full">Den här enheten har redan ett lösenord och en återställningsnyckel – från en krypterad kopia du gjort tidigare. Kontot använder samma, så du behöver ingen ny nyckel.</p>
+      <div class="fld full"><label for="regUser">E-postadress (användarnamn)</label><input type="email" id="regUser" name="username" autocomplete="username" value="${esc(g.email)}" readonly></div>
+      <div class="fld full"><label for="wPw">Lösenordet${REQ}</label><input type="password" id="wPw" name="password" autocomplete="current-password"></div>
+      ${foot(`<button class="btn primary" type="submit" id="regGo">${ic('check')}Skapa kontot</button>`, true)}</form>`;
+  } else if (s === 2) {
+    h += `<form class="form" id="regForm" data-go="webRegGo" novalidate><p class="fld full">Välj ett lösenord. Du loggar in med e-postadressen och lösenordet på dina andra enheter.</p>
+      <div class="fld full"><label for="regUser">E-postadress (användarnamn)</label><input type="email" id="regUser" name="username" autocomplete="username" value="${esc(g.email)}" readonly></div>
+      <div class="fld full"><label for="encPw">Lösenord${REQ}</label><input type="password" id="encPw" name="new-password" autocomplete="new-password"></div>
+      <div class="fld full"><label for="encPw2">Samma lösenord igen${REQ}</label><input type="password" id="encPw2" name="new-password2" autocomplete="new-password"></div>
+      <div class="alert soft fld full rg-tip">${ic('bolt')}<div class="txt"><b>Låt webbläsaren föreslå ett starkt lösenord och spara det.</b> Tryck i lösenordsfältet och välj förslaget – då sparas det under ${esc(location.hostname || 'den här adressen')} och fylls i nästa gång. Kontrollera gärna efteråt att det finns i lösenordshanteraren (på iPhone och iPad: Inställningar → Lösenord).</div></div>
+      <p class="small muted fld full">Minst ${PW_MIN} tecken om du skriver själv – ett par ovanliga ord med mellanslag går bra.</p>
+      ${foot(`<button class="btn primary" type="submit" id="regGo">Nästa${ic('right')}</button>`, true)}</form>`;
+  } else {
+    const rk = st.encNew?.rk || '';
+    h += `<p><b>Ingen – inte ens serverns ägare – kan återställa ditt lösenord. Nyckeln är din reserv.</b> Med den väljer du ett nytt lösenord om du glömmer det. Den visas bara nu.</p>
+     <div class="rk-box">${rkQrSvg(rk)}<div class="rk-txt"><code class="rk-key">${rk.split('-').map(x => `<span>${x}</span>`).join('')}</code><div class="btn-row"><button class="btn primary" data-act="rkPdf">${ic('export')}Spara som PDF</button><button class="btn" data-act="rkPrint">${ic('report')}Skriv ut …</button><button class="btn ghost" data-act="rkCopy">${ic('copy')}Kopiera</button></div></div></div>
+     <p class="small rg-shot">Spara den på minst ett sätt: skriv ut PDF:en eller <b>ta en skärmbild</b> nu. Förvara den där du har viktiga papper – inte bara på den här enheten.</p>
+     <div class="form"><div class="fld full"><label for="rkLast">Skriv de fyra sista tecknen i nyckeln för att bekräfta att du har sparat den${REQ}</label><input id="rkLast" class="mono" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" data-enter="rkConfirm"></div>
+     ${foot(`<button class="btn primary" data-act="rkConfirm">${ic('check')}Klart – skapa kontot</button>`, true)}</div>`;
+  }
+  openDlg(h, 'wide wiz reg');
+  const f = s === 1 ? (g.invite ? (g.email ? null : '#wEmail') : '#wInv') : s === 2 ? (st.enc ? '#wPw' : '#encPw') : '#rkLast';
+  if (f) $(f)?.focus();
+}
+// Steg 1: läs och kontrollera fälten (false = fel visas i dialogen)
+function regCollect1() {
+  const g = st.reg, err = $('#encErr'); err.textContent = ''; g.err = '';
+  g.invite = $('#wInv').value.trim(); g.email = $('#wEmail').value.trim().toLowerCase();
+  if (!g.invite) { err.textContent = 'Skriv inbjudningskoden.'; $('#wInv').focus(); return false; }
+  if (!emailOk(g.email)) { err.textContent = 'E-postadressen ser inte rätt ut.'; $('#wEmail').focus(); return false; }
+  if (!g.keys && g.src === 'file' && !g.book) { err.textContent = g.fileErr || 'Välj filen med boken – eller välj att börja med en tom bok.'; return false; }
+  return true;
+}
+async function regFilePick(f) {
+  const g = st.reg; if (!g || !f) return;
+  g.book = null; g.fileErr = ''; g.fileName = f.name;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j?.format === ENC_FORMAT) throw new Error('Det här är en krypterad kopia. Öppna den först med Importera bok och välj sedan Boken på den här enheten.');
+    const b = migrate(j); g.book = j; g.fileName = `${f.name} – ${b.register?.book?.name || 'bok'}`;
+  } catch (e) { g.fileErr = e instanceof SyntaxError ? 'Filen är inte en bok från Sisyfos.' : e.message; }
+  const n = $('#regFileName'); if (n) { n.textContent = g.fileName; n.classList.add('on'); }
+  const err = $('#encErr'); if (err) err.textContent = g.fileErr || '';
+}
+// En bok från fil läggs in strax innan kontot skapas (så att den är den som skickas). En tom bok i stället för
+// platshållaren skapas först när kontot finns och inte hör till en organisation (webRegister).
+function regApplyBook() {
+  const g = st.reg; if (!g || g.applied) return; g.applied = true;
+  if (g.src === 'file' && g.book) replaceBook(g.book, 'Före import');
+}
+function regFail(msg, keys) {
+  const g = st.reg || { src: 'here' };
+  st.reg = { ...g, step: 1, keys: keys || g.keys, err: `${msg} Rätta och tryck Skapa kontot igen – lösenordet${keys || g.keys ? ' och nyckeln' : ''} är redan klart.` };
+  regRender();
 }
 async function webRegister(o) {
   const r = await api('register', { body: { invite: o.invite, email: o.email, login: o.login, vault: vaultPublic(o.vault), device: devName(), ...(o.proof ? { proof: o.proof } : {}) }, noAuth: true });
   if (!st.enc || st.enc.vault.id !== o.vault.id || !st.enc.key) await encStore(o.vault, o.key);
   await webStore({ email: r.email, token: r.token, rev: 0, saved: null, base: null, replace: false, used: r.used, quota: r.quota }, true);
   if (r.org) await orgJoined(r.org);
+  else if (isExample() && st.reg?.src === 'empty') replaceBook(emptyBook(), null);
   closeDlg();
-  toast(r.org ? `Kontot är skapat – du är med i ${r.org.name}. Boken visas när admin har tagit in dig.` : isExample() ? 'Kontot är skapat. Exempelboken sparas inte på webben – skapa eller importera din bok.' : 'Kontot är skapat – boken sparas nu krypterad på webben');
+  st.reg = null;
+  toast(r.org ? `Kontot är skapat – du är med i ${r.org.name}. Boken visas när admin har tagit in dig.` : isExample() ? 'Kontot är skapat. Skapa eller importera din bok, så sparas den i kontot.' : 'Kontot är skapat – boken sparas nu i kontot och når dina andra enheter');
   webSync(); if (st.page === 'installningar') safetyRender();
 }
 const bookEmpty = () => !R().customers.length && Object.values(S.logs).every(l => !l.events.length);
@@ -4041,22 +4129,23 @@ document.head.insertAdjacentHTML('beforeend', `<style>${[...ADM_ACTS].map(a => `
 function render() { document.body.classList.toggle('ro', orgMember()); $('#app').classList.toggle('compact', !!S.prefs.compact); if (!$('#quickIn')) $('#shDock').innerHTML = shellHtml(); renderRail(); renderBook(); renderMain(); renderPanel(); renderStatus(); renderSave(); layoutPanel(); }
 function renderBook() {
   const b = R().book;
-  $('#bookName').innerHTML = `<strong>${esc(b.name)}</strong>${b.example ? ' <span class="badge">Exempel</span>' : ''}`;
+  $('#bookName').innerHTML = `<strong>${esc(b.name)}</strong>${b.example && !b.placeholder ? ' <span class="badge">Exempel</span>' : ''}`;
   const mb = $('#modeBtn'); if (mb) { mb.dataset.cur = simple() ? 'simple' : 'full'; mb.title = simple() ? 'Enkelt läge – klicka för fullständigt läge' : 'Fullständigt läge – klicka för enkelt läge'; }
 }
 const PAGES = [['tid', 'clock', 'Tid'], ['projekt', 'folder', 'Projekt'], ['kunder', 'users', 'Kunder'], ['rapporter', 'report', 'Rapporter'], ['installningar', 'settings', 'Inställ­ningar']];
 function renderRail() {
   $('#rail').innerHTML = PAGES.filter(([id]) => !(simple() && id === 'kunder')).map(([id, icn, lbl]) => `${id === 'rapporter' ? '<div class="rail-sep"></div>' : ''}<button class="tool" data-act="page" data-page="${id}" ${st.page === id ? 'aria-current="page"' : ''}>${ic(icn)}<span>${lbl}</span></button>`).join('');
 }
-/* Startrutan (0.17.2): första gången – ingen egen bok på enheten och inte inloggad – väljer man hur man börjar.
-   Exempelboken ligger bakom (som förut) men visas först när man ber om den. */
-const welcomeHtml = () => `<div class="view wel-v"><div class="wel"><h1>Välkommen till Sisyfos</h1><p class="wel-lead">Tidrapport och projektdagbok för små företag. Boken sparas på den här enheten – och krypterad på webben om du vill.</p>
-  <div class="wel-ch"><button class="wel-c" data-act="webLogin">${ic('lock')}<span class="r-text"><b>Logga in och synka</b><span>Har du redan en bok på webben? Logga in så hämtas den hit, krypterad.</span></span></button>
-  <button class="wel-c" data-act="importBook">${ic('import')}<span class="r-text"><b>Öppna en bok från fil</b><span>En kopia (.json) eller krypterad kopia (.sisyfos) från en annan enhet.</span></span></button>
-  <button class="wel-c" data-act="askNew">${ic('newbook')}<span class="r-text"><b>Starta en ny bok</b><span>Guiden frågar efter företaget, arbetstiden och hur projekten numreras.</span></span></button></div>
-  ${SITE.host === NEW_HOST ? `<p class="small wel-move"><b>Använde du Sisyfos på agrellarkitektur.se/sisyfos?</b> Kontot och boken har flyttat hit. Välj <i>Logga in och synka</i> med samma e-post och lösenord som förut.</p>` : ''}
-  <p class="wel-more"><button class="linkish" data-act="webReg">Har du en inbjudningskod? Skapa ett konto …</button> · <button class="linkish" data-act="welcomeSample">Titta på exempelboken</button></p>
-  <p class="small muted">Ingen datainsamling. <button class="linkish" data-act="dataInfo">Data och integritet</button></p></div></div>`;
+/* Startrutan (0.17.2, tre val från 0.20.7): första gången – ingen egen bok på enheten och inte inloggad – väljer man
+   hur man börjar: logga in, skapa konto med en inbjudningskod eller prova utan konto. Bakom ligger en tom
+   platshållare; exemplet öppnas bara i ett eget fönster. */
+const welcomeHtml = () => `<div class="view wel-v"><div class="wel"><h1>Välkommen till Sisyfos</h1><p class="wel-lead">Tidrapport och projektdagbok för små företag. Hur vill du börja?</p>
+  <div class="wel-ch"><button class="wel-c" data-act="webLogin">${ic('lock')}<span class="r-text"><b>Jag har ett konto</b><span>Logga in, så hämtas din bok hit. Den hålls sedan i takt på alla dina enheter.</span></span></button>
+  <button class="wel-c" data-act="webReg">${ic('person')}<span class="r-text"><b>Jag har en inbjudningskod</b><span>Skapa ett konto i tre steg. Du kan börja med en tom bok eller ta med en bok från fil.</span></span></button>
+  <button class="wel-c" data-act="askNew">${ic('newbook')}<span class="r-text"><b>Prova utan konto</b><span>Boken sparas bara på den här enheten. Du kan skapa ett konto senare och ta med den.</span></span></button></div>
+  ${SITE.host === NEW_HOST ? `<p class="small wel-move"><b>Använde du Sisyfos på agrellarkitektur.se/sisyfos?</b> Kontot och boken har flyttat hit. Välj <i>Jag har ett konto</i> och logga in med samma e-post och lösenord som förut.</p>` : ''}
+  <p class="wel-more"><button class="linkish" data-act="importBook">Har du en bok som fil? Importera den …</button></p>
+  <p class="small muted wel-foot"><button class="linkish" data-act="welcomeSample">Se hur det ser ut – exemplet öppnas i ett eget fönster</button> · Ingen datainsamling. <button class="linkish" data-act="dataInfo">Data och integritet</button></p></div></div>`;
 function renderMain() {
   const m = $('#mainBody');
   const wel = st.welcome && st.page === 'tid'; $('#shDock').classList.toggle('sh-wel', !!wel);
@@ -4440,7 +4529,7 @@ function renderPanel() {
   const el = $('#panel');
   if (shPanelOn()) { el.innerHTML = panelChrome() + shPanelHtml(); return; }
   if (st.page !== 'tid') { el.innerHTML = panelChrome() + ctxPanelHtml(); return; }
-  if (st.welcome) { el.innerHTML = panelChrome() + `<div class="p-head"><div><h2>Kom igång</h2><p>Tre sätt att börja</p></div>${pTools(false)}</div><div class="p-body">${helpSec(['<b>Logga in</b> om du redan sparar boken på webben – från en annan dator eller telefon. Boken hämtas krypterad och synkas sedan av sig själv.', '<b>Öppna en bok från fil</b> om du har en kopia som fil. En krypterad kopia öppnas med lösenordet eller återställningsnyckeln.', '<b>Starta en ny bok</b> för att börja från början. Allt kan ändras senare under Inställningar.', 'Har du fått en <b>inbjudningskod</b> från en organisation skapar du ett konto med den.'], 'Kom igång')}</div>`; return; }
+  if (st.welcome) { el.innerHTML = panelChrome() + `<div class="p-head"><div><h2>Kom igång</h2><p>Tre sätt att börja</p></div>${pTools(false)}</div><div class="p-body">${helpSec(['<b>Jag har ett konto</b> – logga in med e-post och lösenord. Boken hämtas och hålls sedan i takt på alla dina enheter av sig själv.', '<b>Jag har en inbjudningskod</b> – skapa ett konto. Du väljer lösenord och får en återställningsnyckel att spara.', '<b>Prova utan konto</b> – boken finns bara i den här webbläsaren. Skapa ett konto senare så följer boken med.', 'Har du en <b>bok som fil</b> (.json eller .sisyfos) importerar du den med länken under valen.'], 'Kom igång')}</div>`; return; }
   if (!st.sel && !st.selDay) { el.innerHTML = panelChrome() + `<div class="p-head"><div><h2>Översikt</h2><p>Markera en dag eller en ruta för detaljer.</p></div>${pTools(false)}</div><div class="p-body">${st.view === 'month' ? monthOverviewHtml() : overviewHtml()}</div>`; return; }
   if (!st.sel) { el.innerHTML = panelChrome() + dayPanelHtml(st.selDay); return; }
   const [rk, d] = splitKey(st.sel), { P, T, color } = rowInfo(rk), e = cell(rk, d), key = st.sel, lk = lockedK(rk, d), ro = lk ? 'readonly' : '';
@@ -4941,7 +5030,7 @@ function repPanelHtml() {
 }
 function setPanelHtml() {
   const secs = [...document.querySelectorAll('#main .sset[id]')].map(s => [s.id, s.querySelector('h2')?.textContent || '']).filter(x => x[1]);
-  return pHead('Inställningar', 'Allt sparas direkt') + `<div class="p-body"><section class="psec"><h3>Innehåll</h3><ul class="toc">${secs.map(([id, t]) => `<li><button data-act="toSec" data-id="${id}">${esc(t)}</button></li>`).join('')}</ul></section>` + helpSec(['Ändringar <b>sparas direkt</b> – det finns ingen spara-knapp.', webOrg() ? `Boken sparas här och <b>krypterad på webben</b> i organisationen ${esc(st.web.orgName || '')} – varje del bara till dem som får läsa den.` : webOn() ? 'Boken sparas här och <b>krypterad på webben</b>. Servern sparar de tio senaste versionerna.' : 'Boken finns bara i den här webbläsaren. <b>Spara kopior</b> – eller spara den krypterad på webben – under Spara boken.', 'Ändrade timpriser gäller tid från och med nu – gammal tid behåller sitt pris.']) + `</div>`;
+  return pHead('Inställningar', 'Allt sparas direkt') + `<div class="p-body"><section class="psec"><h3>Innehåll</h3><ul class="toc">${secs.map(([id, t]) => `<li><button data-act="toSec" data-id="${id}">${esc(t)}</button></li>`).join('')}</ul></section>` + helpSec(['Ändringar <b>sparas direkt</b> – det finns ingen spara-knapp.', webOrg() ? `Boken sparas här och <b>i kontot</b> hos organisationen ${esc(st.web.orgName || '')} – varje del bara till dem som får läsa den.` : webOn() ? 'Boken sparas här och <b>i ditt konto</b>. Servern sparar de tio senaste versionerna.' : 'Boken finns bara i den här webbläsaren. <b>Spara kopior</b> – eller skapa ett konto – under Spara boken.', 'Ändrade timpriser gäller tid från och med nu – gammal tid behåller sitt pris.']) + `</div>`;
 }
 
 /* ───────────── Panelens läge ───────────── */
@@ -5108,8 +5197,12 @@ function picked(rk) {
 
 /* ───────────── Dialoger ───────────── */
 let dlgFrom = null;
+function demoOpen() {
+  openDlg(`<div class="demo-head"><h2 id="dlgTitle">Exempelboken</h2><span class="muted small">Klicka runt fritt – ingenting sparas och din egen bok påverkas inte.</span><button class="icon-btn" data-act="closeDlg" aria-label="Stäng exemplet" title="Stäng exemplet">${ic('x')}</button></div><iframe class="demo-fr" src="${esc(location.pathname)}?exempel" title="Exempelboken"></iframe>`, 'demo');
+}
+addEventListener('message', ev => { if (ev.origin === location.origin && ev.data?.t === 'demoClose' && $('#dlg').classList.contains('demo')) closeDlg(); });
 function openDlg(html, cls = '') { const d = $('#dlg'); if (d.hidden) dlgFrom = document.activeElement; d.className = 'dlg' + (cls ? ' ' + cls : ''); d.innerHTML = html; d.hidden = false; $('#scrim').hidden = false; $('input,textarea,select,button', d)?.focus(); }
-function closeDlg() { pgDrop(); acClose(); const wasOpen = !$('#dlg').hidden; $('#dlg').hidden = true; $('#scrim').hidden = true; if (wasOpen && dlgFrom?.id === 'quickIn' && dlgFrom.isConnected) { const q = dlgFrom; dlgFrom = null; setTimeout(() => q.focus(), 0); } if ($('#org').hidden === false) return; }
+function closeDlg() { pgDrop(); acClose(); const wasOpen = !$('#dlg').hidden; $('#dlg').hidden = true; if ($('#dlg').classList.contains('demo')) $('#dlg').innerHTML = ''; $('#scrim').hidden = true; if (wasOpen && dlgFrom?.id === 'quickIn' && dlgFrom.isConnected) { const q = dlgFrom; dlgFrom = null; setTimeout(() => q.focus(), 0); } if ($('#org').hidden === false) return; }
 /* ───────────── Projektnummer med smarta taggar ─────────────
    {år} 2026 · {år2} 26 · {månad} 10 · {löpnummerN} löpnummer med N siffror ({löpnummer} utan utfyllnad).
    Löpnumret räknas per "familj": nästa nummer = högsta befintliga nummer med samma fasta delar + 1,
@@ -5293,7 +5386,7 @@ function wizRender() {
     const f = wizNum(), emp = d.emp === 'hourly' ? 'Timanställd' : d.emp === 'part' ? `Deltid ${d.pct} %` : 'Heltid';
     const rows = [['Företaget', [d.company || '–', d.orgNr && 'org.nr ' + d.orgNr].filter(Boolean).join(', ')], ['Kontakt', [d.email, d.phone, d.web].filter(Boolean).join(' · ') || '–'], ['Läge', d.mode === 'simple' ? 'Enkelt' : 'Fullständigt'], ['Logga', d.logo ? 'Ja' : 'Ingen'], ...(d.mode === 'simple' ? [['Du', `${d.person || 'Jag'} (${(d.initials || initialsFrom(d.person || 'Jag'))})`]] : [['Personal', d.team === 'team' ? 'Flera – du är administratör' : 'Bara du'], ['Du', `${d.person || 'Jag'} (${(d.initials || initialsFrom(d.person || 'Jag'))}) · ${emp}`]]), ...(d.emp === 'hourly' || d.mode === 'simple' ? [] : [['Arbetstid', `${fh(+d.dayH || 8)} h per dag, ${fh((+d.dayH || 8) * 5)} h per vecka · ${d.vac} semesterdagar`]]), ['Timpris', `${d.roleName || 'Konsult'} ${fkr(+d.rate || 0)}/h exkl. moms · moms ${d.vat} %`], ['Projektnummer', `${d.fmt} → första blir ${f.next}`], ['Uppgifter i nya projekt', String(d.tasks || '').trim() || DEF_TASKS], ['Inaktiva efter', +d.idle ? cap(idleLabel(+d.idle)) + ' utan tid' : 'Aldrig'], ['Fakturor', d.inv === 'yes' ? `Ja – första får nummer ${d.ivStart}, ${d.ivTerms} dagar${[d.ivBg && 'bankgiro ' + d.ivBg, d.ivPg && 'plusgiro ' + d.ivPg, d.ivIban && 'IBAN'].filter(Boolean).map(x => ', ' + x).join('')}` : 'Nej, bara fakturaunderlag']];
     h += `<dl class="dfacts fld full wz-sum">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      <div class="alert soft fld full">${ic('alert')}<div class="txt">Den nya boken <b>ersätter</b> boken som finns i den här webbläsaren nu${R().book.example ? ' (exempelboken)' : ` – <b>${esc(R().book.name)}</b>`}. Spara en kopia först om du vill behålla den.</div><button type="button" class="btn sm" data-act="wzExport">${ic('save')}Spara kopia som fil</button></div>`;
+      ${R().book.placeholder ? '' : `<div class="alert soft fld full">${ic('alert')}<div class="txt">Den nya boken <b>ersätter</b> boken som finns i den här webbläsaren nu${R().book.placeholder ? '' : R().book.example ? ' (exempelboken)' : ` – <b>${esc(R().book.name)}</b>`}. Spara en kopia först om du vill behålla den.</div><button type="button" class="btn sm" data-act="wzExport">${ic('save')}Spara kopia som fil</button></div>`}`;
   }
   h += `<div class="err fld full" id="wzErr"></div><div class="dlg-foot fld full">${step ? `<button type="button" class="btn ghost" data-act="wzStep" data-d="-1" style="margin-right:auto">${ic('left')}Tillbaka</button>` : ''}<button type="button" class="btn ghost" data-act="closeDlg">Avbryt</button>${step < WIZ.length - 1 ? `<button class="btn primary" type="submit">Nästa${ic('right')}</button>` : `<button class="btn primary" type="submit">${ic('check')}Skapa boken</button>`}</div></form>`;
   openDlg(h, 'wide wiz'); wizSync();
@@ -5534,7 +5627,8 @@ function openOrg() {
 }
 function brandMenu(btn) {
   const m = $('#menu');
-  m.innerHTML = `<div class="mh">${esc(R().book.name)}</div><hr><button role="menuitem" data-act="page" data-page="installningar">${ic('settings')}Inställningar …</button>${simple() ? '' : `<button role="menuitem" data-act="personDlg">${ic('person')}Anställning, saldo och semester …</button>`}<button role="menuitem" data-act="numbering">${ic('hash')}Projektnummer …</button><button role="menuitem" data-act="quickHelp">${ic('bolt')}Smartshell och förkortningar …</button><hr><button role="menuitem" data-act="backupFile">${ic('save')}Spara kopia som fil</button>${st.enc ? `<button role="menuitem" data-act="encSave">${ic('lock')}Spara krypterad kopia</button>` : ''}${webOn() ? `<button role="menuitem" data-act="webSyncNow">${ic('save')}Synka med webben</button>` : `<button role="menuitem" data-act="webGo">${ic('lock')}Spara på webben …</button>`}<button role="menuitem" data-act="storageInfo">${ic('folder')}Spara och återställ …</button><button role="menuitem" data-act="exportBook">${ic('export')}Exportera boken …</button><button role="menuitem" data-act="importBook">${ic('import')}Importera bok …</button><hr><button role="menuitem" data-act="askNew">${ic('newbook')}Ny tom bok</button><button role="menuitem" data-act="askSample">${ic('sample')}Ladda exempelboken</button><hr><button role="menuitem" data-act="about">${ic('info')}Om Sisyfos</button><button role="menuitem" data-act="dataInfo">${ic('lock')}Data och integritet</button><button role="menuitem" data-act="feedback">${ic('mail')}Skicka synpunkter …</button>${standalone() ? '' : `<button role="menuitem" data-act="installApp">${ic('import')}Installera som app …</button>`}<hr><div class="mh">${webOn() ? 'Boken sparas här och krypterad på webben.' : 'Allt sparas bara på den här enheten. Ingen server, inget moln.'}</div>`;
+  if (DEMO) { m.innerHTML = `<div class="mh">Exempelboken</div><hr><div class="mh">Ett exempel att klicka runt i. Ändringar sparas inte och påverkar inte din egen bok.</div><button role="menuitem" data-act="demoClose">${ic('x')}Stäng exemplet</button>`; m.hidden = false; btn.setAttribute('aria-expanded', 'true'); const r = btn.getBoundingClientRect(); m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 6) + 'px'; $('button', m).focus(); return; }
+  m.innerHTML = `<div class="mh">${esc(R().book.name)}</div><hr><button role="menuitem" data-act="page" data-page="installningar">${ic('settings')}Inställningar …</button>${simple() ? '' : `<button role="menuitem" data-act="personDlg">${ic('person')}Anställning, saldo och semester …</button>`}<button role="menuitem" data-act="numbering">${ic('hash')}Projektnummer …</button><button role="menuitem" data-act="quickHelp">${ic('bolt')}Smartshell och förkortningar …</button><hr><button role="menuitem" data-act="backupFile">${ic('save')}Spara kopia som fil</button>${st.enc ? `<button role="menuitem" data-act="encSave">${ic('lock')}Spara krypterad kopia</button>` : ''}${webOn() ? `<button role="menuitem" data-act="webSyncNow">${ic('save')}Synka med webben</button>` : `<button role="menuitem" data-act="webGo">${ic('lock')}Spara på webben …</button>`}<button role="menuitem" data-act="storageInfo">${ic('folder')}Spara och återställ …</button><button role="menuitem" data-act="exportBook">${ic('export')}Exportera boken …</button><button role="menuitem" data-act="importBook">${ic('import')}Importera bok …</button><hr><button role="menuitem" data-act="askNew">${ic('newbook')}Ny tom bok</button><button role="menuitem" data-act="askSample">${ic('sample')}Titta på exempelboken …</button><hr><button role="menuitem" data-act="about">${ic('info')}Om Sisyfos</button><button role="menuitem" data-act="dataInfo">${ic('lock')}Data och integritet</button><button role="menuitem" data-act="feedback">${ic('mail')}Skicka synpunkter …</button>${standalone() ? '' : `<button role="menuitem" data-act="installApp">${ic('import')}Installera som app …</button>`}<hr><div class="mh">${webOn() ? 'Boken sparas här och i ditt konto.' : 'Boken sparas bara på den här enheten.'}</div>`;
   m.hidden = false; btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect(); m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 6) + 'px';
   $('button', m).focus();
@@ -5789,25 +5883,39 @@ const A = {
   webLoginOrg: el => { const L = st.webLogin; if (!L) return; const o = L.orgs.find(x => x.id === el.dataset.org); if (o) orgLogin(L, o).catch(e => toast('Inloggningen avbröts: ' + e.message)); else webLoginDone({ ...L, pick: true }).catch(e => toast('Inloggningen avbröts: ' + e.message)); },
   webLoginCancel: () => { const L = st.webLogin; st.webLogin = null; closeDlg(); if (L) api('logout', { body: {}, token: L.token }).catch(() => {}); },
   webRegGo: async () => {
-    const err = $('#encErr'); err.textContent = '';
-    const invite = $('#wInv').value.trim(), email = $('#wEmail').value.trim().toLowerCase();
-    if (!invite) { err.textContent = 'Skriv inbjudningskoden.'; $('#wInv').focus(); return; }
-    if (!emailOk(email)) { err.textContent = 'E-postadressen ser inte rätt ut.'; $('#wEmail').focus(); return; }
-    const btn = $('#dlg [data-act="webRegGo"]');
+    const g = st.reg; if (!g) return; const err = $('#encErr'), btn = $('#regGo'); err.textContent = '';
+    if (g.step === 1) {
+      // Försök igen efter ett fel: nycklarna finns redan
+      if (!regCollect1() || !g.keys) return;
+      busy(btn, true, 'Skapar konto …'); regApplyBook();
+      try { await webRegister({ invite: g.invite, email: g.email, ...g.keys }); } catch (x) { regFail(x.message); }
+      return;
+    }
     if (st.enc) {
       const pw = $('#wPw').value; if (!pw) { err.textContent = 'Skriv lösenordet.'; return; }
       busy(btn, true, 'Skapar konto …');
+      let keys;
       try {
         const v = st.enc.vault, bits = await pwBits(pw, unb64(v.kdf.salt), v.kdf.iter);
-        let raw; try { raw = await unseal(await aesKey(bits.slice(0, 32), ['decrypt']), v.pw, AAD_KEY); } catch (_) { throw new Error('Fel lösenord – använd samma lösenord som för krypteringen.'); }
+        let raw; try { raw = await unseal(await aesKey(bits.slice(0, 32), ['decrypt']), v.pw, AAD_KEY); } catch (_) { throw new Error('Fel lösenord – använd samma lösenord som för de krypterade kopiorna.'); }
         const key = st.enc.key || await aesKey(raw, ['encrypt', 'decrypt']), proof = await keyProof(raw); raw.fill(0);
-        await webRegister({ invite, email, login: b64(bits.slice(32)), vault: v, key, proof }); bits.fill(0);
-      } catch (x) { busy(btn, false); err.textContent = x.message; }
-    } else {
-      const a = $('#encPw').value, m = pwCheck(a, $('#encPw2').value); if (m) { err.textContent = m; return; }
-      busy(btn, true, 'Skapar nycklar …');
-      try { const n = await encCreate(a); st.encNew = { ...n, web: { invite, email } }; rkShowDlg(n.rk, true); } catch (x) { busy(btn, false); err.textContent = x.message; }
+        keys = { login: b64(bits.slice(32)), vault: v, key, proof }; bits.fill(0);
+      } catch (x) { busy(btn, false); err.textContent = x.message; return; }
+      regApplyBook();
+      try { await webRegister({ invite: g.invite, email: g.email, ...keys }); } catch (x) { regFail(x.message, keys); }
+      return;
     }
+    const a = $('#encPw').value, m = pwCheck(a, $('#encPw2').value); if (m) { err.textContent = m; $('#encPw').focus(); return; }
+    busy(btn, true, 'Skapar nycklar …');
+    try { const n = await encCreate(a); st.encNew = { ...n, web: { invite: g.invite, email: g.email } }; g.step = 3; g.err = ''; regRender(); } catch (x) { busy(btn, false); err.textContent = x.message; }
+  },
+  regNext: () => { const g = st.reg; if (!g || !regCollect1()) return; g.step = 2; regRender(); },
+  regBack: () => { const g = st.reg; if (!g) return; if (g.step === 3) st.encNew = null; g.step = Math.max(1, g.step - 1); g.err = ''; regRender(); },
+  rkPrint: () => {
+    const n = st.encNew; if (!n) return;
+    const u = URL.createObjectURL(new Blob([rkPdf(n.rk)], { type: 'application/pdf' })), w = window.open(u, '_blank');
+    if (!w) { A.rkPdf(); return; }
+    toast('PDF:en öppnas i en ny flik – skriv ut den därifrån'); setTimeout(() => URL.revokeObjectURL(u), 120000);
   },
   webSyncNow: async () => { closeFloating(); if (!webOn()) { A.webGo(); return; } await webSync(); toast(st.webS.s === 'ok' ? 'Boken är synkad' : (webSaveText()?.[0] || 'Synken gick inte')); },
   webOut: () => webOutDlg(),
@@ -5951,7 +6059,7 @@ const A = {
     const btn = $('#dlg [data-act="encCreate"]'); busy(btn, true, 'Skapar nycklar …');
     try { st.encNew = await encCreate(a); rkShowDlg(st.encNew.rk, true); } catch (e) { busy(btn, false); err.textContent = 'Nycklarna kunde inte skapas: ' + e.message; }
   },
-  rkPdf: () => { const n = st.encNew; if (!n) return; offerFile(fileSafe(`Återställningsnyckel ${R().book.name} ${today()}.pdf`), rkPdf(n.rk)); toast('Skriv ut PDF:en och radera sedan filen'); },
+  rkPdf: () => { const n = st.encNew; if (!n) return; offerFile(fileSafe(`Återställningsnyckel ${n.web?.email || R().book.name} ${today()}.pdf`), rkPdf(n.rk)); toast('Skriv ut PDF:en och radera sedan filen'); },
   rkCopy: () => { const n = st.encNew; if (!n) return; try { navigator.clipboard.writeText(n.rk).then(() => toast('Nyckeln är kopierad – klistra in den där du förvarar den, inte i ett vanligt dokument'), () => toast('Kunde inte kopiera – skriv av nyckeln')); } catch (_) { toast('Kunde inte kopiera – skriv av nyckeln'); } },
   rkConfirm: async () => {
     const n = st.encNew, err = $('#encErr'); if (!n) return;
@@ -5961,7 +6069,7 @@ const A = {
     n.raw?.fill?.(0);
     await encStore(n.vault, n.key); st.encNew = null; closeDlg();
     if (first) await keysEnsure().catch(() => {});
-    if (n.web) { try { await webRegister({ ...n.web, login: n.login, vault: n.vault, key: n.key, proof: n.proof }); } catch (x) { webRegDlg(x.message + ' Krypteringen är påslagen – skriv krypteringens lösenord.', n.web); } if (st.page === 'installningar') safetyRender(); return; }
+    if (n.web) { const keys = { login: n.login, vault: n.vault, key: n.key, proof: n.proof }; regApplyBook(); try { await webRegister({ ...n.web, ...keys }); } catch (x) { regFail(x.message, keys); } if (st.page === 'installningar') safetyRender(); return; }
     toast(first ? 'Krypteringen är på' : 'Den nya återställningsnyckeln gäller', first ? { label: 'Spara krypterad kopia', fn: () => encSaveFile() } : null);
     if (st.page === 'installningar') safetyRender();
   },
@@ -6024,9 +6132,11 @@ const A = {
   wzStep: el => wizNext(+el.dataset.d),
   wzExport: () => backupFile(),
   wzLogoX: () => { wizCollect(); st.wiz.d.logo = null; wizRender(); },
-  askSample: () => { closeFloating(); confirmDlg('Ladda exempelboken?', 'Exempelboken ersätter den nuvarande boken i den här webbläsaren. Exportera först om du vill behålla den.', 'Ladda exempel', 'doSample'); },
+  askSample: () => { closeFloating(); demoOpen(); },
+  demoClose: () => { if (parent !== window) parent.postMessage({ t: 'demoClose' }, location.origin); },
+  demoInfo: () => toast('Det här är exempelboken. Ingenting sparas och din egen bok påverkas inte – stäng fönstret för att gå tillbaka.'),
   doNew: () => { replaceBook(emptyBook(), 'Före ny bok'); toast('Ny tom bok skapad'); },
-  welcomeSample: () => { st.welcome = false; render(); toast('Exempelboken visas – den sparas inte på webben. Sisyfos-menyn har Ny tom bok och Importera bok.'); },
+  welcomeSample: () => { closeFloating(); demoOpen(); },
   doSample: () => { replaceBook(sampleBook(), 'Före exempelboken'); toast('Exempelboken är laddad'); },
   closeDlg: () => closeDlg(),
   insTag: el => {
@@ -6050,11 +6160,14 @@ const A = {
   toastAct: el => { $('#toast').hidden = true; toastFns[+el.dataset.i || 0]?.(); }
 };
 
+// I exemplet: inget som sparar, loggar in, byter bok eller rör nycklarna
+const DEMO_STOP = /^(web|enc|org|dir|snap|wipe|rk|keys|import|doImport|askNew|doNew|askSample|doSample|welcomeSample|installApp|storageInfo|reg)/;
 // Summorna (agg) räknas om efter varje händelse från användaren – fångas före alla andra hanterare
 for (const t of ['click', 'input', 'change', 'keydown', 'submit', 'paste', 'drop']) document.addEventListener(t, () => { AGG = null; }, true);
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]');
   if (!ev.target.closest('#menu,#pop,#cpop,#brandBtn,[data-act="addRow"],[data-act="menuFor"],[data-act="snoozeMenu"],[data-act="weekStateMenu"],[data-act="asMenu"]')) closeFloating();
+  if (el && A[el.dataset.act] && DEMO && DEMO_STOP.test(el.dataset.act)) { ev.preventDefault?.(); closeFloating(); A.demoInfo(); return; }
   if (el && A[el.dataset.act]) { ev.preventDefault?.(); if (orgMember() && ADM_ACTS.has(el.dataset.act)) { closeFloating(); toast('Det här ändrar administratören – du skriver din egen tid i boken.'); return; } A[el.dataset.act](el, ev); return; }
   if (ev.target.closest('.quick') && !ev.target.closest('input,label')) { $('#quickIn')?.focus(); return; }
   // Klick i en timruta: smartmenyn öppnas vid pekaren, raden expanderas inte
@@ -6101,7 +6214,7 @@ document.addEventListener('input', ev => {
   }
   if (t.id === 'npNum') t.dataset.manual = t.value.trim() ? '1' : '';
 });
-document.addEventListener('submit', ev => { if (ev.target.id === 'npForm') { ev.preventDefault(); createProject(); } if (ev.target.id === 'psForm') { ev.preventDefault(); savePerson(); } if (ev.target.id === 'nfForm') { ev.preventDefault(); saveNumbering(); } if (ev.target.id === 'fbForm') { ev.preventDefault(); sendFeedback(); } });
+document.addEventListener('submit', ev => { if (ev.target.id === 'regForm') { ev.preventDefault(); A[ev.target.dataset.go]?.(); return; } if (ev.target.id === 'npForm') { ev.preventDefault(); createProject(); } if (ev.target.id === 'psForm') { ev.preventDefault(); savePerson(); } if (ev.target.id === 'nfForm') { ev.preventDefault(); saveNumbering(); } if (ev.target.id === 'fbForm') { ev.preventDefault(); sendFeedback(); } });
 document.addEventListener('keydown', ev => {
   const t = ev.target;
   if (ev.key === 'Escape') {
@@ -6302,7 +6415,7 @@ function settingsHtml() {
     <div class="fld"><label for="s_tasks">Uppgifter i nya projekt</label><input id="s_tasks" data-set="book.defaultTasks" value="${esc(defTasks().join(', '))}"><span class="fld-hint">Kommaseparerade, till exempel Utredning eller Skiss, Bygglov</span></div><div class="fld"><label for="s_idle">Nya projekt blir inaktiva efter</label>${idleSel('s_idle', b.idleDays ?? 90)}<span class="fld-hint">Kan ändras per projekt</span></div><div class="fld full"><div><button class="btn sm" data-act="quickHelp">${ic('bolt')}Förkortningar i smartshell …</button></div></div></div></section>`;
   h += invSetHtml();
   if (orgMember()) h = h.replace(/<section class="sset" id="(set-[a-z]+)"/g, (m, id) => `<section class="sset ro-sec" inert id="${id}"`).replace('<nav class="set-nav"', `<p class="ro-note set-ro">Du är medarbetare i <b>${esc(st.web.orgName || R().book.name)}</b>. Bokens inställningar, roller och timpriser ändrar administratören – här ser du dem. Själv väljer du tema och visning och hur boken sparas.</p><nav class="set-nav"`);
-  h += `<section class="sset" id="set-book"><h2>Spara boken</h2><p class="muted small">${webOn() ? `Boken sparas i den här webbläsaren och krypterad på webben (${esc(st.web.email)}), så att du når den från dina andra enheter. Kopior som fil är ändå bra att ha.` : 'Boken sparas bara på den här enheten, i den här webbläsaren. Ingenting skickas någonstans. Rensar du webbplatsdata försvinner den – därför: spara kopior eller spara den krypterad på webben.'} <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p><div id="safeBox" class="safe-box"><p class="muted small">Läser in …</p></div><h3 class="dsub">Hela boken</h3><div class="btn-row"><button class="btn" data-act="exportBook">${ic('export')}Exportera boken …</button><button class="btn" data-act="importBook">${ic('import')}Importera bok …</button><button class="btn ghost" data-act="askNew">${ic('newbook')}Ny tom bok</button><button class="btn ghost" data-act="askSample">${ic('sample')}Ladda exempelboken</button></div></section>`;
+  h += `<section class="sset" id="set-book"><h2>Spara boken</h2><p class="muted small">${webOn() ? `Boken sparas i den här webbläsaren och i ditt konto (${esc(st.web.email)}), så att du når den från dina andra enheter. Kopior som fil är ändå bra att ha.` : 'Boken sparas bara på den här enheten, i den här webbläsaren. Ingenting skickas någonstans. Rensar du webbplatsdata försvinner den – därför: spara kopior, eller skapa ett konto så finns boken också på servern.'} <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p><div id="safeBox" class="safe-box"><p class="muted small">Läser in …</p></div><h3 class="dsub">Hela boken</h3><div class="btn-row"><button class="btn" data-act="exportBook">${ic('export')}Exportera boken …</button><button class="btn" data-act="importBook">${ic('import')}Importera bok …</button><button class="btn ghost" data-act="askNew">${ic('newbook')}Ny tom bok</button><button class="btn ghost" data-act="askSample">${ic('sample')}Titta på exempelboken …</button></div></section>`;
   return h + `</div>`;
 }
 function setSetting(key, raw, el) {
@@ -8294,7 +8407,7 @@ document.addEventListener('input', ev => {
   }
   acOpen(t, typed);
 });
-document.addEventListener('change', ev => { if (ev.target.id === 'imFile') { const f = ev.target.files[0], n = $('#imFileName'); if (n) { n.textContent = f ? f.name : 'Ingen fil vald'; n.classList.toggle('on', !!f); } }
+document.addEventListener('change', ev => { if (ev.target.name === 'regSrc' && st.reg) { st.reg.src = ev.target.value; const f = $('#regFileF'); if (f) f.hidden = ev.target.value !== 'file'; $('#encErr').textContent = ''; return; } if (ev.target.id === 'regFile') { regFilePick(ev.target.files[0]); return; } if (ev.target.id === 'imFile') { const f = ev.target.files[0], n = $('#imFileName'); if (n) { n.textContent = f ? f.name : 'Ingen fil vald'; n.classList.toggle('on', !!f); } }
   if (ev.target.id === 'pjColorFree') { const l = ev.target.closest('.sw-free'); l.style.setProperty('--free', ev.target.value); $('input[type=radio]', l).checked = true; } });
 document.addEventListener('focusin', ev => { if (ev.target.matches?.('.ac-in')) acOpen(ev.target); else if (!ev.target.closest?.('#acList')) acClose(); });
 document.addEventListener('focusout', ev => { if (ev.target.matches?.('.ac-in')) setTimeout(() => { if (!document.activeElement?.matches?.('.ac-in')) acClose(); }, 150); });
@@ -8994,7 +9107,7 @@ function refreshQuickHint() {
 }
 const SH_HIST = 'sisyfos.shell';
 const shHist = () => { try { return JSON.parse(localStorage.getItem(SH_HIST) || '[]'); } catch (e) { return []; } };
-function shRemember(v) { try { const l = shHist().filter(x => x !== v); l.push(v); localStorage.setItem(SH_HIST, JSON.stringify(l.slice(-40))); } catch (e) {} }
+function shRemember(v) { if (DEMO) return; try { const l = shHist().filter(x => x !== v); l.push(v); localStorage.setItem(SH_HIST, JSON.stringify(l.slice(-40))); } catch (e) {} }
 function shellEnter() {
   const inp = $('#quickIn'), v = inp.value.trim(); if (!v) { shAnswer(null); return; }
   const c = shPlan(v);
@@ -9093,7 +9206,7 @@ I.more = '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circ
   else if (st.loadErr) openDlg(`<h2 id="dlgTitle">Boken kunde inte öppnas</h2><p>${esc(st.loadErr)}</p><p>Ingenting har skrivits över. Spara den oöppnade boken som fil och skicka gärna en synpunkt – eller återställ en ögonblicksbild under Inställningar → Spara boken. Exempelboken visas, men sparas inte förrän du väljer en annan bok.</p><div class="dlg-foot"><button class="btn ghost" data-act="storageInfo">Ögonblicksbilder</button><button class="btn primary" data-act="badRawDl">${ic('export')}Spara boken som fil</button></div>`);
 })();
 // Provkrok för testerna (test/delar_test.py): bara med ?test i adressen
-if (/[?&]test\b/.test(location.search)) window.SISYFOS = { get S() { return S; }, set S(v) { S = v; }, st, me, R, byId, canon, migrate, sampleBook, bookSplit, bookJoin, partRule, bookMerge,
+if (/[?&]test\b/.test(location.search)) window.SISYFOS = { get S() { return S; }, set S(v) { S = v; }, st, me, R, byId, canon, migrate, sampleBook, replaceBook, placeholderBook, bookSplit, bookJoin, partRule, bookMerge,
   encCreate, encStore, keysEnsure, keysAdopt, keysCreate, keysOpen, keysPublic, encBookText, decBook, decParts, unseal, gz, aesKey, rnd, b64, unb64, kvGet, AAD_DATA, FORMAT_VERSION,
   logoFrom, logoAlpha, rateFor, rv, rPut, rHist, rateSnap, repriceSince, signOn, checkOn, wkOpen, perReady, weekItems, invoiceData, invoicePdf, invoiceCsv, locked, handled, moveDay, dragAt, xrList, xrRows, invSel, costPut, costRemove, costsAt, pCosts, cTot, get COST() { return COST; }, setCell, weekEvent, weekState, webApply, save, log, uid, devId, apply, select, cell, closeCellPop, render, derive, diaryData, diaryPdf, rep,
   who, viewing, isAdm, asPick, wkChecked, openWeeksOf, repriceOrders, repricePrune, eRate, monday, today, live, mine, priceGate, closeDlg, alertsHtml, budgetPct, get E() { return E; },
