@@ -1,5 +1,15 @@
 # Ändringar i Sisyfos
 
+## 0.20.6
+
+Filformat 12, oförändrat. Inloggningen med lösenord är som förut – ingenting ändras för den som minns sitt lösenord.
+
+- **Glömt lösenordet? Använd återställningsnyckeln – direkt i inloggningsrutan.** Förut gick nyckeln bara att använda på en enhet som redan var inloggad, och efter flytten till tidfull.se är ingen enhet det. Nu: skriv e-postadressen, återställningsnyckeln och ett nytt lösenord. Nyckeln låser upp boknyckeln på enheten, ur den räknas beviset som servern har sparat sedan 0.20.1, och kontot får det nya lösenordet. Boken är kvar som den var; andra enheter loggas ut och loggar in med det nya lösenordet.
+- **Servern lämnar bara ut nyckelns del av valvet** (`rkbox`) – inte lösenordsdelen, så ingen kan gissa lösenordet ostört. Nyckeln är 160 slumpade bitar. Okända adresser får en falsk men stabil låda, och `recover` svarar likadant för fel bevis, okänt konto och konto utan bevis – svaren avslöjar inte vilka adresser som har konto. Försöken räknas som misslyckade inloggningar.
+- **Kräver att kontot har loggat in någon gång sedan 0.20.1** (då servern började spara beviset). Konton som bara loggat in tidigare får beskedet att be serverns ägare om hjälp.
+
+Test: `api_test.py` (rkbox, recover, konto utan bevis) och `webb_test.py` (en ny enhet återställer med nyckeln, den gamla loggas ut och loggar in med det nya lösenordet).
+
 ## 0.20.5
 
 Filformat 12, oförändrat. Sisyfos ligger nu på **tidfull.se** i stället för den planerade sisyfos.danaid.cloud.

@@ -194,6 +194,51 @@ def kor(laget, apache=True):
         ok(s == 401, 'gamla lösenordet gäller inte')
         s, d, _ = api.call('login', {'email': 'anna@exempel.se', 'login': login2})
         ok(s == 200 and d['vault']['pw']['ct'] == 'm', 'nya lösenordet ger nya valvet')
+        tok3 = d['token']
+
+        # 0.20.6: glömt lösenordet – återställningsnyckeln i inloggningen (rkbox + recover, utan token)
+        s, d, _ = api.call('rkbox', {'email': 'Anna@exempel.se'})
+        ok(s == 200 and d['vault']['id'] == 'v-1' and d['vault']['rk'] == v['rk'] and 'pw' not in d['vault'] and 'kdf' not in d['vault'],
+           'rkbox: bara återställningsdelen av valvet, inte lösenordsdelen')
+        s, f1, _ = api.call('rkbox', {'email': 'ingen@exempel.se'})
+        s, f2, _ = api.call('rkbox', {'email': 'INGEN@exempel.se'})
+        ok(s == 200 and f1 == f2 and len(base64.b64decode(f1['vault']['rk']['ct'])) == 48 and len(base64.b64decode(f1['vault']['rk']['salt'])) == 16,
+           'rkbox: falsk men stabil låda för okänd adress')
+        v3 = dict(v2, kdf=dict(v['kdf'], salt=base64.b64encode(os.urandom(16)).decode()), pw={'iv': 'r', 'ct': 's'})
+        login3 = base64.b64encode(os.urandom(32)).decode()
+        s, d, _ = api.call('recover', {'email': 'anna@exempel.se', 'proof': base64.b64encode(os.urandom(32)).decode(), 'login': login3, 'vault': v3})
+        ok(s == 401 and d['error'] == 'recover', 'recover: fel bevis nekas')
+        s, d, _ = api.call('recover', {'email': 'ingen@exempel.se', 'proof': proof, 'login': login3, 'vault': v3})
+        ok(s == 401 and d['error'] == 'recover', 'recover: okänt konto ger samma svar')
+        s, d, _ = api.call('recover', {'email': 'anna@exempel.se', 'proof': proof, 'login': login3, 'vault': dict(v3, id='annan')})
+        ok(s == 400 and d['error'] == 'vault', 'recover: annat valv nekas')
+        s, d, _ = api.call('recover', {'email': 'anna@exempel.se', 'proof': proof, 'login': login3, 'vault': dict(v3, rk={'salt': 'x', 'iv': 'y', 'ct': 'z'})})
+        ok(s == 400 and d['error'] == 'vault', 'recover: ändrad återställningsdel nekas')
+        s, d, _ = api.call('login', {'email': 'anna@exempel.se', 'login': login2})
+        ok(s == 200, 'misslyckade återställningar ändrar inte lösenordet')
+        s, d, _ = api.call('recover', {'email': 'anna@exempel.se', 'proof': proof, 'login': login3, 'vault': dict(v3, rk=dict(reversed(list(v['rk'].items())))), 'device': 'Lånedator'})
+        ok(s == 200 and d['vault']['pw']['ct'] == 's' and d['rev'] == 14 and '.' in d['token'], 'recover: rätt bevis → nytt lösenord, inloggad, boken kvar')
+        tok4 = d['token']
+        api.token = tok3; s, d, _ = api.call('info')
+        ok(s == 401, 'recover: andra enheter utloggade')
+        api.token = tok4; s, d, _ = api.call('info')
+        ok(s == 200 and len(d['devices']) == 1, 'recover: den nya inloggningen gäller')
+        api.token = None
+        s, d, _ = api.call('login', {'email': 'anna@exempel.se', 'login': login2})
+        ok(s == 401, 'recover: gamla lösenordet gäller inte')
+        s, d, _ = api.call('login', {'email': 'anna@exempel.se', 'login': login3})
+        ok(s == 200 and d['vault']['pw']['ct'] == 's', 'recover: nya lösenordet gäller')
+        # konto utan sparat bevis (före 0.20.1) går inte att återställa – samma svar som fel bevis
+        s, d, _ = api.call('invite', {'note': 'utan bevis', 'max': 1}, headers={'X-Sisyfos-Admin': quote(ADMIN)})
+        vD = vault(vid='v-d'); lD = base64.b64encode(os.urandom(32)).decode()
+        s, d, _ = api.call('register', {'invite': d['code'], 'email': 'david@exempel.se', 'login': lD, 'vault': vD})
+        s, d, _ = api.call('recover', {'email': 'david@exempel.se', 'proof': proof, 'login': login3, 'vault': dict(vD, pw={'iv': 't', 'ct': 'u'})})
+        ok(s == 401 and d['error'] == 'recover', 'recover: konto utan bevis nekas med samma svar')
+        s, d, _ = api.call('login', {'email': 'david@exempel.se', 'login': lD})
+        ok(s == 200, 'konto utan bevis: lösenordet orört')
+        api.token = None
+        api.call('remove', {'email': 'david@exempel.se'}, headers={'X-Sisyfos-Admin': quote(ADMIN)})
+        login2 = login3
 
         # begränsning av försök
         for _ in range(8):
@@ -206,7 +251,7 @@ def kor(laget, apache=True):
         ok(s == 200 and d['accounts'][0]['email'] == 'anna@exempel.se' and d['accounts'][0]['rev'] == 14, 'admin ser kontot')
         s, d, _ = api.call('invites', headers={'X-Sisyfos-Admin': quote(ADMIN)})
         ok(d['invites'][0]['used'] == 1, 'admin ser att koden är använd')
-        api.token = tok1
+        api.token = tok4  # tok1 loggades ut av återställningen (0.20.6)
         s, d, _ = api.call('delete', {'login': login})
         ok(s in (401, 429), 'radering med fel lösenord nekas')
         s, d, _ = api.call('logout', {})

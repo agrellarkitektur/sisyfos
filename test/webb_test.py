@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADMIN = 'Testnyckel för admin – åäö € 2026'
-EMAIL, PW, PW2 = 'testare@example.se', 'korrekt häst batteri', 'nytt lösenord för test'
+EMAIL, PW, PW2, PW3 = 'testare@example.se', 'korrekt häst batteri', 'nytt lösenord för test', 'återställt lösenord 0.20.6'
 fel = []
 
 
@@ -210,8 +210,34 @@ def main():
             ls = B.evaluate('() => Object.keys(localStorage).filter(k => k.startsWith("sisyfos.bok"))')
             ok('Exempel' in B.inner_text('#bookName'), f'B: allt borttaget, exempelboken visas ({ls})')
 
+            # --- 0.20.6: C (ny enhet, aldrig inloggad) har glömt lösenordet och använder återställningsnyckeln ---
+            C = br.new_context(service_workers='block', accept_downloads=True).new_page()
+            C.on('pageerror', lambda e: fel.append('sidfel: ' + str(e)) or print('SIDFEL', e))
+            C.goto(url); C.wait_for_selector('#saveState')
+            shell(C, 'webb'); C.click('[data-act=webLogin]'); C.fill('#wEmail', EMAIL); C.click('[data-act=webRecover]')
+            ok(C.input_value('#wEmail') == EMAIL, 'C: återställningsrutan tar med e-postadressen')
+            fel_rk = ('0' if rk[0] != '0' else '1') + rk[1:]
+            C.fill('#ulRk', fel_rk); C.fill('#encPw', PW3); C.fill('#encPw2', PW3); C.click('[data-act=webRecoverGo]')
+            C.wait_for_function("() => /stämmer inte/.test(document.querySelector('#encErr')?.textContent || '')", timeout=20000)
+            ok(True, 'C: fel återställningsnyckel ger felmeddelande')
+            C.fill('#wEmail', 'ingen@example.se'); C.fill('#ulRk', rk.lower()); C.click('[data-act=webRecoverGo]')
+            C.wait_for_function("() => /stämmer inte/.test(document.querySelector('#encErr')?.textContent || '')", timeout=20000)
+            ok(True, 'C: okänd adress ger samma felmeddelande')
+            C.fill('#wEmail', EMAIL); C.fill('#ulRk', '-'.join(rk[i:i + 4] for i in range(0, 32, 4))); C.click('[data-act=webRecoverGo]')
+            vanta_synk(C)
+            ok('Gammaprojekt' in projekt(C) and bok(C)['web']['email'] == EMAIL, 'C: nytt lösenord satt, inloggad och boken hämtad')
+            shell(A, 'synk'); A.wait_for_function("() => /gått ut/.test(document.querySelector('#saveState .t')?.textContent || '')", timeout=20000)
+            ok(True, 'A: utloggad efter återställningen')
+            shell(A, 'webb'); A.click('[data-act=webLogin]'); A.fill('#wPw', PW2); A.click('[data-act=webLoginGo]')
+            A.wait_for_function("() => /Fel e-postadress/.test(document.querySelector('#encErr')?.textContent || '')", timeout=20000)
+            ok(True, 'A: gamla lösenordet gäller inte')
+            A.fill('#wPw', PW3); A.click('[data-act=webLoginGo]'); vanta_synk(A)
+            ok('Gammaprojekt' in projekt(A), 'A: inloggad med det nya lösenordet')
+            shell(C, 'proj Deltaprojekt'); synka(C); synka(A)
+            ok('Deltaprojekt' in projekt(A), 'C och A synkar efter återställningen (samma boknyckel)')
+
             # --- A raderar kontot ---
-            shell(A, 'webb'); A.click('[data-act=webDel]'); A.fill('#wPw', PW2); A.click('[data-act=webDelGo]')
+            shell(A, 'webb'); A.click('[data-act=webDel]'); A.fill('#wPw', PW3); A.click('[data-act=webDelGo]')
             A.wait_for_selector('[data-act=webReg]', timeout=20000)
             ok(bok(A)['web'] is None, 'A: kontot raderat, boken kvar')
             req = urllib.request.Request(url + 'api.php?a=accounts', headers={'X-Sisyfos-Admin': quote(ADMIN)})

@@ -596,6 +596,52 @@ case 'proof': {
   svar(200);
 }
 
+/* Glömt lösenordet (0.20.6). Steg 1: den del av valvet som är låst med återställningsnyckeln – utan lösenordsdelen,
+   så att ingen kan gissa lösenordet ostört. Återställningsnyckeln är 160 slumpade bitar och går inte att gissa.
+   Okända adresser får en falsk men stabil låda (som saltet i 'kdf') – svaret säger inte om adressen har konto. */
+case 'rkbox': {
+  $need(); guard(); $in = json_in(); $email = email_norm($in['email'] ?? '');
+  $acc = read_json(acc_file(acc_id($email)));
+  if ($acc && isset($acc['vault']['rk']['salt'], $acc['vault']['rk']['iv'], $acc['vault']['rk']['ct'])) {
+    $v = $acc['vault'];
+    svar(200, ['vault' => ['v' => $v['v'] ?? 1, 'id' => $v['id'], 'created' => $v['created'] ?? null, 'rk' => $v['rk'], 'rkAt' => $v['rkAt'] ?? null]]);
+  }
+  $f = fn(string $vad, int $n) => base64_encode(substr(hash_hmac('sha512', "rk|$vad|" . $email, secret(), true), 0, $n));
+  svar(200, ['vault' => ['v' => 1, 'id' => rtrim(strtr($f('id', 9), '+/', 'AB'), '='), 'created' => null, 'rk' => ['salt' => $f('salt', 16), 'iv' => $f('iv', 12), 'ct' => $f('ct', 48)], 'rkAt' => null]]);
+}
+
+/* Steg 2: beviset på boknyckeln (räknat ur nyckeln som låstes upp med återställningsnyckeln) + ett nytt valv med nytt
+   lösenord. Samma bevis som servern sparat sedan 0.20.1 vid registrering och inloggning. Valvet måste vara kontots
+   (samma id och samma återställningsdel) – bara lösenordsdelen och inloggningen byts. Andra enheter loggas ut. */
+case 'recover': {
+  $need(); $in = json_in();
+  $email = email_norm($in['email'] ?? '');
+  $id = acc_id($email); $ak = 'acc|' . $id;
+  guard($ak);
+  $proof = b64ok($in['proof'] ?? '', 32);
+  $login = b64ok($in['login'] ?? '', 32);
+  $vault = check_vault($in['vault'] ?? null);
+  $f = acc_file($id);
+  if (!is_file($f)) { password_verify($proof, dummy_hash()); failed($ak); fel(401, 'recover', 'Återställningsnyckeln stämmer inte för det kontot.'); }
+  $device = (string)($in['device'] ?? '');
+  $res = locked_json($f, function ($acc) use ($proof, $login, $vault, $device) {
+    if (!is_array($acc)) return [null, ['nej']];
+    // Utan sparat bevis går kontot inte att återställa – samma svar som fel bevis, så att svaret inte avslöjar något
+    if (!password_verify($proof, empty($acc['proof']) ? dummy_hash() : $acc['proof']) || empty($acc['proof'])) return [null, ['nej']];
+    if ($vault['id'] !== $acc['vault']['id'] || ($vault['rk'] ?? null) != ($acc['vault']['rk'] ?? null)) return [null, ['valv']];
+    $acc['vault'] = $vault;
+    $acc['login'] = password_hash($login, PASSWORD_DEFAULT);
+    $acc['tokens'] = [];
+    $t = new_token($acc, $device);
+    return [$acc, ['ok', $t, $acc]];
+  });
+  if ($res[0] === 'valv') fel(400, 'vault', 'Valvet hör inte till kontot.');
+  if ($res[0] !== 'ok') { failed($ak); fel(401, 'recover', 'Återställningsnyckeln stämmer inte för det kontot.'); }
+  [, $tok, $acc] = $res;
+  foreach ($acc['orgs'] ?? [] as $o) { $of = org_dir($o['id']) . "/env-$id.json"; if (is_file($of)) locked_json($of, fn($e) => [is_array($e) ? ['vault' => $vault] + $e : null, null]); }
+  svar(200, ['token' => "$tok.$id"] + public_acc($acc));
+}
+
 case 'logout': {
   $need(); [$id, $acc] = auth(); $th = $acc['_token'];
   locked_json(acc_file($id), function ($acc) use ($th) { $acc['tokens'] = array_values(array_filter($acc['tokens'], fn($t) => !hash_equals($t['h'], $th))); return [$acc, null]; });

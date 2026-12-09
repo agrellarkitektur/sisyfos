@@ -1310,7 +1310,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 /* ───────────── Hjälpfunktioner ───────────── */
 const FORMAT = 'sisyfos', FORMAT_VERSION = 12, KEY = 'sisyfos.bok';
-const APP_VERSION = '0.20.5', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
+const APP_VERSION = '0.20.6', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
 { const v = document.querySelector('#alfaBtn .v-num'); if (v) v.textContent = APP_VERSION; } // knappen följer alltid APP_VERSION
 /* Var appen ligger (0.20.5): tidfull.se, egen server hos one.com. agrellarkitektur.se/sisyfos (webbhotell hos
    Loopia) finns inte längre – hela datamappen flyttades till den nya servern, så konton, böcker och organisationer
@@ -3164,7 +3164,7 @@ function rkPdf(rk) {
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (B[r][c]) pdf.rect(qx + q + c * mod, top + q + r * mod, mod + 0.05, mod + 0.05, INK);
   const g = rk.split('-');
   [g.slice(0, 4).join('  '), g.slice(4).join('  ')].forEach((l, i) => pdf.text(doc.x, top + 30 + i * 28, l, { size: 19, bold: true }));
-  pdf.wrap('Skriv in nyckeln (med eller utan bindestreck) eller skanna QR-koden med telefonens kamera när du öppnar en krypterad kopia och har glömt lösenordet.', 9.5, false, doc.w - size - 24).forEach((l, i) => pdf.text(doc.x, top + 100 + i * 13, l, { size: 9.5, color: MUTED }));
+  pdf.wrap('Skriv in nyckeln (med eller utan bindestreck) eller skanna QR-koden med telefonens kamera när du har glömt lösenordet – för att öppna en krypterad kopia eller välja ett nytt lösenord för kontot på webben.', 9.5, false, doc.w - size - 24).forEach((l, i) => pdf.text(doc.x, top + 100 + i * 13, l, { size: 9.5, color: MUTED }));
   doc.y = top + size + 18;
   pdfH2(doc, 'Så förvarar du den'); doc.y += 4;
   for (const t of [
@@ -3567,9 +3567,20 @@ const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function webLoginDlg(email = st.web?.email || '') {
   openDlg(`<h2 id="dlgTitle">Logga in på webben</h2><p>Logga in med e-postadressen och lösenordet för ditt Sisyfos-konto. Boken hämtas och låses upp på den här enheten.</p>
    <div class="form"><div class="fld full"><label for="wEmail">E-postadress</label><input type="email" id="wEmail" autocomplete="username" value="${esc(email)}"></div><div class="fld full"><label for="wPw">Lösenord</label><input type="password" id="wPw" autocomplete="current-password" data-enter="webLoginGo"></div>
-   <div class="fld full"><p class="muted small">Glömt lösenordet? På en enhet där du redan är inloggad: <i>Byt lösenord</i> under Kryptering och välj återställningsnyckeln.</p></div><div class="err fld full" id="encErr"></div></div>
+   <div class="fld full"><button type="button" class="linkish" data-act="webRecover">Glömt lösenordet? Använd återställningsnyckeln</button></div><div class="err fld full" id="encErr"></div></div>
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="webLoginGo">${ic('lock')}Logga in</button></div>`);
   if (email) $('#wPw')?.focus();
+}
+/* Glömt lösenordet (0.20.6): återställningsnyckeln låser upp boknyckeln, ur den räknas beviset som servern sparat sedan
+   0.20.1, och kontot får ett nytt lösenord. Servern lämnar bara ut den del av valvet som är låst med nyckeln. */
+function webRecoverDlg(email = '') {
+  openDlg(`<h2 id="dlgTitle">Nytt lösenord med återställningsnyckeln</h2><p>Skriv återställningsnyckeln du fick när kontot skapades (32 tecken, på utskriften eller i PDF:en) och välj ett nytt lösenord. Dina andra enheter loggas ut från webben och loggar in med det nya lösenordet.</p>
+   <div class="form"><div class="fld full"><label for="wEmail">E-postadress${REQ}</label><input type="email" id="wEmail" autocomplete="username" value="${esc(email)}"></div>
+   <div class="fld full"><label for="ulRk">Återställningsnyckel${REQ}</label><input id="ulRk" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></div>
+   <div class="fld full"><label for="encPw">Nytt lösenord${REQ}</label><input type="password" id="encPw" autocomplete="new-password"></div><div class="fld full"><label for="encPw2">Samma nya lösenord igen${REQ}</label><input type="password" id="encPw2" autocomplete="new-password" data-enter="webRecoverGo"></div><div class="fld full">${pwHint()}</div>
+   <div class="err fld full" id="encErr"></div></div>
+   <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="webRecoverGo">${ic('lock')}Byt lösenord och logga in</button></div>`);
+  $(email ? '#ulRk' : '#wEmail')?.focus();
 }
 function webRegDlg(msg, pre = {}) {
   const e = st.enc;
@@ -5754,6 +5765,24 @@ const A = {
       bits.fill(0); const key = await aesKey(raw, ['encrypt', 'decrypt']); raw.fill(0);
       await webLoginDone({ email, token: r.token, vault: r.vault, key, rev: r.rev, saved: r.saved, used: r.used, quota: r.quota, orgs: r.orgs || [], moved: r.moved });
     } catch (x) { busy(btn, false); if ($('#encErr')) $('#encErr').textContent = x instanceof SyntaxError ? 'Boken på webben gick att låsa upp men innehållet är skadat.' : x.message; else toast(x.message); }
+  },
+  webRecover: () => webRecoverDlg($('#wEmail')?.value.trim().toLowerCase() || st.web?.email || ''),
+  webRecoverGo: async () => {
+    const err = $('#encErr'), email = $('#wEmail').value.trim().toLowerCase(), b = rkParse($('#ulRk').value), pw = $('#encPw').value; err.textContent = '';
+    if (!emailOk(email)) { err.textContent = 'E-postadressen ser inte rätt ut.'; $('#wEmail').focus(); return; }
+    if (!b) { err.textContent = 'Återställningsnyckeln ska vara 32 tecken (8 grupper om 4).'; $('#ulRk').focus(); return; }
+    const m = pwCheck(pw, $('#encPw2').value); if (m) { err.textContent = m; return; }
+    const btn = $('#dlg [data-act="webRecoverGo"]'); busy(btn, true, 'Byter lösenord …');
+    try {
+      const k = await api('rkbox', { body: { email }, noAuth: true }), v = k.vault;
+      let raw; try { raw = await unseal(await rkKek(b, unb64(v.rk.salt)), v.rk, AAD_KEY); } catch (_) { throw new Error('Återställningsnyckeln stämmer inte för det kontot. Kontrollera e-postadressen och nyckeln – den senaste nyckeln gäller om du har skapat en ny.'); }
+      const out = {}, vault = { ...v, ...(await pwBox(raw, pw, out)) }, proof = await keyProof(raw);
+      let r; try { r = await api('recover', { body: { email, proof, login: out.login, vault, device: devName() }, noAuth: true }); }
+      catch (x) { if (x.status === 401) throw new Error('Nyckeln stämmer, men servern kan inte återställa kontot – det har inte loggat in sedan version 0.20.1. Be serverns ägare om hjälp.'); throw x; }
+      const key = await aesKey(raw, ['encrypt', 'decrypt']); raw.fill(0);
+      toast('Lösenordet är bytt');
+      await webLoginDone({ email, token: r.token, vault: r.vault, key, rev: r.rev, saved: r.saved, used: r.used, quota: r.quota, orgs: r.orgs || [], moved: r.moved });
+    } catch (x) { busy(btn, false); if ($('#encErr')) $('#encErr').textContent = x.message; else toast(x.message); }
   },
   webLoginReplace: () => webLoginUse('replace').catch(e => toast('Inloggningen avbröts: ' + e.message)),
   webLoginMerge: () => webLoginUse('merge').catch(e => toast('Inloggningen avbröts: ' + e.message)),
