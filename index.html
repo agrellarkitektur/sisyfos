@@ -1310,20 +1310,20 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 /* ───────────── Hjälpfunktioner ───────────── */
 const FORMAT = 'sisyfos', FORMAT_VERSION = 12, KEY = 'sisyfos.bok';
-const APP_VERSION = '0.20.4', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
+const APP_VERSION = '0.20.5', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
 { const v = document.querySelector('#alfaBtn .v-num'); if (v) v.textContent = APP_VERSION; } // knappen följer alltid APP_VERSION
-/* Var appen ligger (0.20.4): Sisyfos flyttar från agrellarkitektur.se/sisyfos (webbhotell hos Loopia) till
-   sisyfos.danaid.cloud (egen server hos one.com). Under flytten ligger appen på båda; texterna om servern följer
-   adressen man är på. MOVE_ON slås på när den nya adressen är provad – då visas raden *Sisyfos flyttar* på den
-   gamla (provas före dess med ?flytt i adressen). */
-const NEW_HOST = 'sisyfos.danaid.cloud', NEW_URL = 'https://sisyfos.danaid.cloud/', OLD_HOST = 'agrellarkitektur.se', MOVE_ON = false;
-const SITE = location.hostname === NEW_HOST ? { ours: true, host: NEW_HOST, where: 'sisyfos.danaid.cloud, en egen server (VPS) som Agrell Arkitektur hyr hos one.com, i ett datacenter i EU' }
+/* Var appen ligger (0.20.5): tidfull.se, egen server hos one.com. agrellarkitektur.se/sisyfos (webbhotell hos
+   Loopia) finns inte längre – hela datamappen flyttades till den nya servern, så konton, böcker och organisationer
+   följde med och man loggar in som förut. Texterna om servern följer fortfarande adressen man är på; raden
+   *Sisyfos flyttar* (MOVE_ON, ?flytt) på den gamla adressen behövs inte längre men ligger kvar tills vidare. */
+const NEW_HOST = 'tidfull.se', NEW_URL = 'https://tidfull.se/', OLD_HOST = 'agrellarkitektur.se', MOVE_ON = false;
+const SITE = /(^|\.)tidfull\.se$/.test(location.hostname) ? { ours: true, host: NEW_HOST, where: 'tidfull.se, en egen server (VPS) som Agrell Arkitektur hyr hos one.com, i ett datacenter i EU' }
   : /(^|\.)agrellarkitektur\.se$/.test(location.hostname) ? { ours: true, old: true, host: OLD_HOST, where: 'agrellarkitektur.se, ett webbhotell hos Loopia i Sverige' }
   : { ours: false, host: location.host || 'den här datorn', where: `${location.host || 'den här datorn'}, servern som appen hämtades från` };
 const moveShown = () => !!SITE.old && (MOVE_ON || /[?&]flytt\b/.test(location.search));
 // Synpunkter skickas via ett litet skript bredvid appen (feedback.php). Når appen inte servern blir e-postprogrammet reserv.
-// En kopia på en annan server (eller lokalt) skickar till webbhotellet som förut.
-const FEEDBACK_URL = SITE.ours ? 'feedback.php' : 'https://agrellarkitektur.se/sisyfos/feedback.php';
+// En kopia på en annan server (eller lokalt) skickar till tidfull.se.
+const FEEDBACK_URL = SITE.ours ? 'feedback.php' : 'https://tidfull.se/feedback.php';
 const DOW = ['sön','mån','tis','ons','tor','fre','lör'];
 const DOWL = ['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
 const MON = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
@@ -4043,7 +4043,7 @@ const welcomeHtml = () => `<div class="view wel-v"><div class="wel"><h1>Välkomm
   <div class="wel-ch"><button class="wel-c" data-act="webLogin">${ic('lock')}<span class="r-text"><b>Logga in och synka</b><span>Har du redan en bok på webben? Logga in så hämtas den hit, krypterad.</span></span></button>
   <button class="wel-c" data-act="importBook">${ic('import')}<span class="r-text"><b>Öppna en bok från fil</b><span>En kopia (.json) eller krypterad kopia (.sisyfos) från en annan enhet.</span></span></button>
   <button class="wel-c" data-act="askNew">${ic('newbook')}<span class="r-text"><b>Starta en ny bok</b><span>Guiden frågar efter företaget, arbetstiden och hur projekten numreras.</span></span></button></div>
-  ${SITE.host === NEW_HOST ? `<p class="small wel-move"><b>Flyttar du från agrellarkitektur.se/sisyfos?</b> Spara boken som fil där och välj <i>Öppna en bok från fil</i> här. Kontot på webben följer inte med – skapa ett nytt efteråt.</p>` : ''}
+  ${SITE.host === NEW_HOST ? `<p class="small wel-move"><b>Använde du Sisyfos på agrellarkitektur.se/sisyfos?</b> Kontot och boken har flyttat hit. Välj <i>Logga in och synka</i> med samma e-post och lösenord som förut.</p>` : ''}
   <p class="wel-more"><button class="linkish" data-act="webReg">Har du en inbjudningskod? Skapa ett konto …</button> · <button class="linkish" data-act="welcomeSample">Titta på exempelboken</button></p>
   <p class="small muted">Ingen datainsamling. <button class="linkish" data-act="dataInfo">Data och integritet</button></p></div></div>`;
 function renderMain() {

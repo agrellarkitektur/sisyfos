@@ -1,10 +1,10 @@
-# Publicerar Sisyfos på VPS:en (sisyfos.danaid.cloud) med rsync vid varje push till main.
-# Går parallellt med FTP-publiceringen till webbhotellet (deploy.yml) tills flytten är klar.
+# Publicerar Sisyfos på VPS:en (tidfull.se) med rsync vid varje push till main.
+# Webbhotellet (deploy.yml) körs bara för hand sedan 0.20.5 – agrellarkitektur.se ligger inte längre hos Loopia.
 # Efter mallen drift/publicera-app.yml i agrellarkitektur/apps (som cad-apa och Höjdkurvor).
 #
 # Förutsättningar:
 #   - sudo apps-drift nyckel sisyfos www/sisyfos   → secret APPS_SSH_KEY i det här repot
-#   - en sajt för sisyfos.danaid.cloud i drift/apps.caddy i repot apps
+#   - en sajt för tidfull.se (och www.tidfull.se → tidfull.se) i drift/apps.caddy i repot apps
 #   - .github/known_hosts (kopia av drift/known_hosts i repot apps)
 #   - på servern, en gång för hand (skickas aldrig och tas aldrig bort härifrån):
 #       /srv/apps/www/sisyfos/api-config.php       <?php return ['admin' => '<sha256>', 'data' => '/srv/apps/data/sisyfos'];
@@ -28,7 +28,7 @@ env:
   APP_ID: sisyfos                  # mappen /srv/apps/www/sisyfos
   HOST: apps.danaid.cloud
   USER: appsdeploy
-  URL: https://sisyfos.danaid.cloud/
+  URL: https://tidfull.se/
 
 jobs:
   publicera:

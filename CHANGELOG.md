@@ -1,5 +1,15 @@
 # Ändringar i Sisyfos
 
+## 0.20.5
+
+Filformat 12, oförändrat. Sisyfos ligger nu på **tidfull.se** i stället för den planerade sisyfos.danaid.cloud.
+
+- **Ny adress: https://tidfull.se/.** Texterna om servern (*Data och integritet*, *Spara på webben*, synpunktsformuläret) nämner tidfull.se och one.com där. Kopior på andra adresser skickar synpunkter till tidfull.se.
+- **Kontona följde med.** Hela serverns datamapp flyttades från webbhotellet, så startrutan säger nu att den som använde agrellarkitektur.se/sisyfos loggar in med samma e-post och lösenord – ingen fil behöver flyttas.
+- **Publiceringen:** `publicera-vps.yml` kontrollerar tidfull.se; FTP-publiceringen till webbhotellet körs bara för hand.
+
+Test: `flytt_test.py` med de nya adresserna och texten i startrutan.
+
 ## 0.20.4
 
 Filformat 12, oförändrat. Förberedelse för flytten till **sisyfos.danaid.cloud** – inget ändras i tidboken.

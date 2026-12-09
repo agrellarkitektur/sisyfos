@@ -3,10 +3,8 @@
 # och frivilligt FTP_DIR (standard /sisyfos/) och FTP_PROTOCOL (standard ftps).
 # SISYFOS_ADMIN_KEY (frivillig) blir adminnyckeln för api.php – bara dess sha256 hamnar på servern.
 name: Publicera på webbhotellet
+# Sedan 0.20.5 bara för hand: appen ligger på tidfull.se (publicera-vps.yml) och agrellarkitektur.se har lämnat Loopia.
 on:
-  push:
-    branches: [main]
-    paths: ['index.html', 'feedback.php', 'api.php', 'sw.js', 'manifest.webmanifest', '*.png', 'icon.svg']
   workflow_dispatch:
 concurrency: deploy
 jobs:

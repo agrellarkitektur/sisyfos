@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Sisyfos 0.20.4 – flytten till sisyfos.danaid.cloud.
+Sisyfos 0.20.4–0.20.5 – flytten till tidfull.se (först planerad till sisyfos.danaid.cloud).
 
 Appen hämtas i en riktig webbläsare från tre låtsade adresser (Playwright svarar med filerna i repot):
   1  gamla adressen (agrellarkitektur.se/sisyfos/): ingen flyttrad utan ?flytt; med ?flytt raden, stegen,
      länken till den nya adressen och knappen som sparar en kopia som fil (en hel bok i JSON)
-  2  texterna om servern följer adressen: Loopia på den gamla, one.com och sisyfos.danaid.cloud på den
+  2  texterna om servern följer adressen: Loopia på den gamla, one.com och tidfull.se på den
      nya, servern man hämtade appen från på en annan adress
   3  synpunkter går till feedback.php bredvid appen på båda adresserna (förut alltid till webbhotellet)
   4  nya adressen: startrutan säger hur man flyttar och har *Öppna en bok från fil*; en sparad fil från den
@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 
 ROT = pathlib.Path(__file__).resolve().parent.parent
 BOK = json.loads((ROT / 'test' / 'bocker' / 'format-12.json').read_text(encoding='utf-8'))
-GAMLA, NYA, ANNAN = 'https://agrellarkitektur.se/sisyfos/', 'https://sisyfos.danaid.cloud/', 'https://example.org/tid/'
+GAMLA, NYA, ANNAN = 'https://agrellarkitektur.se/sisyfos/', 'https://tidfull.se/', 'https://example.org/tid/'
 fel = 0
 def ok(cond, text):
     global fel
@@ -88,8 +88,8 @@ with sync_playwright() as p:
     al = pg.locator('.alert.move')
     ok(al.count() == 1, '1: med ?flytt syns raden Sisyfos flyttar')
     txt = al.inner_text() if al.count() else ''
-    ok('sisyfos.danaid.cloud' in txt and 'Öppna en bok från fil' in txt and 'Synka' not in txt, '1: stegen för en bok utan konto (inget om synk)')
-    ok(pg.locator('.alert.move a[href="https://sisyfos.danaid.cloud/"]').count() >= 1, '1: länk till nya adressen')
+    ok('tidfull.se' in txt and 'Öppna en bok från fil' in txt and 'Synka' not in txt, '1: stegen för en bok utan konto (inget om synk)')
+    ok(pg.locator('.alert.move a[href="https://tidfull.se/"]').count() >= 1, '1: länk till nya adressen')
     with pg.expect_download() as dl:
         pg.click('.alert.move [data-act=moveSave]')
     d = dl.value; data = json.loads(open(d.path(), encoding='utf-8').read())
@@ -119,10 +119,10 @@ with sync_playwright() as p:
     # ── 4: nya adressen, tom webbläsare
     ctx, pg = sida(b, NYA + '?test', bok=False)
     ok(pg.locator('.wel-v').count() == 1, '4: nya adressen: startrutan')
-    ok('Flyttar du från agrellarkitektur.se' in pg.inner_text('.wel-move'), '4: startrutan säger hur man flyttar')
+    ok('samma e-post och lösenord' in pg.inner_text('.wel-move'), '4: startrutan säger att man loggar in som förut')
     ok(pg.locator('.alert.move').count() == 0, '4: ingen flyttrad på nya adressen')
     t = integritet(pg)
-    ok('one.com' in t and 'sisyfos.danaid.cloud' in t and 'Loopia' not in t, '2: nya adressen: one.com i Data och integritet')
+    ok('one.com' in t and 'tidfull.se' in t and 'Loopia' not in t, '2: nya adressen: one.com i Data och integritet')
     ev(pg, "() => closeDlg()"); pg.wait_for_timeout(200)
     pg.click('.wel [data-act=importBook]'); pg.wait_for_timeout(200)
     pg.set_input_files('#imFile', str(sparad)); pg.click('[data-act=doImport]'); pg.wait_for_timeout(800)
@@ -132,7 +132,7 @@ with sync_playwright() as p:
     kost = ev(pg, "() => [...COST.values()].filter(c => !c.deleted).length")
     ok(kost == 3, f'4: kostnaderna följde med ({kost})')
     till = synpunkt(pg)
-    ok('sisyfos.danaid.cloud' in till and synpunkter[-1].startswith(NYA + 'feedback.php'), f'3: nya adressen: synpunkten till {synpunkter[-1]}')
+    ok('tidfull.se' in till and synpunkter[-1].startswith(NYA + 'feedback.php'), f'3: nya adressen: synpunkten till {synpunkter[-1]}')
     ok(not pg.js, f'inga JS-fel ({pg.js})')
     ctx.close()
 
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     t = integritet(pg)
     ok('example.org' in t and 'Loopia' not in t and 'one.com' not in t, '2: annan adress: servern som appen hämtades från')
     till = synpunkt(pg)
-    ok(synpunkter[-1].startswith(GAMLA + 'feedback.php'), f'3: annan adress: synpunkter till webbhotellet som förut ({synpunkter[-1]})')
+    ok(synpunkter[-1].startswith(NYA + 'feedback.php'), f'3: annan adress: synpunkter till tidfull.se ({synpunkter[-1]})')
     ok(not pg.js, f'inga JS-fel ({pg.js})')
     ctx.close()
     b.close()
