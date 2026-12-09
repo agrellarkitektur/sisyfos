@@ -1,6 +1,6 @@
 <?php
 /*
- * Sisyfos – server för krypterad lagring (0.13.0; organisationer 0.16.1)
+ * Tidfull (f.d. Sisyfos) – server för krypterad lagring (0.13.0; organisationer 0.16.1)
  * Copyright (C) 2026 Agrell Arkitektur. Fri programvara under GNU GPL v3 eller senare.
  *
  * Servern lagrar bara det som redan är krypterat på användarens enhet: valvet (boknyckeln låst

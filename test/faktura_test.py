@@ -146,7 +146,7 @@ with sync_playwright() as p:
     pg.click('#brandBtn'); pg.click('[data-act=askNew]'); pg.wait_for_timeout(300)
     pg.fill('#w_company', 'Testbolaget AB'); pg.fill('#w_orgNr', '556677-8899'); pg.fill('#w_address', 'Gatan 1\n123 45 Orten')
     for _ in range(3): pg.click('#wzForm button[type=submit]'); pg.wait_for_timeout(200)
-    kolla('Ska Sisyfos göra fakturor?' in pg.inner_text('#dlg'), 'Guiden: steget Fakturor')
+    kolla('Ska Tidfull göra fakturor?' in pg.inner_text('#dlg'), 'Guiden: steget Fakturor')
     kolla(not pg.is_visible('#w_ivBg'), 'Guiden: uppgifterna är dolda tills Ja väljs')
     pg.check('input[name=w_inv][value=yes]'); pg.wait_for_timeout(150)
     kolla(pg.input_value('#w_ivVat') == 'SE556677889901', 'Guiden föreslår momsnumret ur org.nr: ' + pg.input_value('#w_ivVat'))

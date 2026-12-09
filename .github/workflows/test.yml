@@ -64,7 +64,10 @@ jobs:
         run: python test/org_test.py
       - name: Två enheter – borttaget projekt mot osynkad tid, prisdialogen öppen under synk
         run: python test/synk_test.py
-      - name: Flytten – gamla och nya adressen
-        run: python test/flytt_test.py
       - name: Startrutan, exemplet i eget fönster och Skapa konto som guide
         run: python test/konto_test.py
+      - name: Namnbytet och sparandet – meny, statusrad, säkerhetskopia, bok från 0.20.7
+        run: |
+          python -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          python test/spara_test.py

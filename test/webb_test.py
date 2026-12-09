@@ -59,7 +59,7 @@ def status(page):
 
 
 def vanta_synk(page, ms=20000):
-    page.wait_for_function("() => /Synkad/.test(document.querySelector('#saveState .t')?.textContent || '')", timeout=ms)
+    page.wait_for_function("() => /Sparad i kontot/.test(document.querySelector('#saveState .t')?.textContent || '')", timeout=ms)
 
 
 def synka(page):
@@ -185,7 +185,7 @@ def main():
             ok(bud(A) == 111000 and bud(B) == 111000, f'den andra enhetens budget valdes: {bud(A)} / {bud(B)}')
 
             # --- Tidigare versioner ---
-            shell(A, 'webb'); A.click('[data-act=webHist]'); A.wait_for_selector('#whBox .snaps')
+            shell(A, 'webb'); A.click('#set-adv summary'); A.click('[data-act=webHist]'); A.wait_for_selector('#whBox .snaps')
             n = A.locator('#whBox .snaps li').count()
             ok(n >= 3, f'tidigare versioner listas ({n})'); A.click('#dlg [data-act=closeDlg]')
 

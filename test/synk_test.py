@@ -44,11 +44,11 @@ def shell(page, text):
 
 
 def vanta_synk(page, ms=20000):
-    page.wait_for_function("() => /Synkad/.test(document.querySelector('#saveState .t')?.textContent || '')", timeout=ms)
+    page.wait_for_function("() => /Sparad i kontot/.test(document.querySelector('#saveState .t')?.textContent || '')", timeout=ms)
 
 
 def synka(page):
-    page.wait_for_timeout(1200)  # så att ett gammalt "Synkad" inte räknas
+    page.wait_for_timeout(1200)  # så att ett gammalt "Sparad i kontot" inte räknas
     shell(page, 'synk'); page.wait_for_timeout(300); vanta_synk(page)
 
 

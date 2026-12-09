@@ -45,7 +45,7 @@ LAGRING_JS = """() => new Promise(res => { const r = indexedDB.open('sisyfos'); 
 
 
 def vanta_synk(page, ms=30000):
-    page.wait_for_function("() => /Synkad/.test(document.querySelector('#saveState .t')?.textContent || '')", timeout=ms)
+    page.wait_for_function("() => /Sparad i kontot/.test(document.querySelector('#saveState .t')?.textContent || '')", timeout=ms)
 
 
 def bild(page, namn, el=None):
@@ -175,6 +175,14 @@ def main():
             bild(C, '5-logga-in-ipad', '#dlg')
             C.click('[data-act=webLoginGo]'); vanta_synk(C)
             ok(ev(C, "() => R().book.name") == 'Testbok format 12', '5: inloggad – boken från webben')
+            # 0.21.0: läget i statusraden, rutan bakom den och Inställningar → Spara boken med konto
+            ok(C.inner_text('#saveState .t').startswith('Sparad i kontot · '), '5: statusraden säger Sparad i kontot')
+            C.click('#saveState'); C.wait_for_selector('#dlg:not([hidden])')
+            ok('fil@example.se' in C.inner_text('#dlg') and C.inner_text('#dlg h2') == 'Sparad i kontot', '5: rutan bakom statusraden')
+            bild(C, '5b-sparad-i-kontot-ipad')
+            C.click('#dlg [data-act=webGo]'); C.wait_for_selector('#webBox .sf-grid'); C.wait_for_timeout(500)
+            ok('Sparad i kontot' in C.inner_text('#svMode') and C.locator('#webBox [data-act=encPw]').count() == 1, '5: Inställningar – läget och kontot med Byt lösenord')
+            bild(C, '5c-installningar-konto-ipad', '#set-book')
 
             # ── 6 Prova utan konto ──
             D = sida(1280, 800)

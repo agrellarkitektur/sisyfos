@@ -1,11 +1,11 @@
-# Sisyfos
+# Tidfull
 
 Tidrapport och projektdagbok för en- och fåmansföretag. Körs i webbläsaren, även utan nät – inget konto behövs, ingen AI, ingen spårning. Vill du nå boken från flera enheter kan den sparas krypterad på webben, utan att servern kan läsa den.
 
-## Om Sisyfos
+## Om Tidfull
 
 <!--
-  OM SISYFOS – skriv själv utifrån stödorden och ta sedan bort kommentaren:
+  OM TIDFULL – skriv själv utifrån stödorden och ta sedan bort kommentaren:
   · tidrapport + projektdagbok, en- och fåmansföretag
   · kunder, projekt, tid per dag med anteckning
   · helt lokal: ingen server, inget konto, inget moln, ingen AI, ingen spårning
@@ -17,18 +17,18 @@ Tidrapport och projektdagbok för en- och fåmansföretag. Körs i webbläsaren,
   · fungerar utan nät, kan installeras som app (nytt i 0.7)
   · boken skyddas: ögonblicksbilder, påminnelse om kopia, autospar till mapp (nytt i 0.7)
   · alfa, synpunkter välkomna
-  · namnet: Sisyfos och stenen
+  · namnet: Tidfull (hette Sisyfos till 0.21.0 – stenen i loggan är kvar)
 -->
 
 ## Prova
 
-Öppna **https://tidfull.se/** (tidigare agrellarkitektur.se/sisyfos/, se *Flytten* nedan). Första gången väljer du hur du börjar: *Jag har ett konto* (logga in), *Jag har en inbjudningskod* (skapa ett konto i tre steg) eller *Prova utan konto* (boken sparas bara på enheten). En bok som fil importerar du med länken under valen. Vill du bara se hur det fungerar öppnar *Se hur det ser ut* exempelboken i ett eget fönster – där sparas ingenting, och den blandas aldrig ihop med din egen bok (också i menyn *Sisyfos*).
+Öppna **https://tidfull.se/**. Appen hette **Sisyfos** fram till 0.21.0 och låg på agrellarkitektur.se/sisyfos/, som nu skickar hit (se *Flytten* nedan). Första gången väljer du hur du börjar: *Jag har ett konto* (logga in), *Jag har en inbjudningskod* (skapa ett konto i tre steg) eller *Prova utan konto* (boken sparas bara på enheten). En bok som fil importerar du med länken under valen. Vill du bara se hur det fungerar öppnar *Se hur det ser ut* exempelboken i ett eget fönster – där sparas ingenting, och den blandas aldrig ihop med din egen bok (också i menyn *Sisyfos*).
 
 I tidboken finns vyerna Månad, Vecka och Dag. I **månadsvyn** markerar du ett projekt genom att klicka på dess rad under kalendern (raden öppnar också smartmenyn med dagbok och hantering); projektets uppgifter fälls ut och kan markeras för sig, och *+ Projekt eller uppgift* markerar ett projekt utan tid i månaden. Klickar du sedan på en dag öppnas samma smartmeny som i veckan – timmar, snabbval och anteckning, med uppgifterna som knappar.
 
 I **veckovyn** kan en ruta med tid **dras till en annan dag** i samma rad (på telefon: långt tryck, sedan dra). Finns det redan tid i samma projekt och uppgift den dagen läggs timmarna ihop och anteckningarna efter varandra. Håll kvar nära veckans början eller slut så byter veckan, så att tiden kan flyttas till en annan vecka. Låsta dagar (avcheckade, signerade eller hanterade) tar inte emot tid; *Ångra* i beskedet flyttar tillbaka.
 
-Sisyfos är en **alfaversion**. Den fungerar, men ändras fortfarande. Spara en kopia av boken som fil regelbundet (menyn *Sisyfos → Spara kopia som fil*).
+Tidfull är en **alfaversion**. Den fungerar, men ändras fortfarande. Skapa ett konto, eller spara en säkerhetskopia av boken regelbundet (menyn *Tidfull → Säkerhetskopia …*).
 
 ## Smartshell
 
@@ -72,7 +72,7 @@ Timpriset kan sättas på fem nivåer. Det mest specifika gäller:
 
 Tomt fält = nästa nivå. **Varje pris gäller från ett datum.** När du ändrar ett pris väljer du *från* ett datum (i dag som standard) eller *från början*. Priset blir då en prislista – tid som skrivs in i efterhand för en tidigare dag får priset som gällde den dagen. Prislistan visas under priserna och på projektsidan.
 
-**Rapporterad tid följer prislistan.** Varje tidpost sparar sitt pris. När ett pris ändras får de egna tidposter som omfattas det nya priset från datumet – också poster som redan hade ett annat pris, om du skriver priset igen eller väljer ett tidigare datum. **Innan ändringen sparas** visar Sisyfos dialogen *Så påverkas summan* – oavsett varifrån priset ändras: rapporterade timmar och belopp före och efter per projekt och uppgift, skillnaden och budgetens nya procent. Finns det tid i avcheckade veckor väljer du där om de ska få det nya priset eller ha kvar sina gamla. *Avbryt* lämnar allt som det var. Signerad tid behåller sitt pris (lås upp veckan först om den ska räknas om), och hanterad och fakturerad tid räknas aldrig om. Beskedet säger hur många tidposter som fick det nya priset, och *Ångra* lägger tillbaka både priset och posterna. Kommer ändringen från en annan enhet eller från organisationens admin räknas den här enhetens olåsta tid om vid synken. **Med flera personer** tar dialogen med medarbetarnas tid också; admin godkänner där (också för avcheckad tid), och medarbetarens app räknar om hennes egen tid vid nästa synk – admin skriver aldrig i någon annans tid.
+**Rapporterad tid följer prislistan.** Varje tidpost sparar sitt pris. När ett pris ändras får de egna tidposter som omfattas det nya priset från datumet – också poster som redan hade ett annat pris, om du skriver priset igen eller väljer ett tidigare datum. **Innan ändringen sparas** visar Tidfull dialogen *Så påverkas summan* – oavsett varifrån priset ändras: rapporterade timmar och belopp före och efter per projekt och uppgift, skillnaden och budgetens nya procent. Finns det tid i avcheckade veckor väljer du där om de ska få det nya priset eller ha kvar sina gamla. *Avbryt* lämnar allt som det var. Signerad tid behåller sitt pris (lås upp veckan först om den ska räknas om), och hanterad och fakturerad tid räknas aldrig om. Beskedet säger hur många tidposter som fick det nya priset, och *Ångra* lägger tillbaka både priset och posterna. Kommer ändringen från en annan enhet eller från organisationens admin räknas den här enhetens olåsta tid om vid synken. **Med flera personer** tar dialogen med medarbetarnas tid också; admin godkänner där (också för avcheckad tid), och medarbetarens app räknar om hennes egen tid vid nästa synk – admin skriver aldrig i någon annans tid.
 
 ## Avcheckning och signering
 
@@ -92,7 +92,7 @@ När veckans tid är klar **checkar du av veckan** – rutorna låses tills du �
 
 ## Fakturaunderlag
 
-Sisyfos gör alltid ett **underlag** att föra in i bokföringsprogrammet: *Rapporter → Fakturaunderlag*, eller knappen *Fakturaunderlag* på kund- och projektsidan. Riktiga fakturor är ett tillägg som slås på särskilt – se *Fakturor* nedan.
+Tidfull gör alltid ett **underlag** att föra in i bokföringsprogrammet: *Rapporter → Fakturaunderlag*, eller knappen *Fakturaunderlag* på kund- och projektsidan. Riktiga fakturor är ett tillägg som slås på särskilt – se *Fakturor* nedan.
 
 - Underlaget tar med **öppen debiterbar tid** för en kund (alla projekt) eller ett projekt i perioden **Från – Till** (pilarna går en hel månad i taget) – som standard även äldre öppen tid. Hanterad tid ingår inte.
 - **Rapportförslagen** under reglagen (0.20.2) ger all öppen tid **till och med i dag**, oavsett vad perioden står på, och underlaget säger dagen (*10 aug 2026 – 23 nov 2026*), inte månaden.
@@ -140,19 +140,19 @@ Det som redan är hanterat rörs inte när en längre period markeras, och perio
 
 ## Fakturor
 
-Från 0.15.0 kan Sisyfos göra **riktiga fakturor** med löpnummer, OCR och betal-QR direkt ur fakturaunderlaget. Det är ett tillägg som är av tills det slås på – i guiden för ny bok (steget *Fakturor*) eller under *Inställningar → Fakturor*. Innan det går att slå på måste villkoren godkännas:
+Från 0.15.0 kan Tidfull göra **riktiga fakturor** med löpnummer, OCR och betal-QR direkt ur fakturaunderlaget. Det är ett tillägg som är av tills det slås på – i guiden för ny bok (steget *Fakturor*) eller under *Inställningar → Fakturor*. Innan det går att slå på måste villkoren godkännas:
 
 - Varje faktura du utfärdar blir **räkenskapsinformation**. Du ansvarar för att innehållet är rätt och för att fakturorna **sparas i sju år**. Ladda ner arkivet regelbundet – webbläsaren är ingen arkivplats.
 - En utfärdad faktura kan **aldrig ändras eller tas bort**. Fel rättas med en kreditfaktura.
 - Numren löper i en **obruten serie**. Utfärda bara från en enhet – eller med boken synkad på webben, då delas numret ut först när synken har gått igenom.
-- Sisyfos är fortfarande **inget bokföringsprogram**. Fakturorna förs in i ditt bokföringsprogram.
-- Sisyfos är en **alfaversion utan garanti** (GPL). Det här är inte juridisk rådgivning – fråga din redovisningskonsult om något är oklart.
+- Tidfull är fortfarande **inget bokföringsprogram**. Fakturorna förs in i ditt bokföringsprogram.
+- Tidfull är en **alfaversion utan garanti** (GPL). Det här är inte juridisk rådgivning – fråga din redovisningskonsult om något är oklart.
 
 **Uppgifter.** Momsregistreringsnummer (föreslås ur org.nr: SE + org.nr + 01), bankgiro, plusgiro och/eller IBAN med BIC, Swish, betalningsvillkor i dagar, text om dröjsmålsränta, *Godkänd för F-skatt*, text före numret och första nummer, OCR, betal-QR, öresavrundning och en fri text längst ner. Företagets namn, adress och org.nr hämtas från *Inställningar → Företaget*. På kunden anges var den finns (Sverige, ett annat EU-land eller utanför EU), momsnummer och egna betalningsvillkor.
 
 **Så gör man.** *Rapporter → Fakturaunderlag*: välj kund eller projekt och tryck *Skapa faktura* – ett **utkast** med en rad per projekt, uppgift, roll och pris och kundens fakturaadress. Utkastet går att ändra: kund, datum, villkor, referenser, rader (även egna rader, t.ex. utlägg), momssats och meddelande. *Utfärda* ger nästa nummer, fryser fakturan, låser tiden i underlaget (markerar den som hanterad) och laddar ner PDF:en. *Rapporter → Fakturor* listar utkast och utfärdade fakturor, och där finns *Tom faktura* för en faktura utan tid (till exempel fast pris).
 
-**Rättelser.** *Kreditera* utfärdar en kreditfaktura med samma rader och negativa belopp, som hänvisar till originalet – och kan låsa upp tiden så att den kan faktureras på nytt. Häver man hanteringen av tid som ingår i en faktura varnar Sisyfos.
+**Rättelser.** *Kreditera* utfärdar en kreditfaktura med samma rader och negativa belopp, som hänvisar till originalet – och kan låsa upp tiden så att den kan faktureras på nytt. Häver man hanteringen av tid som ingår i en faktura varnar Tidfull.
 
 **Fakturan.** Innehåller det mervärdesskattelagen kräver av en fullständig faktura: fakturadatum, löpnummer, säljarens momsregistreringsnummer, namn och adress för säljare och köpare, vad som sålts och hur mycket, tidsperioden, belopp exkl. moms, momssats och momsbelopp – och därtill förfallodag, betalningsvillkor, dröjsmålsränta, bankgiro/plusgiro/IBAN, OCR och referenser. Med momssatsen 0 % står *Undantag från momsplikt* på fakturan. Allt som syns på en utfärdad faktura är kopierat in i den (även loggan), så **samma faktura ger alltid samma PDF** – utan utskriftsdatum, med en kontrollsumma (sha256) i sidfoten.
 
@@ -166,32 +166,34 @@ Från 0.15.0 kan Sisyfos göra **riktiga fakturor** med löpnummer, OCR och beta
 
 **Betalningar** (0.15.1). Listan visar om en faktura är obetald, förfallen (och hur många dagar), betald eller krediterad, och filtren *Obetalda* och *Förfallna*. *Betald …* noterar datumet då pengarna kom – med Ångra, och det går att ändra eller ta bort. En kreditfaktura för en faktura som redan var betald visas som *att betala tillbaka* tills den är markerad som återbetald. Panelen visar obetalt och förfallet. Betalningarna ligger bredvid fakturorna (`register.payments`), så de frysta fakturorna och kontrollsummorna ändras inte.
 
-**Kunder utomlands** (0.15.1). En kund i ett **annat EU-land** (ett företag med momsregistreringsnummer) får fakturor med **omvänd betalningsskyldighet**: ingen svensk moms, texten *Omvänd betalningsskyldighet (reverse charge)* och båda momsnumren. Försäljningen ska då också redovisas i en periodisk sammanställning till Skatteverket. En kund **utanför EU** får fakturor utan svensk moms med texten att tjänsten är omsatt utanför Sverige. Momsläget väljs av sig självt efter kunden och kan ändras i utkastet. Utländska kunder kan sällan betala till bankgiro – lägg in IBAN och BIC (Sisyfos varnar annars), och betal-QR kommer bara med på fakturor med svensk moms. Reglerna för var en tjänst är omsatt har undantag (till exempel tjänster som rör fastigheter, som räknas dit fastigheten finns) – fråga din redovisningskonsult om det gäller dig.
+**Kunder utomlands** (0.15.1). En kund i ett **annat EU-land** (ett företag med momsregistreringsnummer) får fakturor med **omvänd betalningsskyldighet**: ingen svensk moms, texten *Omvänd betalningsskyldighet (reverse charge)* och båda momsnumren. Försäljningen ska då också redovisas i en periodisk sammanställning till Skatteverket. En kund **utanför EU** får fakturor utan svensk moms med texten att tjänsten är omsatt utanför Sverige. Momsläget väljs av sig självt efter kunden och kan ändras i utkastet. Utländska kunder kan sällan betala till bankgiro – lägg in IBAN och BIC (Tidfull varnar annars), och betal-QR kommer bara med på fakturor med svensk moms. Reglerna för var en tjänst är omsatt har undantag (till exempel tjänster som rör fastigheter, som räknas dit fastigheten finns) – fråga din redovisningskonsult om det gäller dig.
 
-**SIE** (0.15.1). *Rapporter → Fakturor → Exportera SIE …* ger en SIE-fil (typ 4I, teckenkodning PC8) med de utfärdade fakturorna – och betalningarna, om du vill – som verifikationer att läsa in i bokföringsprogrammet. En faktura bokförs med kundfordringar i debet och försäljning och utgående moms i kredit (en kreditfaktura tvärtom), en betalning med banken i debet och kundfordringar i kredit. Kontona följer BAS och går att ändra: 1510 kundfordringar, 1930 bank, 3001/3002/3003 försäljning med 25/12/6 % moms och 2611/2621/2631 utgående moms, 3004 momsfri försäljning, 3308 tjänster till annat EU-land, 3305 tjänster utanför EU och 3740 öresavrundning. Verifikationsserien kan anges (tomt = bokföringsprogrammet väljer). Nästa export föreslås börja dagen efter den förra, och Sisyfos påminner om perioden överlappar – läs inte in samma verifikationer två gånger.
+**SIE** (0.15.1). *Rapporter → Fakturor → Exportera SIE …* ger en SIE-fil (typ 4I, teckenkodning PC8) med de utfärdade fakturorna – och betalningarna, om du vill – som verifikationer att läsa in i bokföringsprogrammet. En faktura bokförs med kundfordringar i debet och försäljning och utgående moms i kredit (en kreditfaktura tvärtom), en betalning med banken i debet och kundfordringar i kredit. Kontona följer BAS och går att ändra: 1510 kundfordringar, 1930 bank, 3001/3002/3003 försäljning med 25/12/6 % moms och 2611/2621/2631 utgående moms, 3004 momsfri försäljning, 3308 tjänster till annat EU-land, 3305 tjänster utanför EU och 3740 öresavrundning. Verifikationsserien kan anges (tomt = bokföringsprogrammet väljer). Nästa export föreslås börja dagen efter den förra, och Tidfull påminner om perioden överlappar – läs inte in samma verifikationer två gånger.
 
 Kommer senare: påminnelsefaktura, flera momssatser på samma faktura, andra valutor, e-faktura (Peppol) och fakturakommandon i smartshell.
 
 ## Dagsanteckning och egna kommandon
 
 - **Dagsanteckning** – en kort text för hela dagen (”studieresa Sthlm”, ”kurs”, ”mässa”) utöver anteckningarna per projekt. Skrivs i dagvyn, i panelen för en dag eller med `dag tor studieresa Sthlm`. Syns i veckans dagrubriker, i månadsvyn och i personsammanställningen. Låses med veckan.
-- **Egna kommandon** i smartshell – ett eget ord som betyder ett kommando, med eller utan mer efter: `förk dbn = db ner` gör att `dbn okt strand` laddar ner dagboken. Listas och ändras under *Smartshell och förkortningar …* i Sisyfos-menyn (eller `förk`). Följer med boken till dina andra enheter.
+- **Egna kommandon** i smartshell – ett eget ord som betyder ett kommando, med eller utan mer efter: `förk dbn = db ner` gör att `dbn okt strand` laddar ner dagboken. Listas och ändras under *Smartshell och förkortningar …* i Tidfull-menyn (eller `förk`). Följer med boken till dina andra enheter.
 - **Inställningar per enhet** – tema, panelens bredd, kompakt läge, utfällda rader, helgen och listornas filter sparas på varje enhet för sig och synkas inte. Telefonen kan alltså ha mörkt tema och datorn ljust.
 
 Varför ingen riktig faktura? En faktura behöver löpnummer i obruten serie som aldrig återanvänds, kan inte ändras eller tas bort när den är utfärdad (bara krediteras) och ska arkiveras oförändrad. Det kräver ett eget, låst fakturaregister – det kan komma i en senare version.
 
 ## Var boken sparas
 
+Sedan 0.21.0 finns två lägen, och statusraden uppe till höger säger vilket: **Sparad i kontot · 09:42** eller **Sparad bara på den här enheten**. Ett klick på den förklarar läget och visar vägen till kontot och säkerhetskopian. Bokmenyn har bara fyra poster för det här: *Konto …*, *Säkerhetskopia …*, *Exportera …* (fakturaunderlag, projektdagbok, SIE och hela boken som text) och *Importera bok …*; att boken sparas i kontot sker av sig självt. Under *Inställningar → Spara boken* kommer läget, *Konto* och *Säkerhetskopia* först – tidigare versioner i kontot, ögonblicksbilder, autospar till mapp, lagringen och krypteringen ligger under *Avancerat*.
+
 - Boken sparas **på din enhet**, i webbläsarens databas (IndexedDB) med en spegel i localStorage. Ingenting skickas någonstans – om du inte skapar ett konto och sparar den krypterad på webben (se nedan).
-- Sisyfos ber webbläsaren om **beständig lagring**, så att boken inte rensas när utrymmet tryter.
-- **Ögonblicksbilder** tas automatiskt före dagens första ändring (14 dagar bakåt) och före stora ändringar som import, ny bok och uppgradering. De kan återställas under *Inställningar → Spara boken*.
-- **Kopia som fil**: *Spara kopia som fil* laddar ner hela boken som JSON. Sisyfos påminner om det efter en vecka (kan ändras).
-- **Autospar till mapp** (Chrome och Edge på dator): välj en mapp – gärna en som säkerhetskopieras eller ligger i en molnmapp – så skriver Sisyfos boken dit vid varje ändring, plus en kopia per dag i undermappen *Säkerhetskopior*.
+- Tidfull ber webbläsaren om **beständig lagring**, så att boken inte rensas när utrymmet tryter.
+- **Ögonblicksbilder** tas automatiskt före dagens första ändring (14 dagar bakåt) och före stora ändringar som import, ny bok och uppgradering. De kan återställas under *Inställningar → Spara boken → Avancerat*.
+- **Säkerhetskopia** (0.21.0, förut *Spara kopia som fil* och *Spara krypterad kopia*): menyn *Tidfull → Säkerhetskopia …* laddar ner hela boken som en fil – vanlig JSON, eller med *Skydda med lösenord* en krypterad kopia (se *Kryptering*). Samma ruta har *Återställ från fil …*. Utan konto påminner Tidfull efter en vecka (kan ändras).
+- **Autospar till mapp** (Chrome och Edge på dator): välj en mapp – gärna en som säkerhetskopieras eller ligger i en molnmapp – så skriver Tidfull boken dit vid varje ändring, plus en kopia per dag i undermappen *Säkerhetskopior*.
 - Rensar du webbplatsdata för sidan försvinner boken ur webbläsaren. Då behövs en kopia.
 
 ## Kryptering
 
-Sedan 0.12.0 kan boken sparas som en **krypterad kopia** (`.sisyfos`). Slå på krypteringen under *Inställningar → Spara boken → Kryptering*.
+Sedan 0.12.0 kan boken sparas som en **krypterad kopia** (`.sisyfos`). Slå på krypteringen med *Skydda med lösenord* under *Säkerhetskopia …* eller under *Inställningar → Spara boken → Avancerat → Kryptering*. Med konto är den alltid på.
 
 - **Två sätt att låsa upp.** Boken krypteras med en slumpad boknyckel (AES-256-GCM i webbläsarens Web Crypto). Boknyckeln låses dels med ditt lösenord (PBKDF2-SHA-256, 600 000 varv, eget salt), dels med en **återställningsnyckel** – 32 tecken som visas en gång och laddas ner som en PDF med QR-kod att skriva ut.
 - **Lösenordet sparas ingenstans.** Byter du lösenord eller skapar en ny återställningsnyckel låses bara boknyckeln om; boken krypteras inte om, och gamla kopior öppnas med det som gällde när de sparades.
@@ -219,13 +221,13 @@ Som grund för flera personer i samma bok krypteras boken sedan 0.16.0 i **delar
 - Filen har version 2 av det krypterade omslaget. Version 1 (0.12.0–0.15.1) öppnas som förut. En äldre app säger att boken kommer från en nyare version.
 - Med en organisation på webben (0.16.1, se *Organisationer* nedan) ligger delarna var för sig på servern, och var och en läses bara av dem som står i tabellen.
 
-## Spara på webben
+## Konto (Spara på webben)
 
-Sedan 0.13.0 kan boken sparas **krypterad på servern** där Sisyfos ligger, så att du når den från flera enheter – telefonen och datorn. Under *Inställningar → Spara boken → Spara på webben*:
+Sedan 0.13.0 kan boken sparas **krypterad på servern** där Tidfull ligger, så att du når den från flera enheter – telefonen och datorn. Under *Inställningar → Spara boken → Konto* (före 0.21.0 *Spara på webben*):
 
 - **Skapa konto** – en guide i tre steg (0.20.7): inbjudningskod, e-postadress och vilken bok kontot börjar med (tom, den på enheten eller en fil); lösenordet (låt gärna webbläsaren föreslå och spara det); återställningsnyckeln att spara som PDF, skriva ut eller ta en skärmbild av. Har enheten redan nycklar från en krypterad kopia används samma lösenord och nyckel.
-- **Logga in** på en annan enhet med e-postadressen och lösenordet. Boken hämtas och låses upp där. Finns redan en annan bok i webbläsaren frågar Sisyfos om den ska ersättas eller slås ihop med boken på webben.
-- **Synk.** Varje ändring skickas krypterad några sekunder efter att den sparats, och boken hämtas vid start, när fönstret får fokus och när nätet kommer tillbaka. Utan nät fortsätter du som vanligt; ändringarna skickas när nätet finns. Sparindikatorn uppe till höger visar läget (*Synkad 10:42*, *Synkar …*, *Offline …*).
+- **Logga in** på en annan enhet med e-postadressen och lösenordet. Boken hämtas och låses upp där. Finns redan en annan bok i webbläsaren frågar Tidfull om den ska ersättas eller slås ihop med boken på webben.
+- **Synk.** Varje ändring skickas krypterad några sekunder efter att den sparats, och boken hämtas vid start, när fönstret får fokus och när nätet kommer tillbaka. Utan nät fortsätter du som vanligt; ändringarna skickas när nätet finns. Statusraden uppe till höger visar läget (*Sparad i kontot · 10:42*, *Sparar i kontot …*, *Offline – sparas i kontot när nätet finns*; före 0.21.0 *Synkad 10:42*).
 - **Två enheter samtidigt.** Har boken ändrats på båda sedan förra synken slås ändringarna ihop: tidposter, projekt, kunder och anteckningar från båda kommer med. Har samma sak ändrats olika på båda behålls den här enhetens version, och en dialog låter dig välja den andra enhetens i stället. En ögonblicksbild tas före sammanslagningen.
   - Har du skrivit tid i **samma ruta** på två enheter innan de synkat läggs timmarna ihop och anteckningarna efter varandra, som när tid dras till en dag som redan har tid (0.20.1).
   - **Tid går före borttagning** (0.20.1): tas ett projekt eller en uppgift bort på en enhet medan en annan har skrivit tid på det, läggs projektet tillbaka vid synken. Går det inte att hämta det ur någon version står tiden på *Återställt projekt* (eller *Borttaget projekt* för en medarbetare, tills admin har synkat) – flytta den därifrån.
@@ -240,7 +242,7 @@ Sedan 0.13.0 kan boken sparas **krypterad på servern** där Sisyfos ligger, så
 
 En **organisation** är en bok som flera personer delar via servern – ett litet kontor där varje medarbetare rapporterar sin tid i samma bok. Den som gör boken till en organisation blir dess **admin**.
 
-1. **Gör boken till en organisation.** Under *Spara på webben → Organisation* med en kod från den som driver servern (under testet: en kod per organisation). Boken flyttar från ditt konto till organisationen; dina andra enheter följer med vid nästa synk.
+1. **Gör boken till en organisation.** Under *Konto → Organisation* med en kod från den som driver servern (under testet: en kod per organisation). Boken flyttar från ditt konto till organisationen; dina andra enheter följer med vid nästa synk.
 2. **Bjud in en medarbetare.** *Bjud in en medarbetare …* lägger in personen i boken (namn, roll, anställningsform) och ger en kod som gäller en gång i 30 dagar. Skicka den själv – servern skickar ingen e-post. Upp till 10 personer, admin inräknad.
 3. **Medarbetaren går med.** Med *Skapa konto* och koden – eller *Gå med i en organisation …* med ett konto som redan finns. Medarbetaren får en personlig nyckel och väntar tills admin har tagit in henne eller honom.
 4. **Admin tar in personen.** När medarbetaren har gått med visar *Organisation* personen med *Ta in i boken …* och nyckelns fingeravtryck – jämför gärna med fingeravtrycket under *Kryptering* på personens enhet. Fingeravtrycket räknas fram ur nyckeln på admins enhet; stämmer det inte med det servern skickar tas personen inte in (0.20.1). Därefter krypteras registret, personens kort och tidlogg också till personen, och medarbetaren ser boken.
@@ -259,7 +261,7 @@ Vad var och en ser och gör:
 
 **Vad servern ser.** E-postadressen, när kontot skapades, vilka enheter som är inloggade och när de senast användes, och den krypterade boken med storlek och tidpunkter. Lösenordet lämnar aldrig enheten: ur det räknas 512 bitar fram med PBKDF2 – de första 256 låser upp boknyckeln, de sista 256 blir inloggningen, och servern sparar bara ett hashvärde (`password_hash`) av dem. Appen räknar med minst 600 000 varv och vägrar logga in om servern begär färre (0.20.1); en krypterad fil öppnas med minst 100 000. Sedan 0.20.1 sparar servern också ett hashvärde av ett *bevis* som räknas ur boknyckeln med HKDF – det används bara för att byta lösenord med återställningsnyckeln och avslöjar inte nyckeln. Utan lösenordet eller återställningsnyckeln kan ingen läsa boken, inte heller den som driver servern.
 
-**Ett ärligt förbehåll.** Krypteringen görs av appen, och appen hämtas från samma server. Den som kontrollerar servern skulle i teorin kunna byta ut appen. Sisyfos är öppen källkod och läggs bara ut på agrellarkitektur.se från det här repot via GitHub Actions; en installerad app minskar risken ytterligare.
+**Ett ärligt förbehåll.** Krypteringen görs av appen, och appen hämtas från samma server. Den som kontrollerar servern skulle i teorin kunna byta ut appen. Tidfull är öppen källkod och läggs bara ut på agrellarkitektur.se från det här repot via GitHub Actions; en installerad app minskar risken ytterligare.
 
 ### Servern
 
@@ -269,7 +271,7 @@ Vad var och en ser och gör:
 
 ### Egen server
 
-Vill du ha boken på ditt eget webbhotell: lägg Sisyfos med `api.php` i en mapp där (PHP 8.1 eller senare, https), och skapa `api-config.php` bredvid:
+Vill du ha boken på ditt eget webbhotell: lägg Tidfull med `api.php` i en mapp där (PHP 8.1 eller senare, https), och skapa `api-config.php` bredvid:
 
 ```php
 <?php return ['admin' => '<sha256 av din adminnyckel>'];
@@ -287,7 +289,7 @@ Synpunkterna går till adressen i `feedback-config.php` bredvid `feedback.php` (
 <?php return ['to' => 'du@dindomän.se', 'from' => 'noreply@dindomän.se'];
 ```
 
-Öppna Sisyfos från den adressen – appen använder alltid `api.php` i samma mapp. Kontrollera med `api.php?a=status` att `storage` är `outside`; är den `inside`, se till att `data/` inte går att läsa från webben.
+Öppna Tidfull från den adressen – appen använder alltid `api.php` i samma mapp. Kontrollera med `api.php?a=status` att `storage` är `outside`; är den `inside`, se till att `data/` inte går att läsa från webben.
 
 ### Flytten till tidfull.se (0.20.5)
 
@@ -295,21 +297,21 @@ Sisyfos låg först på webbhotellet (agrellarkitektur.se/sisyfos/, Loopia) och 
 
 ## Data och integritet
 
-Samma text finns i appen under *Sisyfos-menyn → Data och integritet*.
+Samma text finns i appen under *Tidfull-menyn → Data och integritet*.
 
 **Vad boken innehåller.** Företagets uppgifter och logga. Kunder: namn, organisations- eller personnummer, referens, kontaktperson, e-post, telefon, adresser, timpriser och anteckningar. Projekt: namn, nummer, fastighetsbeteckning, budget, timpriser, uppgifter och anteckningar. Tid: datum, timmar, pris och anteckning för varje tidpost, dagsanteckningar, med historik över ändringar, avcheckning och signering (och vilka veckor och prisändringar administratören har öppnat respektive godkänt åt en medarbetare); varje ändring märks med ett slumpat id för enheten den gjordes på (inget om själva enheten). Inställningar för boken, till exempel egna kommandon – det som bara gäller skärmen (tema, panelbredd, kompakt läge, utfällda rader, listfilter) sparas på varje enhet för sig och följer inte med boken. Om dig: namn, initialer, roll och timpris – i fullständigt läge även anställningsform, normtid, kompsaldo och semester. Med fakturor påslagna: fakturorna (köparens namn, adress, org.nr och referens, rader och belopp) och när de betalades, dina betalningsuppgifter (bankgiro, plusgiro, IBAN, Swish) och momsregistreringsnummer, och när villkoren godkändes. Personnummer, kontaktpersoner och anteckningar om människor är personuppgifter.
 
-**Var den sparas.** I webbläsaren på enheten, tillsammans med automatiska ögonblicksbilder (se ovan). **Med konto på webben** dessutom krypterad på servern där Sisyfos ligger (tidfull.se, en egen server som Agrell Arkitektur hyr hos one.com, i ett datacenter i EU; tidigare agrellarkitektur.se, ett webbhotell hos Loopia i Sverige – appen säger vilken): e-postadressen, när kontot skapades, inloggade enheter och när de senast användes, och den krypterade boken med de tio senaste versionerna, deras storlek och tidpunkter. Lösenordet, boknyckeln och innehållet lämnar aldrig enheten okrypterade, och kontot med allt på servern kan raderas när du vill. Krypteringen görs av appen, som hämtas från samma server – se förbehållet under *Spara på webben*. Filer du själv sparar – kopior, autospar till mapp, PDF och CSV – är vanliga, okrypterade filer. Krypterade kopior (`.sisyfos`) kan bara öppnas med ditt lösenord eller din utskrivna återställningsnyckel; glömmer du båda går de inte att öppna, inte heller för oss. Sedan 0.16.0 krypteras boken i delar och du har en personlig nyckel, vars privata del bara finns låst i dina krypterade filer. **I en organisation** (0.16.1) ligger delarna var för sig på servern, krypterade till dem som får läsa dem; servern ser organisationens namn, medlemmarnas e-postadresser, roller och offentliga nycklar, vem som skrev varje del och till vilka den är krypterad – inte innehållet. En medarbetares tid läses bara av personen och admin, fakturorna bara av admin. Ingen annan kan läsa boken, inte heller Agrell Arkitektur, och därför kan ingen heller återställa den åt dig.
+**Var den sparas.** I webbläsaren på enheten, tillsammans med automatiska ögonblicksbilder (se ovan). **Med konto på webben** dessutom krypterad på servern där Tidfull ligger (tidfull.se, en egen server som Agrell Arkitektur hyr hos one.com, i ett datacenter i EU; tidigare agrellarkitektur.se, ett webbhotell hos Loopia i Sverige – appen säger vilken): e-postadressen, när kontot skapades, inloggade enheter och när de senast användes, och den krypterade boken med de tio senaste versionerna, deras storlek och tidpunkter. Lösenordet, boknyckeln och innehållet lämnar aldrig enheten okrypterade, och kontot med allt på servern kan raderas när du vill. Krypteringen görs av appen, som hämtas från samma server – se förbehållet under *Spara på webben*. Filer du själv sparar – kopior, autospar till mapp, PDF och CSV – är vanliga, okrypterade filer. Krypterade kopior (`.sisyfos`) kan bara öppnas med ditt lösenord eller din utskrivna återställningsnyckel; glömmer du båda går de inte att öppna, inte heller för oss. Sedan 0.16.0 krypteras boken i delar och du har en personlig nyckel, vars privata del bara finns låst i dina krypterade filer. **I en organisation** (0.16.1) ligger delarna var för sig på servern, krypterade till dem som får läsa dem; servern ser organisationens namn, medlemmarnas e-postadresser, roller och offentliga nycklar, vem som skrev varje del och till vilka den är krypterad – inte innehållet. En medarbetares tid läses bara av personen och admin, fakturorna bara av admin. Ingen annan kan läsa boken, inte heller Agrell Arkitektur, och därför kan ingen heller återställa den åt dig.
 
 **Vad som skickas över nätet.** Appen hämtas från adressen du öppnar den på, och servern för som alla webbservrar tekniska loggar över anrop (IP-adress, tidpunkt, vilken fil) – inget ur boken följer med. Synpunkter skickas bara när du trycker på Skicka: det du skrivit, din e-postadress om du anger den och, om du vill, version och skärmstorlek. `feedback.php` skickar det vidare som e-post och sparar ingenting. Med konto på webben: den krypterade boken när den ändras, e-postadressen, en inloggning som räknas fram ur lösenordet och ett bevis som räknas fram ur boknyckeln (servern sparar bara hashvärden av dem); serverns loggar visar då också IP-adress och tidpunkt för synken. Inget annat: ingen statistik, spårning, reklam, AI eller tjänster från andra företag, och typsnitten är inbyggda.
 
-**Ditt ansvar.** Du ansvarar för personuppgifterna du för in, som för ett eget kalkylark. Utan konto på webben når inget ur boken Agrell Arkitektur. Med konto sparar vi din e-postadress och den krypterade boken – som vi inte kan läsa – bara för att tjänsten ska fungera. Bjuder du in medarbetare i en organisation för du in deras namn och e-postadresser; tala om för dem vad Sisyfos sparar. Lagringen på webben är ett test utan garanti; ändras eller avvecklas den får du besked till e-postadressen, och boken finns kvar på dina enheter. Skriv inte mer om människor än uppdraget kräver. Sisyfos är en alfaversion och fri programvara under GPL, utan garanti – kontrollera underlagen och spara kopior.
+**Ditt ansvar.** Du ansvarar för personuppgifterna du för in, som för ett eget kalkylark. Utan konto på webben når inget ur boken Agrell Arkitektur. Med konto sparar vi din e-postadress och den krypterade boken – som vi inte kan läsa – bara för att tjänsten ska fungera. Bjuder du in medarbetare i en organisation för du in deras namn och e-postadresser; tala om för dem vad Tidfull sparar. Lagringen på webben är ett test utan garanti; ändras eller avvecklas den får du besked till e-postadressen, och boken finns kvar på dina enheter. Skriv inte mer om människor än uppdraget kräver. Tidfull är en alfaversion och fri programvara under GPL, utan garanti – kontrollera underlagen och spara kopior.
 
 ## Installera som app
 
-Sisyfos är en PWA och fungerar utan nät.
+Tidfull är en PWA och fungerar utan nät.
 
-- **Chrome/Edge på dator:** installera-ikonen i adressfältet, eller *Installera som app* i Sisyfos-menyn. Appen och webbläsaren delar samma bok.
+- **Chrome/Edge på dator:** installera-ikonen i adressfältet, eller *Installera som app* i Tidfull-menyn. Appen och webbläsaren delar samma bok.
 - **iPhone/iPad:** *Dela → Lägg till på hemskärmen*. Obs! Hemskärmsappen får en **egen lagring**, skild från Safari/Chrome. Spara boken som fil i webbläsaren och importera den i appen.
 
 ## Filformat och bakåtkompatibilitet
@@ -343,18 +345,16 @@ python3 test/oppna_gamla_bocker.py
 | `manifest.webmanifest`, `icon.svg`, `*.png` | Appikon och installation |
 | `feedback.php` | Tar emot synpunktsformuläret och skickar det som e-post. Sparar ingenting |
 | `api.php` | Servern för lagring på webben och organisationerna – tar bara emot krypterade böcker och delar |
-| `test/` | Gamla böcker och kontrollen att de öppnas (`oppna_gamla_bocker.py`), test av fakturorna (`faktura_test.py` och `faktura2_test.py` – betalningar, kunder utomlands och SIE), test av boken i delar och nycklarna (`delar_test.py`), av arbetet med flera (`flera_test.py` – vems tidbok, åt andra, omräkning för medarbetare, medarbetarens gränssnitt), av flödet utan avcheckning och veckouppställningen i rapporterna (`enkel_test.py`), av rapporterna utan belopp, egna rader och att dra tid till en annan dag (`rapport2_test.py`), av kostnaderna på dagboken (`kostnad_test.py`), av rättningarna ur granskningen av 0.20.0 (`rattning_test.py`) av synken med ett projekt som tas bort mot osynkad tid (`synk_test.py`, mot `php -S`) och av flytten – texterna, synpunkterna och flyttraden på gamla och nya adressen (`flytt_test.py`), test av servern (`api_test.py`, också organisationerna), av en organisation med admin på två enheter och en medarbetare (`org_test.py`) och av synken mellan två enheter (`webb_test.py`, körs för hand). För hand vid omskrivningar: `stor_bok.py` bygger en testbok på tio år, `prestanda.py` mäter vanliga åtgärder med den och `jamfor_versioner.py` kontrollerar att skärmarna är lika med en tidigare version |
+| `test/` | Gamla böcker och kontrollen att de öppnas (`oppna_gamla_bocker.py`), test av fakturorna (`faktura_test.py` och `faktura2_test.py` – betalningar, kunder utomlands och SIE), test av boken i delar och nycklarna (`delar_test.py`), av arbetet med flera (`flera_test.py` – vems tidbok, åt andra, omräkning för medarbetare, medarbetarens gränssnitt), av flödet utan avcheckning och veckouppställningen i rapporterna (`enkel_test.py`), av rapporterna utan belopp, egna rader och att dra tid till en annan dag (`rapport2_test.py`), av kostnaderna på dagboken (`kostnad_test.py`), av rättningarna ur granskningen av 0.20.0 (`rattning_test.py`) av synken med ett projekt som tas bort mot osynkad tid (`synk_test.py`, mot `php -S`) av startrutan, exemplet och guiden för konto (`konto_test.py`), av namnbytet och sparandet – menyn, statusraden, säkerhetskopian och en bok sparad av 0.20.7 (`spara_test.py`), test av servern (`api_test.py`, också organisationerna), av en organisation med admin på två enheter och en medarbetare (`org_test.py`) och av synken mellan två enheter (`webb_test.py`, körs för hand). För hand vid omskrivningar: `stor_bok.py` bygger en testbok på tio år, `prestanda.py` mäter vanliga åtgärder med den och `jamfor_versioner.py` kontrollerar att skärmarna är lika med en tidigare version |
 
 ## Publicera på ett webbhotell
 
-Lägg alla filer i roten (utom `test/`, README och LICENSE) i samma mapp, till exempel `/sisyfos/`. Appen behöver https för att fungera offline. `feedback.php` kräver att PHP:s `mail()` fungerar. Appen skickar synpunkter till `feedback.php` i samma mapp på tidfull.se (och den gamla adressen); från andra adresser till tidfull.se (`FEEDBACK_URL` i `index.html`). `api.php` kräver PHP 8.1 eller senare – se *Egen server*.
+Lägg alla filer i roten (utom `test/`, README och LICENSE) i samma mapp, till exempel `/sisyfos/`. Appen behöver https för att fungera offline. `feedback.php` kräver att PHP:s `mail()` fungerar. Appen skickar synpunkter till `feedback.php` i samma mapp på tidfull.se; från andra adresser till tidfull.se (`FEEDBACK_URL` i `index.html`). `api.php` kräver PHP 8.1 eller senare – se *Egen server*.
 
 ### Arbetsflöden
 
-- **Publicera på webbhotellet** – laddar upp appen via FTPS. Sedan 0.20.5 bara för hand. Aktiveras när hemligheterna `FTP_SERVER`, `FTP_USERNAME` och `FTP_PASSWORD` finns (frivilligt `FTP_DIR`, standard `/sisyfos/`, och `FTP_PROTOCOL`, standard `ftps`).
 - **Release-zip** – när en release publiceras på GitHub (tagg `vX.Y.Z`) läggs `sisyfos-vX.Y.Z.zip` till, färdig att lägga på webbhotellet (appen, `feedback.php` och `api.php`). Taggen måste ligga på en commit där `APP_VERSION` i `index.html` är samma version – GitHub föreslår `main` som *Target*, så har `main` hunnit få en nyare version väljs rätt commit under *Target → Recent commits*. Blir det fel säger körningen vilken commit som har versionen. Arbetsflödet kan också köras för hand med taggen och en annan commit (`ref`).
 - **Publicera på VPS:en** (`publicera-vps.yml`, 0.20.4) – laddar upp samma filer med rsync till tidfull.se vid varje push till `main`. Aktiveras när hemligheten `APPS_SSH_KEY` finns (`sudo apps-drift nyckel sisyfos www/sisyfos` på servern). `api-config.php` och `feedback-config.php` läggs på servern för hand och rörs aldrig. Kontrollerar efteråt `/`, versionen i `sw.js`, att konfigurationsfilerna inte går att hämta och – med en varning tills konfigurationen finns – att `api.php` lagrar utanför webbroten och att `feedback.php` hittar sin konfiguration.
-- **Publicera på webbhotellet** skriver också `api-config.php` med sha256 av hemligheten `SISYFOS_ADMIN_KEY` (adminnyckeln för inbjudningskoder) och kontrollerar efteråt att `api.php?a=status` svarar och att datamappen inte går att läsa från webben.
 - **Test – gamla böcker öppnas** – se ovan. Kör också `test/delar_test.py` (boken i delar och nycklarna), `test/priser_test.py` (timpriser med datum och signering), `test/api_test.py` (servern i alla lagringslägen, med organisationer) och `test/org_test.py` (en organisation i tre webbläsare).
 
 ## Licens

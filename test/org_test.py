@@ -56,7 +56,7 @@ def vanta(page, rx, ms=25000):
     page.wait_for_function("(rx) => new RegExp(rx).test(document.querySelector('#saveState .t')?.textContent || '')", arg=rx, timeout=ms)
 
 
-def synka(page, rx='Synkad'):
+def synka(page, rx='Sparad i kontot'):
     shell(page, 'synk'); page.wait_for_timeout(300); vanta(page, rx)
 
 
@@ -135,8 +135,8 @@ def main():
             A.click('#brandBtn'); A.click('[data-act=importBook]')
             A.set_input_files('#imFile', os.path.join(ROOT, 'test', 'bocker', 'format-10.json')); A.wait_for_timeout(300)
             A.click('[data-act=doImport]'); A.wait_for_timeout(500)
-            konto(A, kodA, EMAIL, PW); vanta(A, 'Synkad')
-            logga_in(A2, EMAIL, PW); vanta(A2, 'Synkad')
+            konto(A, kodA, EMAIL, PW); vanta(A, 'Sparad i kontot')
+            logga_in(A2, EMAIL, PW); vanta(A2, 'Sparad i kontot')
             ok('Testbok format 10' in A2.inner_text('#bookName'), 'A2: admins egen bok från webben')
 
             # --- Admin gör boken till en organisation ---
@@ -145,7 +145,7 @@ def main():
             A.wait_for_function("() => /gäller inte/.test(document.querySelector('#encErr')?.textContent || '')", timeout=20000)
             ok(True, 'fel kod för en organisation ger felmeddelande')
             A.fill('#oCode', kodO); A.click('[data-act=orgCreateGo]'); A.wait_for_selector('#dlg', state='hidden', timeout=20000)
-            vanta(A, 'Synkad')
+            vanta(A, 'Sparad i kontot')
             w = bok(A)['web']
             ok(w['org'] and w['role'] == 'admin' and w['pid'] == 'pers1' and w['rev'] >= 1, f"A: organisationen skapad (version {w.get('rev')})")
             oid = w['org']
@@ -167,7 +167,7 @@ def main():
             A.fill('#oiName', 'Anna Berg'); A.click('[data-act=orgInviteGo]'); A.wait_for_selector('.org-code b.mono', timeout=20000)
             kodM = A.inner_text('.org-code b.mono')
             ok(len(kodM) == 11, f'A: kod till Anna {kodM}')
-            A.click('#dlg [data-act=closeDlg]'); vanta(A, 'Synkad')
+            A.click('#dlg [data-act=closeDlg]'); vanta(A, 'Sparad i kontot')
             anna = [x for x in bok(A)['bok']['register']['people'] if x['name'] == 'Anna Berg'][0]
             ok(anna['initials'] == 'AB' and not anna.get('keys'), 'Anna är tillagd i boken, utan nycklar')
 
@@ -187,7 +187,7 @@ def main():
             A.click('[data-act=orgApproveGo]')
             f = os.path.join(data, 'org', oid)
             tills(lambda: anna['id'] in json.load(open(os.path.join(f, 'p-reg.json')))['to'] and os.path.exists(os.path.join(f, f"p-card.{anna['id']}.json")) and anna['id'] in json.load(open(os.path.join(f, f"p-card.{anna['id']}.json")))['to'])
-            vanta(A, 'Synkad')
+            vanta(A, 'Sparad i kontot')
             reg = json.load(open(os.path.join(f, 'p-reg.json'))); adm = json.load(open(os.path.join(f, 'p-adm.json')))
             card = json.load(open(os.path.join(f, f"p-card.{anna['id']}.json"))); logA = json.load(open(os.path.join(f, 'p-log.pers1.json')))
             ok(sorted(reg['to']) == sorted(['pers1', anna['id']]) and sorted(card['to']) == sorted(['pers1', anna['id']]), 'registret och Annas kort är krypterade till Anna och admin')
@@ -240,7 +240,7 @@ def main():
             # --- Anna på en ny enhet: samma nyckel ---
             N2 = br.new_context(service_workers='block').new_page(); N2.goto(url + '?test'); N2.wait_for_selector('#saveState')
             logga_in(N2, EMAIL_N, PW_N)
-            tills(lambda: bok(N2)['bok']['session']['personId'] == anna['id']); vanta(N2, 'Synkad')
+            tills(lambda: bok(N2)['bok']['session']['personId'] == anna['id']); vanta(N2, 'Sparad i kontot')
             ok(bok(N2)['keys']['fp'] == wn['keys']['fp'] and 'Ritade fasad' in json.dumps(bok(N2)['bok']['logs'], ensure_ascii=False), 'N2: Annas andra enhet har samma nyckel och hennes tid')
             N2.context.close()
 
@@ -269,7 +269,7 @@ def main():
 
             # --- Admin tar bort Anna ---
             shell(A, 'webb'); A.wait_for_selector('[data-act=orgRemove]'); A.click('[data-act=orgRemove]'); A.click('[data-act=orgRemoveGo]')
-            vanta(A, 'Synkad'); synka(A)
+            vanta(A, 'Sparad i kontot'); synka(A)
             reg = json.load(open(os.path.join(f, 'p-reg.json')))
             ok(list(reg['to']) == ['pers1'], 'registret är omkrypterat utan Anna')
             ok(any('Ritade fasad' in json.dumps(e, ensure_ascii=False) for e in bok(A)['bok']['logs'].get(anna['id'], {}).get('events', [])), 'A: Annas tid finns kvar i boken')

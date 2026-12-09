@@ -1,18 +1,19 @@
 /*
- * Sisyfos – service worker (fri programvara under GNU GPL v3 eller senare)
+ * Tidfull (f.d. Sisyfos) – service worker (fri programvara under GNU GPL v3 eller senare)
  * Gör att appen startar utan nät. Sidan hämtas i första hand från servern (så att en ny version syns
  * direkt) och sparas då i cachen; utan nät används den senast sparade. Boken ligger aldrig här –
  * den finns i webbläsarens databas. Inget skickas någonstans.
  */
-const VERSION = '0.20.7';
-const CACHE = 'sisyfos-' + VERSION;
+const VERSION = '0.21.0';
+// Cachen hette sisyfos-<version> före 0.21.0 – gamla cacher med båda prefixen rensas när en ny version tar över
+const CACHE = 'tidfull-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './favicon-32.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', ev => {
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', ev => {
-  ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sisyfos-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(sisyfos|tidfull)-/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', ev => { if (ev.data === 'version') ev.source?.postMessage({ t: 'sw', version: VERSION }); });
 

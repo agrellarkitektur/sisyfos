@@ -1,7 +1,7 @@
 {
-  "name": "Sisyfos – tidrapport och projektdagbok",
-  "short_name": "Sisyfos",
-  "description": "Tidrapport och projektdagbok för en- och fåmansföretag. Körs helt lokalt – ingen server, inget konto.",
+  "name": "Tidfull – tidrapport och projektdagbok",
+  "short_name": "Tidfull",
+  "description": "Tidrapport och projektdagbok för en- och fåmansföretag. Fungerar utan nät; med konto nås boken krypterad från alla enheter.",
   "lang": "sv",
   "dir": "ltr",
   "start_url": "./",

@@ -75,6 +75,7 @@ with sync_playwright() as p:
     ok(r['same'], 'filen öppnas till samma bok')
     fil = r['txt']
     pg.click('.rail [data-page=installningar]'); pg.wait_for_timeout(400)
+    pg.click('#set-adv summary'); pg.wait_for_timeout(100)  # 0.21.0: krypteringen ligger under Avancerat
     txt = pg.inner_text('#page') if pg.query_selector('#page') else pg.inner_text('body')
     ok('Personlig nyckel' in txt and r['fp'][:4].upper() in txt.replace(' ', ''), 'Inställningar visar den personliga nyckeln')
 

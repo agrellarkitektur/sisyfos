@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sisyfos</title>
-<meta name="description" content="Sisyfos – tidrapport och projektdagbok för en- och fåmansföretag. Körs helt lokalt i webbläsaren.">
+<title>Tidfull</title>
+<meta name="description" content="Tidfull – tidrapport och projektdagbok för en- och fåmansföretag. Körs helt lokalt i webbläsaren.">
 <meta name="theme-color" content="#fbfcfc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d2226" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sisyfos">
+<meta name="apple-mobile-web-app-title" content="Tidfull">
 <style>
 /* Typsnitten är inbyggda (SIL Open Font License 1.1): Archivo © The Archivo Project Authors, IBM Plex Mono © IBM Corp.
    Inga anrop till Google eller någon annan server. Bara latinska tecken (å ä ö é ü – …). */
@@ -173,6 +173,12 @@ button{cursor:pointer}
 .save[data-act]{cursor:pointer;border-radius:6px;padding:3px 6px;margin:0 -6px}
 .save[data-act]:hover{background:var(--faint);color:var(--ink)}
 .safe-box{margin:4px 0 14px}
+.sv-mode{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--chrome);margin:6px 0 4px}
+.sv-mode>.ic{width:20px;height:20px;flex:none;margin-top:1px;color:var(--warn)}.sv-mode.on>.ic{color:var(--ok)}
+.sv-mode b{display:block;font-size:14.5px;margin-bottom:2px}.sv-mode .txt{font-size:13px;line-height:1.5;color:var(--muted)}
+details.adv{margin-top:14px;border-top:1px solid var(--rule);padding-top:8px}
+details.adv>summary{cursor:pointer;font-size:13.5px;font-weight:620;padding:4px 0}details.adv>summary .muted{font-weight:400;font-size:12.5px}
+.bk-prot{margin:10px 0 2px}.bk-hint{margin:2px 0 0 26px}.dlg .wel-ch{margin:12px 0 4px}.dlg .wel-c{padding:12px 14px}.dlg .wel-c b{font-size:14.5px}
 .sf-grid{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--chrome)}
 .sf-row{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:9px 12px;border-top:1px solid var(--rule);font-size:13px}
 .sf-row:first-child{border-top:0}
@@ -878,7 +884,7 @@ details.arch summary{cursor:pointer;color:var(--muted);font-weight:560;padding:6
 @media (width <= 760px){.app.nopanel,.app.nopanel.pmin{grid-template-columns:minmax(0,1fr)}}
 .alert.soft{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
 .alert.soft>.ic{color:var(--warn-ink)}
-.alert.move .move-ol{margin:4px 0 0;padding-left:20px}.alert.move .move-ol li{margin:1px 0}
+
 .mo-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:14px;background:var(--chrome)}
 .mo{border-collapse:collapse;width:100%;min-width:980px;font-size:12.5px}
 .mo th,.mo td{padding:3px 3px;border-bottom:1px solid var(--faint);text-align:center;font-weight:500}
@@ -1286,15 +1292,15 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
   <header class="topbar">
     <button class="brand-btn" id="brandBtn" data-act="brandMenu" aria-haspopup="menu" aria-expanded="false">
       <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="slope" d="M2.5 20.5 21.5 7.2"/><circle class="stone" cx="10.9" cy="10.2" r="3.7"/></svg>
-      Sisyfos
+      Tidfull
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;color:var(--muted)"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <div class="bookname" id="bookName"></div>
     <div class="spacer"></div>
-    <div class="save" id="saveState" role="status"><span class="d"></span><span class="t">Sparas i den här webbläsaren</span></div>
+    <div class="save" id="saveState" role="status"><span class="d"></span><span class="t">Sparad bara på den här enheten</span></div>
     <button class="mode-btn" id="modeBtn" data-act="modeToggle" aria-label="Byt mellan enkelt och fullständigt läge"><span data-m="simple">Enkelt</span><span data-m="full">Fullt</span></button>
     <button class="icon-btn th-btn" data-act="theme" aria-label="Byt mellan ljust och mörkt tema"><svg class="ic th-moon" viewBox="0 0 24 24" aria-hidden="true"><title>Byt till mörkt läge</title><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="ic th-sun" viewBox="0 0 24 24" aria-hidden="true"><title>Byt till ljust läge</title><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
-    <button class="badge beta-btn" data-act="feedback" id="alfaBtn" title="Sisyfos är en alfaversion – skicka synpunkter"><b>Alfa <span class="v-num">0.7.1</span></b><small>Skicka synpunkter</small></button>
+    <button class="badge beta-btn" data-act="feedback" id="alfaBtn" title="Tidfull är en alfaversion – skicka synpunkter"><b>Alfa <span class="v-num">0.7.1</span></b><small>Skicka synpunkter</small></button>
     <button class="icon-btn hamb" data-act="openOrg" aria-label="Öppna organisatören"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <nav class="rail" id="rail" aria-label="Organisatör"></nav>
@@ -1317,20 +1323,17 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 /* ───────────── Hjälpfunktioner ───────────── */
 const FORMAT = 'sisyfos', FORMAT_VERSION = 12, KEY = 'sisyfos.bok';
-const APP_VERSION = '0.20.7', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
+const APP_VERSION = '0.21.0', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
 /* Exemplet (0.20.7) körs i ett eget fönster (en iframe med ?exempel): exempelboken i minnet, ingen lagring, ingen
    synk, inga konton – så att man aldrig blandar ihop exemplet med sin egen bok. */
 const DEMO = /[?&]exempel\b/.test(location.search);
 { const v = document.querySelector('#alfaBtn .v-num'); if (v) v.textContent = APP_VERSION; } // knappen följer alltid APP_VERSION
-/* Var appen ligger (0.20.5): tidfull.se, egen server hos one.com. agrellarkitektur.se/sisyfos (webbhotell hos
-   Loopia) finns inte längre – hela datamappen flyttades till den nya servern, så konton, böcker och organisationer
-   följde med och man loggar in som förut. Texterna om servern följer fortfarande adressen man är på; raden
-   *Sisyfos flyttar* (MOVE_ON, ?flytt) på den gamla adressen behövs inte längre men ligger kvar tills vidare. */
-const NEW_HOST = 'tidfull.se', NEW_URL = 'https://tidfull.se/', OLD_HOST = 'agrellarkitektur.se', MOVE_ON = false;
-const SITE = /(^|\.)tidfull\.se$/.test(location.hostname) ? { ours: true, host: NEW_HOST, where: 'tidfull.se, en egen server (VPS) som Agrell Arkitektur hyr hos one.com, i ett datacenter i EU' }
-  : /(^|\.)agrellarkitektur\.se$/.test(location.hostname) ? { ours: true, old: true, host: OLD_HOST, where: 'agrellarkitektur.se, ett webbhotell hos Loopia i Sverige' }
+/* Var appen ligger: tidfull.se, egen server hos one.com (sedan 0.20.5). Den gamla adressen agrellarkitektur.se/sisyfos
+   skickar vidare hit, och koden för den (raden om flytten) är borttagen i 0.21.0. På en annan server (egen kopia)
+   följer texterna om servern adressen man är på. */
+const HOST = 'tidfull.se';
+const SITE = /(^|\.)tidfull\.se$/.test(location.hostname) ? { ours: true, host: HOST, where: 'tidfull.se, en egen server (VPS) som Agrell Arkitektur hyr hos one.com, i ett datacenter i EU' }
   : { ours: false, host: location.host || 'den här datorn', where: `${location.host || 'den här datorn'}, servern som appen hämtades från` };
-const moveShown = () => !!SITE.old && (MOVE_ON || /[?&]flytt\b/.test(location.search));
 // Synpunkter skickas via ett litet skript bredvid appen (feedback.php). Når appen inte servern blir e-postprogrammet reserv.
 // En kopia på en annan server (eller lokalt) skickar till tidfull.se.
 const FEEDBACK_URL = SITE.ours ? 'feedback.php' : 'https://tidfull.se/feedback.php';
@@ -1636,9 +1639,9 @@ const MIGRATIONS = {
   11: d => { d.version = 12; return d; }
 };
 function migrate(d) {
-  if (!d || d.format !== FORMAT) throw new Error('Filen är inte en Sisyfos-bok.');
+  if (!d || d.format !== FORMAT) throw new Error('Filen är inte en Tidfull-bok.');
   if (typeof d.version !== 'number') throw new Error('Filen saknar versionsnummer.');
-  if (d.version > FORMAT_VERSION) throw new Error(`Boken är sparad i en nyare version av Sisyfos (format ${d.version}). Uppdatera appen för att öppna den.`);
+  if (d.version > FORMAT_VERSION) throw new Error(`Boken är sparad i en nyare version av Tidfull (format ${d.version}). Uppdatera appen för att öppna den.`);
   while (d.version < FORMAT_VERSION) { const m = MIGRATIONS[d.version]; if (!m) throw new Error('Saknar migrering från format ' + d.version + '.'); d = m(d); }
   if (!d.register || !d.logs) throw new Error('Boken saknar register eller tidlogg.');
   d.prefs = Object.assign({ showWeekend: false, expanded: [], weekRows: {}, hiddenRows: {}, compact: false, aliases: {} }, d.prefs || {});
@@ -2006,7 +2009,7 @@ function repriceUndo(ch) {
 }
 const rChTxt = ch => { const n = ch.length + (ch.done?.length || 0), o = ch.others || 0; return (n ? ` · ${n === 1 ? 'en tidpost' : n + ' tidposter'} fick det nya priset` : '') + (o ? ` · ${o === 1 ? 'en tidpost' : o + ' tidposter'} för medarbetare räknas om när de synkar` : ''); };
 // "Ändrade timpriser gäller …": från början eller från ett datum (id = namnet på valet)
-const rfHtml = (id, attr = '') => `<div class="fld full rfrom" ${attr}><span class="lbl">Ändrade timpriser gäller</span><div class="rf-opts"><label class="chk"><input type="radio" name="${id}" value="d" checked> från <input type="date" id="${id}D" value="${today()}" aria-label="Gäller från datum"></label><label class="chk"><input type="radio" name="${id}" value=""> från början</label></div><span class="fld-hint">Rapporterad tid från datumet får det nya priset – innan något sparas visar Sisyfos hur summorna ändras. Signerad och hanterad tid behåller sitt pris. Tid som skrivs in senare för en tidigare dag får priset som gällde då.</span></div>`;
+const rfHtml = (id, attr = '') => `<div class="fld full rfrom" ${attr}><span class="lbl">Ändrade timpriser gäller</span><div class="rf-opts"><label class="chk"><input type="radio" name="${id}" value="d" checked> från <input type="date" id="${id}D" value="${today()}" aria-label="Gäller från datum"></label><label class="chk"><input type="radio" name="${id}" value=""> från början</label></div><span class="fld-hint">Rapporterad tid från datumet får det nya priset – innan något sparas visar Tidfull hur summorna ändras. Signerad och hanterad tid behåller sitt pris. Tid som skrivs in senare för en tidigare dag får priset som gällde då.</span></div>`;
 const rfVal = id => { const v = $(`input[name=${id}]:checked`)?.value; if (!v) return ''; const d = $('#' + id + 'D')?.value; return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : today(); };
 const weekdayNorm = d => +(R().book.norm[dow(d)] ?? 0);
 // Normtid för en dag: årskalenderns avvikelser (röda dagar, ändrade dagar) går före veckodagens normtid
@@ -2728,22 +2731,24 @@ async function load() {
 
 function renderSave() {
   const el = $('#saveState'); if (!el) return;
+  // Byter läget (inloggning, utloggning) räknas påminnelserna om – den om säkerhetskopia gäller bara utan konto
+  const wo = webOn(); if (wo !== renderSave.wo) { const first = renderSave.wo === undefined; renderSave.wo = wo; const a = $('#alerts'); if (!first && a && st.page === 'tid') a.innerHTML = alertsHtml(); }
   if (DEMO) { el.classList.remove('err', 'warn'); el.dataset.act = 'demoInfo'; $('.t', el).textContent = 'Exempel – sparas inte'; el.title = 'Exempelboken sparas inte'; renderStatus(); return; }
   const dir = st.dir, dirBad = dir && !dir.ok;
   const ws = !st.noSave && !st.saveErr && !dirBad ? webSaveText() : null;
   if (ws) {
-    el.classList.toggle('err', ws[1] === 'err'); el.classList.toggle('warn', ws[1] === 'warn'); el.dataset.act = 'webGo';
-    $('.t', el).textContent = ws[0]; el.title = 'Boken sparas här och i ditt konto – inställningar'; renderStatus(); return;
+    el.classList.toggle('err', ws[1] === 'err'); el.classList.toggle('warn', ws[1] === 'warn'); el.dataset.act = ws[1] ? 'webGo' : 'saveInfo';
+    $('.t', el).textContent = ws[0]; el.title = ws[1] ? 'Kontot – se vad som hänt' : 'Var boken sparas'; renderStatus(); return;
   }
   el.classList.toggle('err', !!st.saveErr || !!st.noSave);
   el.classList.toggle('warn', !st.saveErr && !!dirBad);
-  el.dataset.act = dirBad ? 'dirReconnect' : 'storageInfo';
+  el.dataset.act = dirBad ? 'dirReconnect' : 'saveInfo';
+  const hm = st.saved ? ` · ${pad(st.saved.getHours())}:${pad(st.saved.getMinutes())}` : '';
   const t = st.noSave ? 'Sparar inte – boken kunde inte öppnas'
-    : st.saveErr ? 'Kunde inte spara – exportera boken'
+    : st.saveErr ? 'Kunde inte spara – spara en säkerhetskopia'
     : dirBad ? `Mappen ”${dir.name}” behöver godkännas – klicka`
-    : st.saved ? `Sparat ${pad(st.saved.getHours())}:${pad(st.saved.getMinutes())}${dir?.ok ? ` · även i ”${dir.name}”` : ' i webbläsaren'}`
-    : dir?.ok ? `Sparas i webbläsaren och i ”${dir.name}”` : 'Sparas i den här webbläsaren';
-  $('.t', el).textContent = t; el.title = 'Var boken sparas – spara en kopia';
+    : dir?.ok ? `Sparad på enheten och i ”${dir.name}”${hm}` : `Sparad bara på den här enheten${hm}`;
+  $('.t', el).textContent = t; el.title = 'Var boken sparas';
   renderStatus();
 }
 
@@ -2789,11 +2794,11 @@ function backupDue() {
 function backupAlertHtml() {
   if (!backupDue()) return '';
   const n = daysSince(st.meta.lastBackup);
-  return `<div class="alert soft backup" role="status">${ic('export')}<div class="txt"><b>${n == null ? 'Du har inte sparat någon kopia av boken än.' : `Senaste sparade kopian är ${n} dagar gammal.`}</b> Boken finns bara i den här webbläsaren – spara en kopia som fil${dirSupported() ? ' eller låt Sisyfos autospara till en mapp' : ''}.</div><button class="btn sm" data-act="backupFile">${ic('save')}Spara kopia som fil</button>${dirSupported() && !st.dir ? `<button class="btn sm" data-act="dirPick">${ic('folder')}Autospara till mapp …</button>` : ''}<button class="btn sm ghost" data-act="backupSnooze">Påminn om en vecka</button></div>`;
+  return `<div class="alert soft backup" role="status">${ic('export')}<div class="txt"><b>${n == null ? 'Du har inte sparat någon säkerhetskopia än.' : `Senaste säkerhetskopian är ${n} dagar gammal.`}</b> Boken finns bara på den här enheten – spara en säkerhetskopia som fil, eller skapa ett konto så sparas den också där.</div><button class="btn sm" data-act="backupFile">${ic('save')}Spara säkerhetskopia</button><button class="btn sm" data-act="webGo">${ic('person')}Konto …</button><button class="btn sm ghost" data-act="backupSnooze">Påminn om en vecka</button></div>`;
 }
 async function backupFile() {
   const name = fileSafe(`${R().book.name} ${today()}.sisyfos.json`);
-  if (await offerFile(name, new TextEncoder().encode(JSON.stringify(S, null, 1)), 'application/json')) { backedUp('fil'); toast('En kopia av boken är sparad som fil'); return true; }
+  if (await offerFile(name, new TextEncoder().encode(JSON.stringify(S, null, 1)), 'application/json')) { backedUp('fil'); toast('Säkerhetskopian är sparad'); return true; }
   return false;
 }
 
@@ -2819,7 +2824,7 @@ function rkFormat(bytes) {
   return s.match(/.{4}/g).join('-');
 }
 function rkParse(str) {
-  const s = String(str || '').toUpperCase().replace(/^\s*SISYFOS/, '').replace(/[OØ]/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+  const s = String(str || '').toUpperCase().replace(/^\s*(SISYFOS|TIDFULL)/, '').replace(/[OØ]/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
   if (s.length !== 32 || [...s].some(c => !RK_ALPHA.includes(c))) return null;
   const out = new Uint8Array(20); let bits = 0, v = 0, k = 0;
   for (const c of s) { v = (v << 5) | RK_ALPHA.indexOf(c); bits += 5; if (bits >= 8) { out[k++] = (v >> (bits - 8)) & 255; bits -= 8; v &= (1 << bits) - 1; } }
@@ -2904,7 +2909,7 @@ async function encEnvelope(k, e = st.enc) {
 }
 async function decBook(file, key) {
   if (file.version === 2) return decParts(file, key);
-  if (file.version > 2) throw new Error('Filen är sparad i en nyare version av Sisyfos. Uppdatera appen för att öppna den.');
+  if (file.version > 2) throw new Error('Filen är sparad i en nyare version av Tidfull. Uppdatera appen för att öppna den.');
   let bytes = await unseal(key, file.data, AAD_DATA);
   if (file.zip === 'gzip') { const u = await gz(bytes, 'unzip'); if (!u) throw new Error('Den här webbläsaren kan inte packa upp filen – prova en nyare Chrome, Edge, Firefox eller Safari.'); bytes = u; }
   return JSON.parse(new TextDecoder().decode(bytes));
@@ -2924,7 +2929,7 @@ async function encSaveFile() {
   const name = fileSafe(`${R().book.name} ${today()}.sisyfos`);
   try {
     const txt = await encBookText(S);
-    if (await offerFile(name, te(txt), 'application/octet-stream')) { backedUp('krypt'); toast('En krypterad kopia av boken är sparad'); if (st.page === 'installningar') safetyRender(); return true; }
+    if (await offerFile(name, te(txt), 'application/octet-stream')) { backedUp('krypt'); toast('Säkerhetskopian är sparad, skyddad med lösenord'); if (st.page === 'installningar') safetyRender(); return true; }
   } catch (e) { toast('Den krypterade kopian kunde inte skapas: ' + e.message); }
   return false;
 }
@@ -3169,11 +3174,11 @@ async function decParts(file, master, opt) {
 
 /* Återställningsnyckeln som PDF att skriva ut, med QR-kod */
 function rkPdf(rk) {
-  const em = st.encNew?.web?.email, doc = makeDoc('Återställningsnyckel', `Sisyfos · ${em || R().book.name}`), { pdf } = doc;
+  const em = st.encNew?.web?.email, doc = makeDoc('Återställningsnyckel', `Tidfull · ${em || R().book.name}`), { pdf } = doc;
   pdfFacts(doc, [em ? ['Konto', `${em} på ${SITE.ours ? SITE.host : location.host}`] : ['Bok', R().book.name || '–'], ['Skapad', dLong(today())], ['Gäller', em ? 'Kontot – för att välja ett nytt lösenord om du har glömt det – och krypterade kopior av boken' : 'Krypterade kopior av boken – och senare boken på webben'], ['Nyckelns id', st.encNew?.vault.id || st.enc?.vault.id || '–']]);
   pdfH2(doc, 'Nyckeln');
   doc.ensure(190);
-  const top = doc.y, B = qrMatrix('SISYFOS ' + rk), N = B.length, mod = 4, q = 4 * mod, size = N * mod + 2 * q, qx = doc.x + doc.w - size;
+  const top = doc.y, B = qrMatrix('TIDFULL ' + rk), N = B.length, mod = 4, q = 4 * mod, size = N * mod + 2 * q, qx = doc.x + doc.w - size;
   pdf.rect(qx, top, size, size, '#ffffff');
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (B[r][c]) pdf.rect(qx + q + c * mod, top + q + r * mod, mod + 0.05, mod + 0.05, INK);
   const g = rk.split('-');
@@ -3184,7 +3189,7 @@ function rkPdf(rk) {
   for (const t of [
     'Skriv ut sidan och förvara den som en nyckel – i ett låst skåp, ett kassaskåp eller hos någon du litar på. Radera sedan PDF-filen från datorn och från hämtade filer.',
     'Den som har nyckeln och en krypterad kopia kan läsa hela boken. Visa den inte för någon och fotografera den inte.',
-    'Glömmer du både lösenordet och nyckeln går boken inte att öppna – inte heller för Agrell Arkitektur, som gör Sisyfos. Ingen kan återställa den åt dig.',
+    'Glömmer du både lösenordet och nyckeln går boken inte att öppna – inte heller för Agrell Arkitektur, som gör Tidfull. Ingen kan återställa den åt dig.',
     'Du kan skapa en ny nyckel under Inställningar, avsnittet Spara boken. Då slutar den här att gälla för nya kopior, men gamla kopior öppnas fortfarande med den här.'
   ]) { const ls = pdf.wrap(t, 9.5, false, doc.w - 14); doc.ensure(ls.length * 13 + 6); pdf.text(doc.x, doc.y, '•', { size: 9.5 }); ls.forEach((l, i) => pdf.text(doc.x + 12, doc.y + i * 13, l, { size: 9.5 })); doc.y += ls.length * 13 + 6; }
   doc.y += 14; doc.ensure(40);
@@ -3192,7 +3197,7 @@ function rkPdf(rk) {
   return doc.finish();
 }
 function rkQrSvg(rk) {
-  const B = qrMatrix('SISYFOS ' + rk), N = B.length; let d = '';
+  const B = qrMatrix('TIDFULL ' + rk), N = B.length; let d = '';
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (B[r][c]) d += `M${c + 4} ${r + 4}h1v1h-1z`;
   return `<svg class="rk-qr" viewBox="0 0 ${N + 8} ${N + 8}" role="img" aria-label="QR-kod med återställningsnyckeln"><rect width="${N + 8}" height="${N + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
@@ -3202,7 +3207,7 @@ const pwHint = () => `<p class="muted small">Minst ${PW_MIN} tecken. Ett par ova
 function pwCheck(a, b) { if (a.length < PW_MIN) return `Lösenordet behöver minst ${PW_MIN} tecken.`; if (a !== b) return 'Lösenorden är inte lika.'; return ''; }
 const busy = (btn, on, label) => { if (!btn) return; btn.disabled = on; if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = label || 'Låser …'; } else if (btn.dataset.l) btn.innerHTML = btn.dataset.l; };
 function encSetupDlg() {
-  if (!encOk()) { confirmPlain('Kryptering', 'Den här webbläsaren saknar kryptering (Web Crypto). Öppna Sisyfos över https i en uppdaterad webbläsare.', 'Stäng', 'closeDlg'); return; }
+  if (!encOk()) { confirmPlain('Kryptering', 'Den här webbläsaren saknar kryptering (Web Crypto). Öppna Tidfull över https i en uppdaterad webbläsare.', 'Stäng', 'closeDlg'); return; }
   st.encNew = null;
   openDlg(`<h2 id="dlgTitle">Slå på kryptering</h2><p>Med kryptering kan du spara boken som en <b>krypterad kopia</b> (.sisyfos) som bara går att öppna med ditt lösenord eller din återställningsnyckel. Samma nyckel används när boken kan sparas på webben.</p><p class="muted small">Boken i den här webbläsaren påverkas inte – den ligger kvar som förut.</p>
    <div class="form"><div class="fld full"><label for="encPw">Lösenord${REQ}</label><input type="password" id="encPw" autocomplete="new-password"></div><div class="fld full"><label for="encPw2">Samma lösenord igen${REQ}</label><input type="password" id="encPw2" autocomplete="new-password" data-enter="encCreate"></div><div class="fld full">${pwHint()}</div><div class="err fld full" id="encErr"></div></div>
@@ -3227,7 +3232,7 @@ function encUnlockDlg(what) {
 // Öppna en krypterad fil (import)
 function encOpenDlg(file) {
   st.encFile = file;
-  openDlg(`<h2 id="dlgTitle">Öppna krypterad bok</h2><p>Filen är en krypterad kopia${file.saved ? `, sparad ${esc(fwhen(file.saved))}` : ''}${file.app ? ` med Sisyfos ${esc(file.app)}` : ''}. Den nuvarande boken i den här webbläsaren ersätts.</p>
+  openDlg(`<h2 id="dlgTitle">Öppna krypterad bok</h2><p>Filen är en krypterad kopia${file.saved ? `, sparad ${esc(fwhen(file.saved))}` : ''}${file.app ? ` med Tidfull ${esc(file.app)}` : ''}. Den nuvarande boken i den här webbläsaren ersätts.</p>
    <div class="form"><div class="fld full" id="ulPwF"><label for="ulPw">Lösenord</label><input type="password" id="ulPw" autocomplete="current-password" data-enter="encOpenGo"></div>
    <div class="fld full" hidden id="ulRkF"><label for="ulRk">Återställningsnyckel</label><input id="ulRk" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" data-enter="encOpenGo"></div>
    <div class="fld full"><button type="button" class="linkish" data-act="ulUseRk">Jag har glömt lösenordet – använd återställningsnyckeln</button></div><div class="err fld full" id="encErr"></div></div>
@@ -3240,11 +3245,11 @@ function encNewPwDlg() {
 }
 function encSectionHtml() {
   const e = st.enc;
-  let h = `<h3 class="dsub">Kryptering</h3>`;
-  if (!encOk()) return h + `<p class="muted small">Kryptering kräver att Sisyfos öppnas över https i en uppdaterad webbläsare.</p>`;
+  let h = `<h3 class="dsub" id="set-enc">Kryptering och lösenordsskydd</h3>`;
+  if (!encOk()) return h + `<p class="muted small">Kryptering kräver att Tidfull öppnas över https i en uppdaterad webbläsare.</p>`;
   if (!e) return h + `<p class="muted small">Spara boken som en <b>krypterad kopia</b> (.sisyfos) som bara kan öppnas med ditt lösenord eller en återställningsnyckel som du skriver ut. Samma nyckel används när boken kan sparas på webben.</p><div class="btn-row"><button class="btn" data-act="encSetup">${ic('lock')}Slå på kryptering …</button></div>`;
   const row = (k, v) => `<div class="sf-row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
-  h += `<div class="sf-grid">${row('Status', `${ic('check')} På sedan ${fwhen(e.vault.created)} · AES-256, lösenordet sträcks med PBKDF2 (${nk(e.vault.kdf.iter)} varv)`)}${row('Lösenord', `Senast ändrat ${fwhen(e.vault.pwAt || e.vault.created)}${e.key ? '' : ' · <span class="neg">låst på den här enheten</span>'}`)}${row('Återställningsnyckel', `Skapad ${fwhen(e.vault.rkAt || e.vault.created)} · id ${esc(e.vault.id)}`)}${(ki => row('Personlig nyckel', ki ? `<span class="mono">${esc(fpText(ki.fp))}</span> · skapad ${fwhen(ki.at)}` : '<span class="muted">Skapas nästa gång boken sparas krypterad</span>'))(st.keysInfo?.vault === e.vault.id && st.keysInfo?.pid === me() ? st.keysInfo : null)}${row('Delar', 'Registret, fakturorna, personkortet och tidloggen krypteras var för sig – var och en bara till dem som får läsa den.' + (webOrg() ? ` I organisationen ${esc(st.web.orgName || '')} ligger de var för sig på servern.` : ' Gör boken till en organisation under Spara på webben för att dela den med medarbetare.'))}</div>`;
+  h += `<div class="sf-grid">${row('Status', `${ic('check')} På sedan ${fwhen(e.vault.created)} · AES-256, lösenordet sträcks med PBKDF2 (${nk(e.vault.kdf.iter)} varv)`)}${row('Lösenord', `Senast ändrat ${fwhen(e.vault.pwAt || e.vault.created)}${e.key ? '' : ' · <span class="neg">låst på den här enheten</span>'}`)}${row('Återställningsnyckel', `Skapad ${fwhen(e.vault.rkAt || e.vault.created)} · id ${esc(e.vault.id)}`)}${(ki => row('Personlig nyckel', ki ? `<span class="mono">${esc(fpText(ki.fp))}</span> · skapad ${fwhen(ki.at)}` : '<span class="muted">Skapas nästa gång boken sparas krypterad</span>'))(st.keysInfo?.vault === e.vault.id && st.keysInfo?.pid === me() ? st.keysInfo : null)}${row('Delar', 'Registret, fakturorna, personkortet och tidloggen krypteras var för sig – var och en bara till dem som får läsa den.' + (webOrg() ? ` I organisationen ${esc(st.web.orgName || '')} ligger de var för sig på servern.` : ' Gör boken till en organisation under Konto för att dela den med medarbetare.'))}</div>`;
   h += `<div class="btn-row enc-acts"><button class="btn primary" data-act="encSave">${ic('save')}Spara krypterad kopia</button><button class="btn ghost" data-act="encPw">Byt lösenord …</button><button class="btn ghost" data-act="encRk">Ny återställningsnyckel …</button><button class="btn ghost" data-act="encOff">Stäng av …</button></div>`;
   return h;
 }
@@ -3312,7 +3317,7 @@ function qrMatrix(text) {
 }
 
 /* ───────────── Spara på webben (0.13.0: krypterad synk för en person på flera enheter) ─────────────
-   Boken sparas krypterad på servern där Sisyfos ligger (api.php i samma mapp som appen) och nås från flera
+   Boken sparas krypterad på servern där Tidfull ligger (api.php i samma mapp som appen) och nås från flera
    enheter. Servern ser bara e-postadressen, valvet (boknyckeln låst med lösenordet och återställningsnyckeln)
    och den krypterade filen – aldrig lösenordet, boknyckeln eller innehållet. Inloggningen mot servern är de
    sista 256 av de 512 bitar som räknas fram ur lösenordet (pwBits); de första låser upp boknyckeln.
@@ -3524,29 +3529,29 @@ function webFail(e) {
 }
 function webSaveText() {
   const w = st.web; if (!w) return null;
-  if (!w.token) return w.expired ? ['Inloggningen på webben har gått ut – logga in', 'warn'] : null;
+  if (!w.token) return w.expired ? ['Inloggningen har gått ut – logga in', 'warn'] : null;
   const at = st.webS.at, hm = at ? `${pad(at.getHours())}:${pad(at.getMinutes())}` : '';
   switch (st.webS.s) {
-    case 'ok': return [`Synkad ${hm}`, ''];
-    case 'sync': return ['Synkar …', ''];
-    case 'offline': return ['Offline – synkas när nätet finns', 'warn'];
-    case 'locked': return ['Lås upp krypteringen för att synka', 'warn'];
-    case 'paused': return ['Synken vilar – exempelboken visas', 'warn'];
-    case 'newer': return ['Boken på webben kräver en nyare Sisyfos', 'err'];
-    case 'vault': return ['Synken stoppad – fel nyckel', 'err'];
-    case 'err': return ['Synken misslyckades – försöker igen', 'warn'];
-    case 'auth': return ['Inloggningen på webben har gått ut – logga in', 'warn'];
+    case 'ok': return [`Sparad i kontot · ${hm}`, ''];
+    case 'sync': return ['Sparar i kontot …', ''];
+    case 'offline': return ['Offline – sparas i kontot när nätet finns', 'warn'];
+    case 'locked': return ['Logga in igen för att spara i kontot', 'warn'];
+    case 'paused': return ['Kontot vilar – exempelboken visas', 'warn'];
+    case 'newer': return ['Boken i kontot kräver en nyare Tidfull', 'err'];
+    case 'vault': return ['Sparandet i kontot stoppat – fel nyckel', 'err'];
+    case 'err': return ['Kunde inte spara i kontot – försöker igen', 'warn'];
+    case 'auth': return ['Inloggningen har gått ut – logga in', 'warn'];
     case 'waiting': return ['Väntar på att admin tar in dig i boken', 'warn'];
     case 'gone': return ['Du är inte med i organisationen längre', 'err'];
-    default: return [st.saved ? `Sparat ${pad(st.saved.getHours())}:${pad(st.saved.getMinutes())} · synkas strax` : 'Synkas strax', ''];
+    default: return [st.saved ? `Sparad här ${pad(st.saved.getHours())}:${pad(st.saved.getMinutes())} · i kontot strax` : 'Sparas i kontot strax', ''];
   }
 }
 function webStatusLong() {
   const s = st.webS, m = s.msg ? ` <span class="muted">(${esc(s.msg)})</span>` : '';
-  return { ok: `${ic('check')} Synkad ${s.at ? fwhen(s.at.toISOString()) : ''}`, sync: 'Synkar …', pending: 'Ändringar synkas strax', offline: 'Offline – synkas när nätet finns', locked: '<span class="neg">Krypteringen är låst på den här enheten</span> – logga in igen', paused: 'Vilar medan exempelboken visas', newer: `<span class="neg">Boken på webben kommer från en nyare Sisyfos</span> – ladda om sidan${m}`, vault: `<span class="neg">Stoppad</span>${m}`, err: `<span class="neg">Misslyckades</span>${m}`, auth: '<span class="neg">Inloggningen har gått ut</span>', waiting: 'Väntar på att organisationens admin tar in dig i boken – det sker nästa gång admin synkar och godkänner din nyckel', gone: `<span class="neg">Du är inte med i organisationen längre</span>${m}` }[s.s] || 'Väntar';
+  return { ok: `${ic('check')} Allt sparat ${s.at ? fwhen(s.at.toISOString()) : ''}`, sync: 'Sparar …', pending: 'Ändringar sparas strax', offline: 'Offline – sparas när nätet finns', locked: '<span class="neg">Krypteringen är låst på den här enheten</span> – logga in igen', paused: 'Vilar medan exempelboken visas', newer: `<span class="neg">Boken på webben kommer från en nyare Tidfull</span> – ladda om sidan${m}`, vault: `<span class="neg">Stoppad</span>${m}`, err: `<span class="neg">Misslyckades</span>${m}`, auth: '<span class="neg">Inloggningen har gått ut</span>', waiting: 'Väntar på att organisationens admin tar in dig i boken – det sker nästa gång admin synkar och godkänner din nyckel', gone: `<span class="neg">Du är inte med i organisationen längre</span>${m}` }[s.s] || 'Väntar';
 }
 
-/* ── Inställningar → Spara boken → Spara på webben ── */
+/* ── Inställningar → Spara boken → Konto (hette Spara på webben före 0.21.0) ── */
 async function webRender(fetchIt) {
   const box = $('#webBox'); if (!box) return;
   if (fetchIt) {
@@ -3554,22 +3559,23 @@ async function webRender(fetchIt) {
     if (webOn() && navigator.onLine !== false) { try { await webInfo(await api('info')); } catch (e) { if (e.status === 401 || e.code === 'vault') webFail(e); } }
   }
   const b = $('#webBox'); if (b) b.innerHTML = webSectionHtml();
+  const sm = $('#svMode'); if (sm) sm.outerHTML = saveModeHtml();
 }
 function webSectionHtml() {
   const srv = st.webSrv, w = st.web, row = (k, v, extra = '') => `<div class="sf-row"><span class="k">${k}</span><span class="v">${v}</span>${extra}</div>`;
-  let h = `<h3 class="dsub" id="set-web">Spara på webben</h3>`;
-  if (!encOk()) return h + `<p class="muted small">Kräver att Sisyfos öppnas över https i en uppdaterad webbläsare.</p>`;
+  let h = `<h3 class="dsub" id="set-web">Konto</h3>`;
+  if (!encOk()) return h + `<p class="muted small">Kräver att Tidfull öppnas över https i en uppdaterad webbläsare.</p>`;
   if (!srv && !webOn()) return h + `<p class="muted small">Kontrollerar servern …</p>`;
-  if (srv?.err && !webOn() && !w?.expired) return h + `<p class="muted small">Servern för lagring på webben svarar inte här: ${esc(srv.err)} Den finns där Sisyfos ligger på ${SITE.ours ? SITE.host : NEW_HOST} – eller på ett eget webbhotell med filen api.php bredvid appen.</p>`;
+  if (srv?.err && !webOn() && !w?.expired) return h + `<p class="muted small">Servern för lagring på webben svarar inte här: ${esc(srv.err)} Den finns där Tidfull ligger på ${SITE.ours ? SITE.host : HOST} – eller på ett eget webbhotell med filen api.php bredvid appen.</p>`;
   if (!webOn()) {
-    h += `<p class="muted small">Med ett konto sparas boken också på servern där Sisyfos ligger, så når du den från alla dina enheter – telefonen, plattan och datorn. Servern ser din e-postadress men aldrig vad som står i boken. Under testperioden krävs en inbjudningskod. <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p>`;
+    h += `<p class="muted small">Med ett konto sparas boken också i kontot på ${esc(SITE.ours ? SITE.host : 'servern')}, och du når den från alla dina enheter – telefonen, plattan och datorn. Ändringar sparas och hämtas av sig själva. Servern ser din e-postadress men aldrig vad som står i boken. Under testperioden krävs en inbjudningskod.</p>`;
     if (w?.expired) h += `<p class="small"><span class="neg">Inloggningen för ${esc(w.email)} har gått ut.</span> Logga in igen – ändringar som inte har synkats slås ihop med boken på webben.</p>`;
     h += `<div class="btn-row"><button class="btn primary" data-act="webLogin">${ic('lock')}Logga in …</button><button class="btn" data-act="webReg">Skapa konto …</button></div>`;
   } else {
     const i = st.webInfo, used = i?.used ?? w.used, quota = i?.quota ?? w.quota;
-    h += `<div class="sf-grid">${row('Konto', esc(w.email))}${row('Synk', webStatusLong(), `<button class="btn sm" data-act="webSyncNow">Synka nu</button>`)}${row('På webben', w.saved ? `Sparad ${fwhen(unixIso(w.saved))} · version ${w.rev}` : 'Ingen bok sparad än')}${used != null && quota ? row('Utrymme', `${fsize(used)} av ${fsize(quota)} ${w.org ? '(hela organisationens bok)' : '(med tidigare versioner)'}`) : ''}`;
+    h += `<div class="sf-grid">${row('Inloggad som', esc(w.email))}${row('Sparad i kontot', webStatusLong(), `<button class="btn sm ghost" data-act="webSyncNow">Hämta ändringar nu</button>`)}${row('Boken i kontot', w.saved ? `${fwhen(unixIso(w.saved))} · version ${w.rev}` : 'Ingen bok sparad än')}${used != null && quota ? row('Utrymme', `${fsize(used)} av ${fsize(quota)} ${w.org ? '(hela organisationens bok)' : '(med tidigare versioner)'}`) : ''}`;
     if (i?.devices?.length) h += row('Inloggade enheter', i.devices.slice().sort((a, b) => b.used - a.used).map(d => `${esc(d.device || 'Okänd enhet')}${d.this ? ' <b>(den här)</b>' : ''} <span class="muted">· senast ${fwhen(unixIso(d.used))}</span>`).join('<br>'));
-    h += `</div><div class="btn-row enc-acts"><button class="btn ghost" data-act="webHist">Tidigare versioner …</button><button class="btn ghost" data-act="webOut">Logga ut …</button><button class="btn ghost" data-act="webDel">Radera kontot …</button></div>`;
+    h += `</div><div class="btn-row enc-acts">${st.enc ? `<button class="btn ghost" data-act="encPw">Byt lösenord …</button><button class="btn ghost" data-act="encRk">Ny återställningsnyckel …</button>` : ''}<button class="btn ghost" data-act="webOut">Logga ut …</button><button class="btn ghost" data-act="webDel">Radera kontot …</button></div>`;
   }
   if (webOn() && (srv?.orgs || w.org)) h += orgSectionHtml();
   if (srv?.admin) h += `<p class="small" style="margin-top:8px"><button type="button" class="linkish" data-act="webAdmin">Administrera servern …</button></p>`;
@@ -3579,7 +3585,7 @@ function webSectionHtml() {
 /* ── Dialoger: logga in, skapa konto, logga ut, radera, tidigare versioner, krock, admin ── */
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function webLoginDlg(email = st.web?.email || '') {
-  openDlg(`<h2 id="dlgTitle">Logga in</h2><p>Logga in med e-postadressen och lösenordet för ditt Sisyfos-konto. Boken hämtas till den här enheten.</p>
+  openDlg(`<h2 id="dlgTitle">Logga in</h2><p>Logga in med e-postadressen och lösenordet för ditt Tidfull-konto. Boken hämtas till den här enheten.</p>
    <div class="form"><div class="fld full"><label for="wEmail">E-postadress</label><input type="email" id="wEmail" autocomplete="username" value="${esc(email)}"></div><div class="fld full"><label for="wPw">Lösenord</label><input type="password" id="wPw" autocomplete="current-password" data-enter="webLoginGo"></div>
    <div class="fld full"><button type="button" class="linkish" data-act="webRecover">Glömt lösenordet? Använd återställningsnyckeln</button></div><div class="err fld full" id="encErr"></div></div>
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="webLoginGo">${ic('lock')}Logga in</button></div>`);
@@ -3662,7 +3668,7 @@ async function regFilePick(f) {
     const j = JSON.parse(await f.text());
     if (j?.format === ENC_FORMAT) throw new Error('Det här är en krypterad kopia. Öppna den först med Importera bok och välj sedan Boken på den här enheten.');
     const b = migrate(j); g.book = j; g.fileName = `${f.name} – ${b.register?.book?.name || 'bok'}`;
-  } catch (e) { g.fileErr = e instanceof SyntaxError ? 'Filen är inte en bok från Sisyfos.' : e.message; }
+  } catch (e) { g.fileErr = e instanceof SyntaxError ? 'Filen är inte en bok från Tidfull.' : e.message; }
   const n = $('#regFileName'); if (n) { n.textContent = g.fileName; n.classList.add('on'); }
   const err = $('#encErr'); if (err) err.textContent = g.fileErr || '';
 }
@@ -3746,13 +3752,13 @@ function webConflictDlg(cf) {
   const g = new Map(); cf.forEach(c => g.set(c.label, (g.get(c.label) || 0) + 1));
   openDlg(`<h2 id="dlgTitle">Ändrat på två enheter</h2><p>Boken har ändrats både här och på en annan enhet sedan förra synken. Allt är ihopslaget, men några saker hade ändrats olika – där behölls <b>den här enhetens</b> version:</p>
    <ul class="small">${[...g].map(([l, n]) => `<li>${esc(l)}${n > 1 ? ` <span class="muted">(${n} ändringar)</span>` : ''}</li>`).join('')}</ul>
-   <p class="muted small">En ögonblicksbild från före sammanslagningen finns under Spara boken.</p>
+   <p class="muted small">En ögonblicksbild från före sammanslagningen finns under Inställningar → Spara boken → Avancerat.</p>
    <div class="dlg-foot"><button class="btn ghost" data-act="webCfTheirs">Använd den andra enhetens</button><button class="btn primary" data-act="webCfKeep">Behåll den här enhetens</button></div>`);
 }
 function webOutDlg() {
   openDlg(`<h2 id="dlgTitle">Logga ut från webben</h2><p>Den här enheten slutar synka. Boken på webben och på dina andra enheter påverkas inte.</p>
    <div class="form"><label class="chk fld full"><input type="radio" name="wOut" value="keep" checked> Behåll boken i den här webbläsaren</label><label class="chk fld full"><input type="radio" name="wOut" value="wipe"> Ta bort boken, ögonblicksbilderna och nycklarna från den här webbläsaren – t.ex. på en lånad dator</label>
-   ${webDirty() ? '<p class="small fld full neg">Det finns ändringar som inte är synkade än – Sisyfos synkar dem först.</p>' : ''}<div class="err fld full" id="encErr"></div></div>
+   ${webDirty() ? '<p class="small fld full neg">Det finns ändringar som inte är synkade än – Tidfull synkar dem först.</p>' : ''}<div class="err fld full" id="encErr"></div></div>
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="webOutGo">Logga ut</button></div>`);
   st.webForce = false;
 }
@@ -3773,13 +3779,13 @@ async function webHistDlg() {
   openDlg(`<h2 id="dlgTitle">Tidigare versioner på webben</h2><div id="whBox"><p class="muted small">Hämtar …</p></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button></div>`);
   try {
     const h = await api('history');
-    if (h.org) { $('#whBox').innerHTML = `<p class="small">Servern sparar inga tidigare versioner av en organisations bok än – varje del sparas för sig. Ögonblicksbilderna på den här enheten finns under <i>Spara boken → Ögonblicksbilder</i>.</p>`; return; }
+    if (h.org) { $('#whBox').innerHTML = `<p class="small">Servern sparar inga tidigare versioner av en organisations bok än – varje del sparas för sig. Ögonblicksbilderna på den här enheten finns under <i>Spara boken → Avancerat → Ögonblicksbilder</i>.</p>`; return; }
     const li = (x, cur) => `<li><span class="sn-w">${fwhen(unixIso(x.saved))}</span><span class="sn-r">Version ${x.rev}${cur ? ' <span class="muted">· den senaste</span>' : ''}</span><span class="sn-s mono muted">${fsize(x.size)}</span>${cur ? '' : `<button class="btn sm" data-act="webHistAsk" data-rev="${x.rev}">Öppna …</button>`}</li>`;
     $('#whBox').innerHTML = `<p class="muted small">Servern sparar de ${h.history.length ? 'tio senaste versionerna' : 'senaste versionerna'} av boken. En äldre version öppnas här och sparas sedan som den nya versionen på webben.</p>${h.rev ? `<ul class="snaps">${li({ rev: h.rev, saved: h.saved, size: h.size }, true)}${h.history.map(x => li(x)).join('')}</ul>` : '<p class="small">Ingen bok sparad än.</p>'}`;
   } catch (e) { $('#whBox').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 function webAdminDlg() {
-  openDlg(`<h2 id="dlgTitle">Administrera servern</h2><p class="small">Med adminnyckeln (hemligheten <span class="mono">SISYFOS_ADMIN_KEY</span> på GitHub) skapar du inbjudningskoder och ser konton. Nyckeln sparas inte – den glöms när sidan laddas om.</p>
+  openDlg(`<h2 id="dlgTitle">Administrera servern</h2><p class="small">Med adminnyckeln (den som <span class="mono">api-config.php</span> på servern har sha256 av) skapar du inbjudningskoder och ser konton. Nyckeln sparas inte – den glöms när sidan laddas om.</p>
    <div class="form"><div class="fld full"><label for="wAdm">Adminnyckel</label><input type="password" id="wAdm" autocomplete="off" data-enter="webAdmGo" value="${esc(st.webAdminKey || '')}"></div><div class="err fld full" id="encErr"></div></div><div id="admBox"></div>
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button><button class="btn primary" data-act="webAdmGo">Visa koder och konton</button></div>`, 'wide');
   if (st.webAdminKey) A.webAdmGo();
@@ -4008,7 +4014,7 @@ function orgInviteDlg(pid) {
 }
 function orgCodeHtml(name, code, until) {
   const link = location.origin + location.pathname;
-  return `<div class="org-code"><p>Kod till ${esc(name)}: <b class="mono">${esc(code)}</b> <button class="btn sm ghost" data-act="orgCopy" data-code="${esc(code)}">${ic('copy')}Kopiera</button></p><p class="small">Skicka koden och adressen <span class="mono">${esc(link)}</span> till ${esc(name)}. Under <i>Inställningar → Spara boken → Spara på webben</i> väljer personen <i>Skapa konto</i> och skriver koden – eller <i>Gå med i en organisation</i> med ett konto som redan finns. Koden gäller en gång, till ${sdate(ymd(new Date(until * 1000)))}. När personen har gått med tar du in henne eller honom i boken här.</p></div>`;
+  return `<div class="org-code"><p>Kod till ${esc(name)}: <b class="mono">${esc(code)}</b> <button class="btn sm ghost" data-act="orgCopy" data-code="${esc(code)}">${ic('copy')}Kopiera</button></p><p class="small">Skicka koden och adressen <span class="mono">${esc(link)}</span> till ${esc(name)}. Under <i>Inställningar → Spara boken → Konto</i> väljer personen <i>Skapa konto</i> och skriver koden – eller <i>Gå med i en organisation</i> med ett konto som redan finns. Koden gäller en gång, till ${sdate(ymd(new Date(until * 1000)))}. När personen har gått med tar du in henne eller honom i boken här.</p></div>`;
 }
 
 /* ── Autospar till mapp (File System Access API – Chrome och Edge på dator) ── */
@@ -4027,7 +4033,7 @@ async function dirPick() {
     await kvSet('dirHandle', handle);
     st.dir = { handle, name: handle.name, ok: true };
     await dirWrite(true);
-    toast(`Sisyfos sparar nu boken även i mappen ”${handle.name}”`);
+    toast(`Tidfull sparar nu boken även i mappen ”${handle.name}”`);
   } catch (e) { if (e?.name !== 'AbortError') toast('Mappen kunde inte väljas: ' + e.message); }
   renderSave(); if (st.page === 'installningar') renderMain(); else if (st.page === 'tid') { const a = $('#alerts'); if (a) a.innerHTML = alertsHtml(); }
 }
@@ -4041,7 +4047,7 @@ function queueDirWrite() { if (!st.dir?.ok) return; clearTimeout(dirT); dirT = s
 // Skriver boken som <boknamn>.sisyfos.json (skrivs över) och en kopia per dag i undermappen Säkerhetskopior
 async function dirWrite(force) {
   const d = st.dir; if (!d?.ok || st.noSave || (isExample() && !force)) return;
-  const raw = JSON.stringify(S, null, 1), base = fileSafe(R().book.name || 'Sisyfos');
+  const raw = JSON.stringify(S, null, 1), base = fileSafe(R().book.name || 'Tidfull');
   const put = async (dir, name) => { const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(raw); await w.close(); };
   try {
     await put(d.handle, `${base}.sisyfos.json`);
@@ -4057,29 +4063,41 @@ async function dirWrite(force) {
 /* ── Inställningar: var boken finns och hur den skyddas ── */
 const fsize = n => n == null ? '–' : n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' kB' : (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
 const fwhen = iso => { const d = new Date(iso); return `${sdate(ymd(d))}${ymd(d).slice(0, 4) !== today().slice(0, 4) ? ' ' + ymd(d).slice(0, 4) : ''} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+/* Inställningar → Spara boken (0.21.0): överst läget (i kontot eller bara här), sedan Konto, Säkerhetskopia och –
+   hopfällt – Avancerat: tidigare versioner i kontot, ögonblicksbilder, autospar till mapp, lagringen på enheten och
+   krypteringen. Samma funktioner som förut, bara i en ordning där det vanliga kommer först. */
 async function safetyRender() {
   const box = $('#safeBox'); if (!box) return;
   await storageInfo();
   const snaps = await snapList(), m = st.meta, n = daysSince(m.lastBackup), dir = st.dir;
   const row = (k, v, extra = '') => `<div class="sf-row"><span class="k">${k}</span><span class="v">${v}</span>${extra}</div>`;
-  let h = `<div class="sf-grid">`;
-  h += row('Lagras i', db ? `Webbläsarens databas (IndexedDB) med en spegel i localStorage${st.mirrorErr ? ' – <span class="neg">spegeln fick inte plats</span>' : ''}` : `Bara localStorage – ${esc(st.idbErr || 'IndexedDB saknas')}. Ögonblicksbilder fungerar inte här.`);
-  h += row('Beständig lagring', st.persisted ? `${ic('check')} Ja – webbläsaren rensar inte boken när utrymmet tryter` : st.persisted === false ? `Nej – webbläsaren kan rensa boken om utrymmet tryter. Installera Sisyfos som app eller tillåt beständig lagring.` : 'Okänt i den här webbläsaren', st.persisted === false ? `<button class="btn sm" data-act="askPersist">Be om beständig lagring</button>` : '');
-  if (st.usage) h += row('Utrymme', `${fsize(st.usage.used)} använt av ${fsize(st.usage.quota)}`);
-  h += row('Senast sparade kopia', m.lastBackup ? `${fwhen(m.lastBackup)} · ${m.lastBackupHow === 'mapp' ? 'autospar till mapp' : m.lastBackupHow === 'krypt' ? 'krypterad kopia' : 'sparad som fil'}${n >= backupDays() && backupDays() > 0 ? ' · <span class="neg">dags igen</span>' : ''}` : '<span class="neg">Ingen än</span>', `<button class="btn sm" data-act="backupFile">${ic('save')}Spara kopia som fil</button>`);
-  h += `<div class="sf-row"><label class="k" for="bkDays">Påminn om att spara kopia</label><span class="v"><select id="bkDays">${[[7, 'efter en vecka'], [14, 'efter två veckor'], [30, 'efter en månad'], [0, 'aldrig']].map(([v, l]) => `<option value="${v}" ${backupDays() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span></div>`;
+  let h = `<div id="webBox">${webSectionHtml()}</div>`;
+  h += `<h3 class="dsub" id="set-backup">Säkerhetskopia</h3><p class="muted small">Hela boken i en fil som du sparar där du vill – i Filer, en molnmapp eller på ett USB-minne. Med den får du alltid tillbaka boken${webOn() ? ', även utan kontot' : ''}.</p><div class="sf-grid">`;
+  h += row('Senaste säkerhetskopia', m.lastBackup ? `${fwhen(m.lastBackup)} · ${m.lastBackupHow === 'mapp' ? 'autospar till mapp' : m.lastBackupHow === 'krypt' ? 'skyddad med lösenord' : 'som fil'}${n >= backupDays() && backupDays() > 0 && !webOn() ? ' · <span class="neg">dags igen</span>' : ''}` : '<span class="neg">Ingen än</span>');
+  h += `<div class="sf-row"><label class="k" for="bkDays">Påminn mig</label><span class="v"><select id="bkDays">${[[7, 'efter en vecka'], [14, 'efter två veckor'], [30, 'efter en månad'], [0, 'aldrig']].map(([v, l]) => `<option value="${v}" ${backupDays() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${webOn() ? ' <span class="muted small">– inte medan boken sparas i kontot</span>' : ''}</span></div>`;
+  h += `</div><div class="btn-row enc-acts"><button class="btn primary" data-act="backupDlg">${ic('save')}Spara säkerhetskopia …</button><button class="btn" data-act="importBook">${ic('import')}Återställ från fil …</button></div>`;
+
+  h += `<details class="adv" id="set-adv"${st.advOpen ? ' open' : ''}><summary>Avancerat <span class="muted">– tidigare versioner, ögonblicksbilder, autospar till mapp, lagring och kryptering</span></summary>`;
+  if (webOn()) h += `<h3 class="dsub">Tidigare versioner i kontot</h3><p class="muted small">Servern sparar de tio senaste versionerna av boken. En äldre version kan öppnas och sparas som den senaste.</p><div class="btn-row"><button class="btn" data-act="webHist">Tidigare versioner …</button></div>`;
+  h += `<h3 class="dsub" id="set-snaps">Ögonblicksbilder</h3><p class="muted small">Tidfull sparar läget automatiskt före varje dags första ändring (${SNAP_DAILY} dagar bakåt) och före stora ändringar som import, ny bok och uppgradering (${SNAP_EVENT} st). De ligger bara i den här webbläsaren – de ersätter inte en säkerhetskopia.</p>`;
+  h += snaps.length ? `<ul class="snaps">${snaps.map(x => `<li><span class="sn-w">${fwhen(x.at)}</span><span class="sn-r">${esc(x.reason)}${x.name ? ` <span class="muted">· ${esc(x.name)}</span>` : ''}</span><span class="sn-s mono muted">${x.posts} poster · ${fsize(x.size)}</span><button class="btn sm ghost" data-act="snapDl" data-id="${esc(x.id)}" title="Ladda ner som fil">${ic('export')}</button><button class="btn sm" data-act="snapAsk" data-id="${esc(x.id)}">Återställ …</button></li>`).join('')}</ul>` : `<p class="muted small">${db ? 'Inga ögonblicksbilder än – den första tas när du ändrar något en ny dag.' : 'Inte tillgängligt i den här webbläsaren.'}</p>`;
+  h += `<h3 class="dsub">Autospar till mapp</h3><div class="sf-grid">`;
   if (dirSupported() || st.dir) {
-    h += row('Autospar till mapp', dir ? `${dir.ok ? ic('check') : ic('alert')} ”${esc(dir.name)}”${dir.ok ? (dir.last ? ` · senast ${fwhen(dir.last.toISOString())}` : '') : ' – behöver godkännas igen'}${dir.err ? ` · <span class="neg">${esc(dir.err)}</span>` : ''}` : 'Av. Välj en mapp (t.ex. i Dokument eller en molnmapp) så sparar Sisyfos boken där vid varje ändring, plus en kopia per dag.',
+    h += row('Mapp', dir ? `${dir.ok ? ic('check') : ic('alert')} ”${esc(dir.name)}”${dir.ok ? (dir.last ? ` · senast ${fwhen(dir.last.toISOString())}` : '') : ' – behöver godkännas igen'}${dir.err ? ` · <span class="neg">${esc(dir.err)}</span>` : ''}` : 'Av. Välj en mapp (t.ex. i Dokument eller en molnmapp) så sparar Tidfull boken där vid varje ändring, plus en kopia per dag.',
       dir ? `${dir.ok ? '' : `<button class="btn sm" data-act="dirReconnect">Godkänn mappen</button>`}<button class="btn sm ghost" data-act="dirPick">Byt mapp …</button><button class="btn sm ghost" data-act="dirStop">Stäng av</button>` : `<button class="btn sm" data-act="dirPick">${ic('folder')}Välj mapp …</button>`);
-  } else h += row('Autospar till mapp', 'Finns i Chrome och Edge på dator. Här: spara kopia som fil regelbundet.');
-  h += row('Som app', standalone() ? `${ic('check')} Installerad – startar utan nät` : isIOS() ? 'Lägg till på hemskärmen via Dela. Hemskärmsappen har en egen lagring – flytta boken med en fil.' : 'Kan installeras och startar då utan nät.', standalone() ? '' : `<button class="btn sm" data-act="installApp">Så gör du …</button>`);
+  } else h += row('Mapp', 'Finns i Chrome och Edge på dator. Här: spara säkerhetskopior som fil.');
+  h += `</div><h3 class="dsub">Lagringen på den här enheten</h3><div class="sf-grid">`;
+  h += row('Lagras i', db ? `Webbläsarens databas (IndexedDB) med en spegel i localStorage${st.mirrorErr ? ' – <span class="neg">spegeln fick inte plats</span>' : ''}` : `Bara localStorage – ${esc(st.idbErr || 'IndexedDB saknas')}. Ögonblicksbilder fungerar inte här.`);
+  h += row('Beständig lagring', st.persisted ? `${ic('check')} Ja – webbläsaren rensar inte boken när utrymmet tryter` : st.persisted === false ? `Nej – webbläsaren kan rensa boken om utrymmet tryter. Installera Tidfull som app eller tillåt beständig lagring.` : 'Okänt i den här webbläsaren', st.persisted === false ? `<button class="btn sm" data-act="askPersist">Be om beständig lagring</button>` : '');
+  if (st.usage) h += row('Utrymme', `${fsize(st.usage.used)} använt av ${fsize(st.usage.quota)}`);
+  h += row('Som app', standalone() ? `${ic('check')} Installerad – startar utan nät` : isIOS() ? 'Lägg till på hemskärmen via Dela. Hemskärmsappen har en egen lagring – logga in där, eller flytta boken med en fil.' : 'Kan installeras och startar då utan nät.', standalone() ? '' : `<button class="btn sm" data-act="installApp">Så gör du …</button>`);
   h += `</div>`;
   h += encSectionHtml();
-  h += `<div id="webBox">${webSectionHtml()}</div>`;
-  h += `<h3 class="dsub">Ögonblicksbilder</h3><p class="muted small">Sisyfos sparar läget automatiskt före varje dags första ändring (${SNAP_DAILY} dagar bakåt) och före stora ändringar som import, ny bok och uppgradering (${SNAP_EVENT} st). De ligger bara i den här webbläsaren – de ersätter inte en kopia som fil.</p>`;
-  h += snaps.length ? `<ul class="snaps">${snaps.map(x => `<li><span class="sn-w">${fwhen(x.at)}</span><span class="sn-r">${esc(x.reason)}${x.name ? ` <span class="muted">· ${esc(x.name)}</span>` : ''}</span><span class="sn-s mono muted">${x.posts} poster · ${fsize(x.size)}</span><button class="btn sm ghost" data-act="snapDl" data-id="${esc(x.id)}" title="Ladda ner som fil">${ic('export')}</button><button class="btn sm" data-act="snapAsk" data-id="${esc(x.id)}">Återställ …</button></li>`).join('')}</ul>` : `<p class="muted small">${db ? 'Inga ögonblicksbilder än – den första tas när du ändrar något en ny dag.' : 'Inte tillgängligt i den här webbläsaren.'}</p>`;
+  h += `</details>`;
   box.innerHTML = h;
+  $('#set-adv')?.addEventListener('toggle', e => { st.advOpen = e.target.open; });
   if (st.toBook) { st.toBook = false; $('#set-book')?.scrollIntoView({ block: 'start' }); }
+  if (st.toSnaps) { st.toSnaps = false; $('#set-snaps')?.scrollIntoView({ block: 'start' }); }
   await webRender(true);
   if (st.toWeb) { st.toWeb = false; (st.toOrg && $('#set-org') || $('#set-web'))?.scrollIntoView({ block: 'start' }); st.toOrg = false; }
 }
@@ -4139,11 +4157,11 @@ function renderRail() {
 /* Startrutan (0.17.2, tre val från 0.20.7): första gången – ingen egen bok på enheten och inte inloggad – väljer man
    hur man börjar: logga in, skapa konto med en inbjudningskod eller prova utan konto. Bakom ligger en tom
    platshållare; exemplet öppnas bara i ett eget fönster. */
-const welcomeHtml = () => `<div class="view wel-v"><div class="wel"><h1>Välkommen till Sisyfos</h1><p class="wel-lead">Tidrapport och projektdagbok för små företag. Hur vill du börja?</p>
+const welcomeHtml = () => `<div class="view wel-v"><div class="wel"><h1>Välkommen till Tidfull</h1><p class="wel-lead">Tidrapport och projektdagbok för små företag. Hur vill du börja?</p>
   <div class="wel-ch"><button class="wel-c" data-act="webLogin">${ic('lock')}<span class="r-text"><b>Jag har ett konto</b><span>Logga in, så hämtas din bok hit. Den hålls sedan i takt på alla dina enheter.</span></span></button>
   <button class="wel-c" data-act="webReg">${ic('person')}<span class="r-text"><b>Jag har en inbjudningskod</b><span>Skapa ett konto i tre steg. Du kan börja med en tom bok eller ta med en bok från fil.</span></span></button>
   <button class="wel-c" data-act="askNew">${ic('newbook')}<span class="r-text"><b>Prova utan konto</b><span>Boken sparas bara på den här enheten. Du kan skapa ett konto senare och ta med den.</span></span></button></div>
-  ${SITE.host === NEW_HOST ? `<p class="small wel-move"><b>Använde du Sisyfos på agrellarkitektur.se/sisyfos?</b> Kontot och boken har flyttat hit. Välj <i>Jag har ett konto</i> och logga in med samma e-post och lösenord som förut.</p>` : ''}
+  ${SITE.ours ? `<p class="small wel-move"><b>Använde du Sisyfos?</b> Tidfull är samma app med nytt namn – kontot och boken följde med. Välj <i>Jag har ett konto</i> och logga in med samma e-post och lösenord som förut.</p>` : ''}
   <p class="wel-more"><button class="linkish" data-act="importBook">Har du en bok som fil? Importera den …</button></p>
   <p class="small muted wel-foot"><button class="linkish" data-act="welcomeSample">Se hur det ser ut – exemplet öppnas i ett eget fönster</button> · Ingen datainsamling. <button class="linkish" data-act="dataInfo">Data och integritet</button></p></div></div>`;
 function renderMain() {
@@ -4342,25 +4360,9 @@ function runAlertHtml(p) {
   const m = pMoney(p.id), c = cust(p.customerId);
   return `<div class="alert soft run" role="status">${ic('snooze')}<div class="txt"><b>${esc(p.name)}</b> går fortfarande på löpande räkning – <span class="mono">${fkr(m.a)}</span> upparbetat${m.oa > 0 ? `, varav <span class="mono">${fkr(m.oa)}</span> inte hanterat` : ''}. Dags att skicka en budget eller en uppskattning till ${c ? esc(c.name) : 'kunden'}?</div><button class="btn sm" data-act="projEdit" data-p="${p.id}">${ic('note')}Ange budget</button><button class="btn sm" data-act="runSnoozeMenu" data-p="${p.id}" aria-haspopup="menu">${ic('snooze')}Påminn senare</button><button class="btn sm ghost" data-act="runOff" data-p="${p.id}">Visa inte igen</button></div>`;
 }
-/* Sisyfos flyttar (0.20.4): bara på den gamla adressen, när MOVE_ON är på (eller med ?flytt). Boken flyttas
-   med en fil – de två servrarna vet inget om varandra, så varje bok flyttas en gång. */
-function moveAlertHtml() {
-  if (!moveShown()) return '';
-  const link = `<a href="${NEW_URL}" target="_blank" rel="noopener">${NEW_HOST}</a>`;
-  if (orgMember()) return `<div class="alert soft move" role="status">${ic('info')}<div class="txt"><b>Sisyfos flyttar till ${link}.</b> Organisationens admin flyttar boken och bjuder in dig igen där. Du behöver inte spara något – se bara till att din tid är synkad (<i>Synka med webben</i> i Sisyfos-menyn) och skriv sedan tid på den nya adressen när du fått inbjudan.</div></div>`;
-  const org = webOn() && st.web.org;
-  const steg = [
-    org ? 'Be medarbetarna synka, och synka själv.' : webOn() ? 'Synka boken.' : '',
-    'Spara en kopia som fil här (knappen).',
-    `Öppna ${link} och välj <i>Öppna en bok från fil</i>. Jämför summorna för en månad och ett projekt.`,
-    webOn() ? `Skapa ett konto där (ny inbjudningskod) – kontot och återställningsnyckeln följer inte med, så spara den nya nyckeln.${org ? ' Gör boken till en organisation igen och bjud in var och en med <i>Bjud in …</i> på personen.' : ''}` : '',
-    'Skriv sedan bara på den nya adressen. Den här finns kvar en tid, men de två vet inget om varandra.'
-  ].filter(Boolean);
-  return `<div class="alert soft move" role="status">${ic('info')}<div class="txt"><b>Sisyfos flyttar till ${link}.</b> Så flyttar du boken, en gång:<ol class="move-ol">${steg.map(x => `<li>${x}</li>`).join('')}</ol></div><button class="btn sm" data-act="moveSave">${ic('save')}Spara kopia som fil</button></div>`;
-}
 function alertsHtml() {
-  if (orgMember()) return moveAlertHtml() + backupAlertHtml();
-  return moveAlertHtml() + backupAlertHtml() + R().projects.filter(runDue).map(runAlertHtml).join('') + R().projects.filter(alertOn).map(p => {
+  if (orgMember()) return backupAlertHtml();
+  return backupAlertHtml() + R().projects.filter(runDue).map(runAlertHtml).join('') + R().projects.filter(alertOn).map(p => {
     const x = budgetPct(p), over = alertLevel(p) === '100';
     return `<div class="alert" role="alert">${ic('alert')}<div class="txt"><b>${esc(p.name)}</b> ${over ? 'har passerat budgeten' : 'har nått ' + fpct(x) + ' av budgeten'}, ${fkr(used(p.id))} av ${fkr(p.budgetKr)}. ${over ? 'Stäm av med kunden om fortsatt arbete.' : 'Underrätta kunden innan budgeten tar slut.'}</div><button class="btn sm" data-act="snoozeMenu" data-p="${p.id}" aria-haspopup="menu">${ic('snooze')}Skjut upp</button><button class="btn sm" data-act="notify" data-p="${p.id}">${ic('bell')}Markera som underrättad</button></div>`;
   }).join('');
@@ -4570,7 +4572,7 @@ const runDue = P => running(P) && P.status === 'active' && !runOff(P) && !!P.not
 function runningHtml(P, big = false) {
   const m = pMoney(P.id), c = cust(P.customerId), up = `Upparbetat hittills <b class="mono">${fkr(m.a)}</b> på ${fh(m.h)} h${m.oa > 0 ? `, varav <b class="mono">${fkr(m.oa)}</b> inte hanterat än` : ''}.`;
   if (runOff(P) || runSnoozed(P)) return `<div class="runbox quiet${big ? ' big' : ''}">${ic(runOff(P) ? 'info' : 'snooze')}<div><b>Löpande räkning – ingen budget.</b> ${up} ${runOff(P) ? 'Tipset om budget visas inte i projektet.' : `Påminner om budget igen ${sdate(P.notices.runUntil)}.`} <button class="linkish" data-act="runOn" data-p="${P.id}">${runOff(P) ? 'Visa tipset igen' : 'Visa tipset nu'}</button></div></div>`;
-  return `<div class="runbox${big ? ' big' : ''}">${ic('info')}<div><b>Löpande räkning – ingen budget.</b> ${up} Ett vänligt tips: skicka en budget eller en uppskattning till ${c ? esc(c.name) : 'kunden'}, så vet ni båda vad som gäller och Sisyfos kan påminna dig innan den tar slut.<div class="run-acts">${big ? `<button class="btn sm" data-act="projEdit" data-p="${P.id}">${ic('note')}Ange budget</button>` : ''}<button class="btn sm${big ? ' ghost' : ''}" data-act="runSnoozeMenu" data-p="${P.id}" aria-haspopup="menu">${ic('snooze')}Påminn senare</button><button class="btn sm ghost" data-act="runOff" data-p="${P.id}">Visa inte i projektet</button></div></div></div>`;
+  return `<div class="runbox${big ? ' big' : ''}">${ic('info')}<div><b>Löpande räkning – ingen budget.</b> ${up} Ett vänligt tips: skicka en budget eller en uppskattning till ${c ? esc(c.name) : 'kunden'}, så vet ni båda vad som gäller och Tidfull kan påminna dig innan den tar slut.<div class="run-acts">${big ? `<button class="btn sm" data-act="projEdit" data-p="${P.id}">${ic('note')}Ange budget</button>` : ''}<button class="btn sm${big ? ' ghost' : ''}" data-act="runSnoozeMenu" data-p="${P.id}" aria-haspopup="menu">${ic('snooze')}Påminn senare</button><button class="btn sm ghost" data-act="runOff" data-p="${P.id}">Visa inte i projektet</button></div></div></div>`;
 }
 // Sätter tipsets läge (runUntil eller runOff, aldrig båda) med Ångra, och ritar om det som syns
 function runSet(P, patchN, msg) {
@@ -4603,13 +4605,13 @@ function renderStatus() {
   if (st.view === 'month' && st.page === 'tid') {
     const f = `${st.month}-01`, l = ymLast(st.month); let tot = 0, nm = 0; for (const e of live()) if (e.date >= f && e.date <= l) tot += e.hours; for (let d = f; d <= l; d = addD(d, 1)) nm += norm(d);
     const cb = compBalance();
-    $('#status').innerHTML = `<span><span class="label">${cap(MONL[+st.month.slice(5, 7) - 1])}</span><span class="value">${fh(tot)}</span>${hasNorm() ? ` / ${fh(nm)}` : ''} h</span>${cb != null ? `<span><span class="label">Komp</span><span class="value">${sgn(cb)}</span> h</span>` : ''}${(vi => vi ? `<span><span class="label">Sem<span class="hide-narrow">ester</span></span><span class="value">${vi.view === 'split' && vi.savedLeft > 0.05 && vi.left >= 0 ? fdays(vi.yearLeft) + ' + ' + fdays(vi.savedLeft) : fdays(vi.left)}</span> d</span>` : '')(vacInfo())}<span class="end hide-narrow">format ${FORMAT_VERSION} · ${webOn() ? 'synkas' : 'lokalt'}</span>`;
+    $('#status').innerHTML = `<span><span class="label">${cap(MONL[+st.month.slice(5, 7) - 1])}</span><span class="value">${fh(tot)}</span>${hasNorm() ? ` / ${fh(nm)}` : ''} h</span>${cb != null ? `<span><span class="label">Komp</span><span class="value">${sgn(cb)}</span> h</span>` : ''}${(vi => vi ? `<span><span class="label">Sem<span class="hide-narrow">ester</span></span><span class="value">${vi.view === 'split' && vi.savedLeft > 0.05 && vi.left >= 0 ? fdays(vi.yearLeft) + ' + ' + fdays(vi.savedLeft) : fdays(vi.left)}</span> d</span>` : '')(vacInfo())}<span class="end hide-narrow">format ${FORMAT_VERSION} · ${webOn() ? 'i kontot' : 'på enheten'}</span>`;
     return;
   }
   const wk = st.view === 'day' ? monday(st.day) : st.week, days = visDays(wk), { w } = isoWeek(wk);
   const tot = days.reduce((s, d) => s + dayTotal(d), 0), nm = days.reduce((s, d) => s + norm(d), 0);
   const cb = compBalance(), ws = weekState(wk);
-  $('#status').innerHTML = `<span><span class="label">Vecka ${w}</span><span class="value">${fh(tot)}</span>${hasNorm() ? ` / ${fh(nm)}` : ''} h${ws.signed ? ' · signerad' : ws.checked ? ' · avcheckad' : ''}</span>${cb != null ? `<span><span class="label">Komp</span><span class="value">${sgn(cb)}</span> h</span>` : ''}${(vi => vi ? `<span><span class="label">Sem<span class="hide-narrow">ester</span></span><span class="value">${vi.view === 'split' && vi.savedLeft > 0.05 && vi.left >= 0 ? fdays(vi.yearLeft) + ' + ' + fdays(vi.savedLeft) : fdays(vi.left)}</span> d</span>` : '')(vacInfo())}<span class="hide-narrow"><span class="label">Poster</span><span class="value">${live().length}</span></span><span class="hide-narrow"><span class="label">Händelser</span><span class="value">${log().length}</span></span><span class="end hide-narrow">format ${FORMAT_VERSION} · ${webOn() ? 'synkas' : 'lokalt'}</span>`;
+  $('#status').innerHTML = `<span><span class="label">Vecka ${w}</span><span class="value">${fh(tot)}</span>${hasNorm() ? ` / ${fh(nm)}` : ''} h${ws.signed ? ' · signerad' : ws.checked ? ' · avcheckad' : ''}</span>${cb != null ? `<span><span class="label">Komp</span><span class="value">${sgn(cb)}</span> h</span>` : ''}${(vi => vi ? `<span><span class="label">Sem<span class="hide-narrow">ester</span></span><span class="value">${vi.view === 'split' && vi.savedLeft > 0.05 && vi.left >= 0 ? fdays(vi.yearLeft) + ' + ' + fdays(vi.savedLeft) : fdays(vi.left)}</span> d</span>` : '')(vacInfo())}<span class="hide-narrow"><span class="label">Poster</span><span class="value">${live().length}</span></span><span class="hide-narrow"><span class="label">Händelser</span><span class="value">${log().length}</span></span><span class="end hide-narrow">format ${FORMAT_VERSION} · ${webOn() ? 'i kontot' : 'på enheten'}</span>`;
 }
 
 /* ───────────── Förslag (utan AI: ur egna anteckningar i projektet) ───────────── */
@@ -5107,7 +5109,7 @@ function personDlg() {
    ${vi && vi.saved.length ? `<div class="fld full" data-norm><table class="dtab vactab"><thead><tr><th>Sparade dagar</th><th class="r">Vid årets början</th><th class="r">Kvar</th><th>Tas ut senast</th></tr></thead><tbody>${vi.saved.map(x => `<tr><td>År ${x.age} <span class="muted">· från ${x.label}</span></td><td class="r mono">${fdays(x.days)}</td><td class="r mono">${fdays(x.left)}</td><td>${ydate(x.last)}${x.age === ru.years ? ' <span class="st-wait">sista året</span>' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
    ${vi && vi.paid.length ? `<p class="small muted fld full" data-norm style="margin:0">Vid årsskiftet betalades ${fdays(vi.paid.reduce((a, x) => a + x.days, 0))} dagar ut som semesterlön (${vi.paid.map(x => `${fdays(x.days)} från ${semLabel(x.y, ys)}${x.why === 'old' ? ', för gamla' : ''}`).join('; ')}).</p>` : ''}
    <details class="fld full vacdet" data-norm><summary>Ändra sparade dagar vid början av ${semLabel(cy, ys)}</summary>
-    <p class="small muted" style="margin:6px 0 8px">Ange hur många sparade dagar du hade med dig in i semesteråret, per år de sparades. Därefter räknar Sisyfos själv vid varje årsskifte.</p>
+    <p class="small muted" style="margin:6px 0 8px">Ange hur många sparade dagar du hade med dig in i semesteråret, per år de sparades. Därefter räknar Tidfull själv vid varje årsskifte.</p>
     <div class="vacin">${Array.from({ length: nIn }, (_, i) => `<div class="fld"><label for="psSv${i}">År ${i + 1} <span class="muted">· ${semLabel(cy - 1 - i, ys)}</span></label><input id="psSv${i}" class="mono" inputmode="decimal" value="${fdays(inAt(i + 1))}" data-was="${fdays(inAt(i + 1))}"></div>`).join('')}</div>
    </details>
    <details class="fld full vacdet" data-norm><summary>Regler för sparad semester och visning</summary>
@@ -5211,7 +5213,7 @@ const NUM_TAGS = [['{år}', 'år', '2026'], ['{år2}', 'år, två siffror', '26'
 // Tre siffror som standard, så att löpnumret inte förväxlas med en månad (2026-007, inte 2026-07)
 const DEF_NUMFMT = '{år}-{löpnummer3}';
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// ctx.start = { re, n }: första löpnummer för en "familj" (t.ex. 2026-…) när det finns nummer från tiden före Sisyfos
+// ctx.start = { re, n }: första löpnummer för en "familj" (t.ex. 2026-…) när det finns nummer från tiden före Tidfull
 function numFmt(fmt, d = today(), ctx = { projects: R().projects, start: R().book.serialStart }) {
   fmt = fmt || DEF_NUMFMT;
   const y = d.slice(0, 4), mo = d.slice(5, 7), rx = /\{([^{}]*)\}/g, parts = [];
@@ -5348,19 +5350,19 @@ function wizRender() {
   const w = st.wiz, d = w.d, step = w.step;
   let h = `<div class="wz-head"><h2 id="dlgTitle">Ny bok</h2><ol class="wz-steps">${WIZ.map((t, i) => `<li class="${i === step ? 'on' : i < step ? 'done' : ''}"><span>${i < step ? ic('check') : i + 1}</span>${t}</li>`).join('')}</ol></div><form class="form" id="wzForm" novalidate>`;
   if (step === 0) {
-    h += `<div class="fld full"><span class="lbl">Hur vill du använda Sisyfos?</span>${modeRadio('w_mode', d.mode, 'data-w="mode"')}</div><p class="fld full">Uppgifterna hamnar i sidhuvudet på projektdagböcker och sammanställningar. Inget här krävs – allt kan fyllas i eller ändras senare under Inställningar.</p>`
+    h += `<div class="fld full"><span class="lbl">Hur vill du använda Tidfull?</span>${modeRadio('w_mode', d.mode, 'data-w="mode"')}</div><p class="fld full">Uppgifterna hamnar i sidhuvudet på projektdagböcker och sammanställningar. Inget här krävs – allt kan fyllas i eller ändras senare under Inställningar.</p>`
       + wf('company', 'Företagsnamn', { ph: 'Ditt företag AB' }) + wf('name', 'Bokens namn', { ph: d.company || 'Min bok', hint: 'Visas överst i appen. Tomt = företagsnamnet.' })
       + wf('orgNr', 'Organisationsnummer', { ph: '556000-0000' }) + wf('email', 'E-post', { type: 'email', ph: 'info@foretaget.se' }) + wf('phone', 'Telefon', { type: 'tel' }) + wf('web', 'Webbplats', { ph: 'foretaget.se' })
       + wf('address', 'Adress', { ta: 1, full: 1, ph: 'Gatan 1\n123 45 Orten' })
       + `<div class="fld full"><span class="lbl">Logga</span><div class="logo-row">${d.logo ? `<div class="logo-box"><img src="${d.logo.src}" alt="Logga"></div>` : '<div class="logo-box empty">Ingen logga</div>'}<div class="logo-acts"><label class="btn sm">${ic('import')}${d.logo ? 'Byt logga' : 'Välj bild'}<input type="file" id="wzLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>${d.logo ? `<button type="button" class="btn sm ghost" data-act="wzLogoX">${ic('trash')}Ta bort</button>` : ''}</div></div>
         <p class="small muted" style="margin:4px 0 0"><b>Rekommendation:</b> PNG eller JPEG i liggande format, gärna minst 600 px bred, på vit eller genomskinlig bakgrund och med lite luft runt om. Loggan skalas ner till högst 900 × 300 px och sparas i boken (under 200 kB). Genomskinligt blir vitt.</p></div>`;
   } else if (step === 1) {
-    h += `<div class="fld full" data-fm><span class="lbl">Hur många är ni?</span>${wRadio('team', [['solo', 'Bara jag', 'Ensamföretagare – du är både administratör och den som rapporterar tid'], ['team', 'Vi är flera', 'Du är administratör. Medarbetare med egna filer kommer i en senare version av Sisyfos']])}</div>`
+    h += `<div class="fld full" data-fm><span class="lbl">Hur många är ni?</span>${wRadio('team', [['solo', 'Bara jag', 'Ensamföretagare – du är både administratör och den som rapporterar tid'], ['team', 'Vi är flera', 'Du är administratör. Medarbetare med egna filer kommer i en senare version av Tidfull']])}</div>`
       + wf('person', 'Ditt namn', { ph: 'Förnamn Efternamn' }) + wf('initials', 'Initialer', { ph: 'FE', hint: 'Står i dagböckerna när flera rapporterar' })
       + `<div class="fld full" data-fm><span class="lbl" data-team-lbl>${d.team === 'team' ? 'Huvudsaklig anställningsform i företaget' : 'Din arbetstid'}</span>${wRadio('emp', [['full', 'Heltid', 'Normtid varje dag, kompsaldo och semester'], ['part', 'Deltid', 'En andel av normtiden'], ['hourly', 'Timanställd', 'Ingen normtid, inget kompsaldo eller semesterkonto']])}${d.team === 'team' ? '<span class="fld-hint">Gäller dig från början och blir standard för medarbetare som läggs till senare.</span>' : ''}</div>`
       + wf('pct', 'Omfattning, % av heltid', { num: 1, hide: 'part', req: 1, fm: 1 }) + wf('dayH', 'Normal arbetsdag, timmar', { num: 1, hide: 'norm', req: 1, fm: 1, hint: 'Måndag–fredag. Röda dagar räknas bort automatiskt.' })
       + wf('vac', 'Semesterdagar per år', { num: 1, hide: 'norm', req: 1, fm: 1 }) + `<div class="fld" data-hide="norm" data-fm><label for="w_vacStart">Semesteråret börjar</label><select id="w_vacStart" data-w="vacStart"><option value="04-01" ${d.vacStart === '04-01' ? 'selected' : ''}>1 april (semesterlagen)</option><option value="01-01" ${d.vacStart === '01-01' ? 'selected' : ''}>1 januari (kalenderår)</option></select></div>`
-      + `<div class="fld full" data-hide="norm" data-fm><span class="lbl">Har du sparad semester från tidigare år?</span>${wRadio('savedVac', [['no', 'Nej'], ['yes', 'Ja', 'Ange dagarna per år – sedan räknar Sisyfos själv']])}</div>`
+      + `<div class="fld full" data-hide="norm" data-fm><span class="lbl">Har du sparad semester från tidigare år?</span>${wRadio('savedVac', [['no', 'Nej'], ['yes', 'Ja', 'Ange dagarna per år – sedan räknar Tidfull själv']])}</div>`
       + [1, 2, 3, 4, 5].map(n => wf('sv' + n, `Sparade år ${n} · ${semLabel(+semStart(today(), d.vacStart).slice(0, 4) - n, d.vacStart)}`, { num: 1, hide: 'saved', fm: 1 })).join('')
       + `<h3 class="fld full dsub">Timpris</h3>` + wf('roleName', 'Din roll', { ph: 'Arkitekt, konsult …' }) + wf('rate', 'Timpris, kr exkl. moms', { num: 1, req: 1 }) + wf('vat', 'Momssats i rapporter, %', { num: 1, req: 1 })
       + `<p class="small muted fld" style="margin:0;align-self:end">Fler roller och priser per projekt lägger du till under Inställningar.</p>` + REQNOTE;
@@ -5368,14 +5370,14 @@ function wizRender() {
     const f = wizNum();
     h += `<p class="fld full">Projektnumret sätts ihop av fri text och taggar. Tre siffror i löpnumret är standard, så att numret inte förväxlas med en månad: <span class="mono">2026-007</span> i stället för <span class="mono">2026-07</span>.</p>`
       + `<div class="fld full"><label for="wzFmt">Format för projektnummer${REQ}</label><input id="wzFmt" class="mono" data-w="fmt" data-numfmt value="${esc(d.fmt)}" autocomplete="off" spellcheck="false"></div><div class="fld full"><div class="tagrow">${NUM_TAGS.map(([t, k, ex]) => `<button type="button" class="chip tag" data-act="insTag" data-target="wzFmt" data-tag="${t}" title="${k}, t.ex. ${ex}">${t}</button>`).join('')}</div></div>`
-      + wf('start', 'Första löpnummer', { num: 1, hint: 'Har du redan projektnummer från tiden före Sisyfos? Börja efter det senaste, till exempel 15 om du är uppe i 2026-014.' })
+      + wf('start', 'Första löpnummer', { num: 1, hint: 'Har du redan projektnummer från tiden före Tidfull? Börja efter det senaste, till exempel 15 om du är uppe i 2026-014.' })
       + `<div class="fld"><span class="lbl">Första projektet får numret</span><div class="wz-next mono" id="wzNext">${f.err ? `<span class="bad">${esc(f.err)}</span>` : esc(f.next)}</div><span class="fld-hint" id="wzNextInfo">${f.err ? '' : !f.serial ? 'Utan {löpnummer} blir alla nummer likadana' : f.monthTag ? 'Löpnumret börjar om varje månad' : f.yearTag ? 'Löpnumret börjar om på 1 varje nytt år' : ''}</span></div>`
       + wf('tasks', 'Uppgifter i nya projekt', { hint: 'Kommaseparerade. En generell uppgift räcker ofta – fler kan läggas till i varje projekt.' })
       + `<div class="fld"><label for="w_idle">Projekt blir inaktiva efter</label><select id="w_idle" data-w="idle">${IDLE.map(([n, l]) => `<option value="${n}" ${+d.idle === n ? 'selected' : ''}>${n ? cap(l) + ' utan tid' : 'Aldrig av sig självt'}</option>`).join('')}</select><span class="fld-hint">Standard för nya projekt. Inaktiva hamnar sist i listorna.</span></div>` + REQNOTE;
   } else if (step === 3) {
     if (!d.ivVat && d.orgNr) d.ivVat = vatFromOrg(d.orgNr);
-    h += `<p class="fld full">Sisyfos ger alltid <b>fakturaunderlag</b> – timmar och belopp att föra in i ditt bokföringsprogram, där fakturan görs. Som tillägg kan Sisyfos göra <b>riktiga fakturor</b> med löpnummer, OCR och betal-QR direkt ur underlaget. Det går att slå på senare under Inställningar.</p>
-      <div class="fld full"><span class="lbl">Ska Sisyfos göra fakturor?</span>${wRadio('inv', [['no', 'Nej, bara underlag', 'Fakturan görs i bokföringsprogrammet'], ['yes', 'Ja, gör fakturor i Sisyfos', 'Tillägg – läs villkoren nedan']])}</div>
+    h += `<p class="fld full">Tidfull ger alltid <b>fakturaunderlag</b> – timmar och belopp att föra in i ditt bokföringsprogram, där fakturan görs. Som tillägg kan Tidfull göra <b>riktiga fakturor</b> med löpnummer, OCR och betal-QR direkt ur underlaget. Det går att slå på senare under Inställningar.</p>
+      <div class="fld full"><span class="lbl">Ska Tidfull göra fakturor?</span>${wRadio('inv', [['no', 'Nej, bara underlag', 'Fakturan görs i bokföringsprogrammet'], ['yes', 'Ja, gör fakturor i Tidfull', 'Tillägg – läs villkoren nedan']])}</div>
       <div class="fld full" data-hide="inv"><div class="alert soft">${ic('alert')}<div class="txt"><b>Det här innebär det</b>${invTermsHtml()}</div></div></div>`
       + wf('ivVat', 'Momsregistreringsnummer', { hide: 'inv', req: +d.vat > 0, ph: 'SE556000000001', hint: +d.vat > 0 ? 'SE + org.nr + 01' : 'Momsen är 0 % – fakturorna får texten ”Undantag från momsplikt”' }) + wf('ivTerms', 'Betalningsvillkor, dagar', { hide: 'inv', req: 1, num: 1 })
       + wf('ivBg', 'Bankgiro', { hide: 'inv', ph: '123-4567' }) + wf('ivPg', 'Plusgiro', { hide: 'inv' }) + wf('ivIban', 'IBAN', { hide: 'inv', hint: 'Minst ett av bankgiro, plusgiro eller IBAN' })
@@ -5501,19 +5503,19 @@ function saveAbbr() {
   save(); closeDlg(); refreshQuickHint(); toast('Förkortningarna är sparade');
 }
 
-/* ───────────── Om Sisyfos och synpunkter ───────────── */
+/* ───────────── Om Tidfull och synpunkter ───────────── */
 const LOGO = '<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="slope" d="M2.5 20.5 21.5 7.2"/><circle class="stone" cx="10.9" cy="10.2" r="3.7"/></svg>';
 function aboutDlg() {
-  openDlg(`<div class="about"><div class="about-head">${LOGO}<div><h2 id="dlgTitle">Sisyfos</h2><div class="ver">version ${APP_VERSION} · alfa · filformat ${FORMAT_VERSION}</div></div></div>
+  openDlg(`<div class="about"><div class="about-head">${LOGO}<div><h2 id="dlgTitle">Tidfull</h2><div class="ver">version ${APP_VERSION} · alfa · filformat ${FORMAT_VERSION}</div></div></div>
   <p>Tidrapport och projektdagbok för en- och fåmansföretag: kunder, projekt och tid per dag med anteckning.</p>
   <ul><li>Allt sparas lokalt i den här webbläsaren. Ingen server, inget konto, inget moln, ingen AI. Fungerar utan nät och kan installeras som app.</li><li>Inget bokförings- eller faktureringssystem – projektdagböcker och sammanställningar blir PDF-filer att bifoga i dina egna system.</li><li>Gamla böcker går alltid att öppna: filformatet är versionerat och uppgraderas automatiskt.</li><li>Öppen källkod under GPL.</li></ul>
   <h3>Data och integritet</h3>
   <p>Din bok stannar på din enhet. Det enda som skickas är synpunkter, och bara när du själv trycker på Skicka. Ingen statistik, ingen spårning, inga kakor. <button type="button" class="linkish" data-act="dataInfo">Vilken data hanteras?</button></p>
   <div class="dlg-foot"><button class="btn ghost" data-act="feedback">${ic('mail')}Skicka synpunkter</button><button class="btn primary" data-act="closeDlg">Stäng</button></div></div>`);
 }
-// Data och integritet – vilken data Sisyfos hanterar, var den finns och vad som skickas
+// Data och integritet – vilken data Tidfull hanterar, var den finns och vad som skickas
 function dataDlg() {
-  openDlg(`<div class="about data-info"><h2 id="dlgTitle">Data och integritet</h2><p class="muted small">Gäller Sisyfos ${APP_VERSION} (alfa). Texten uppdateras när något ändras. ${webOn() ? `Du har ett konto på webben (${esc(st.web.email)}).` : 'Du har inget konto på webben – boken finns bara på dina enheter.'}</p>
+  openDlg(`<div class="about data-info"><h2 id="dlgTitle">Data och integritet</h2><p class="muted small">Gäller Tidfull ${APP_VERSION} (alfa). Texten uppdateras när något ändras. ${webOn() ? `Du har ett konto på webben (${esc(st.web.email)}).` : 'Du har inget konto på webben – boken finns bara på dina enheter.'}</p>
   <h3>Vad boken innehåller</h3>
   <ul><li><b>Företaget:</b> namn, organisationsnummer, adress, e-post, telefon, webbplats och logga.</li>
   <li><b>Kunder:</b> namn, organisations- eller personnummer, referens, kontaktperson, e-post, telefon, adresser, timpriser och anteckningar.</li>
@@ -5527,10 +5529,10 @@ function dataDlg() {
   <ul><li><b>I den här webbläsaren, på den här enheten</b> (IndexedDB med en kopia i webbläsarens lokala lagring), tillsammans med automatiska ögonblicksbilder. En app installerad på iPhones hemskärm har en egen, separat lagring.</li>
   <li><b>Filer du själv sparar</b> – kopior av boken, autospar till en mapp, PDF- och CSV-rapporter – är vanliga, okrypterade filer. Hantera dem som andra affärshandlingar.</li>
   <li><b>Krypterade kopior</b> (.sisyfos, när du slagit på kryptering under <i>Spara boken</i>) kan bara öppnas med ditt lösenord eller din utskrivna återställningsnyckel. Lösenordet sparas ingenstans. Glömmer du båda går kopian inte att öppna – inte heller för oss. Sedan 0.16.0 krypteras boken i delar – registret, fakturorna, personkortet och tidloggen var för sig – och du har en personlig nyckel vars privata del bara finns låst i dina krypterade filer; den offentliga delen står i boken.</li>
-  <li><b>På webben – bara om du skapar ett konto</b> under <i>Spara boken → Spara på webben</i>. Boken krypteras på enheten innan den skickas till servern där Sisyfos ligger (${esc(SITE.where)}). Servern sparar din e-postadress, när kontot skapades, vilka enheter som är inloggade (t.ex. ”iPhone · Safari”) och när de senast användes, och den krypterade boken med de tio senaste versionerna, deras storlek och tidpunkter. Lösenordet, boknyckeln och innehållet lämnar aldrig enheten okrypterade. Du kan logga ut och radera kontot med allt på servern när du vill.</li>
+  <li><b>På webben – bara om du skapar ett konto</b> under <i>Spara boken → Konto</i>. Boken krypteras på enheten innan den skickas till servern där Tidfull ligger (${esc(SITE.where)}). Servern sparar din e-postadress, när kontot skapades, vilka enheter som är inloggade (t.ex. ”iPhone · Safari”) och när de senast användes, och den krypterade boken med de tio senaste versionerna, deras storlek och tidpunkter. Lösenordet, boknyckeln och innehållet lämnar aldrig enheten okrypterade. Du kan logga ut och radera kontot med allt på servern när du vill.</li>
   <li><b>I en organisation</b> (en bok som flera delar, 0.16.1) ligger boken på servern i delar – registret, fakturorna, ett personkort och en tidlogg per person – var och en krypterad till dem som får läsa den. Servern ser organisationens namn, medlemmarnas e-postadresser och roller, deras offentliga nycklar, vem som skrev varje del och till vilka den är krypterad, och delarnas storlek och tidpunkter – inte innehållet. En medarbetares tid kan bara läsas av personen och organisationens admin; fakturorna bara av admin. Admin bjuder in och tar bort medarbetare. Den som driver servern ser organisationens namn, admins e-post och antalet personer.</li>
-  <li><b>Ingen annan kan läsa boken</b> – inte heller Agrell Arkitektur, som gör Sisyfos och driver servern. Det betyder också att ingen kan återställa den åt dig: glömmer du både lösenordet och återställningsnyckeln, eller rensar du webbplatsdata utan konto eller kopia, är boken borta.</li>
-  <li><b>Ett ärligt förbehåll:</b> krypteringen görs av appen, som hämtas från samma server. Den som kontrollerar servern skulle i teorin kunna byta ut appen mot en som läser lösenordet. Sisyfos är öppen källkod och läggs bara ut på servern från GitHub, där varje ändring syns; en installerad app minskar risken ytterligare.</li></ul>
+  <li><b>Ingen annan kan läsa boken</b> – inte heller Agrell Arkitektur, som gör Tidfull och driver servern. Det betyder också att ingen kan återställa den åt dig: glömmer du både lösenordet och återställningsnyckeln, eller rensar du webbplatsdata utan konto eller kopia, är boken borta.</li>
+  <li><b>Ett ärligt förbehåll:</b> krypteringen görs av appen, som hämtas från samma server. Den som kontrollerar servern skulle i teorin kunna byta ut appen mot en som läser lösenordet. Tidfull är öppen källkod och läggs bara ut på servern från GitHub, där varje ändring syns; en installerad app minskar risken ytterligare.</li></ul>
   <h3>Vad som skickas över nätet</h3>
   <ul><li><b>Appen hämtas</b> från ${esc(SITE.host)}. Servern för, som alla webbservrar, tekniska loggar över anrop (IP-adress, tidpunkt, vilken fil). Inget ur boken följer med.</li>
   <li><b>Synpunkter</b> – bara när du trycker på Skicka: det du skrivit i formuläret, din e-postadress om du anger den och, om du kryssat i det, version och skärmstorlek. Skriptet skickar det vidare som e-post och sparar ingenting.</li>
@@ -5539,20 +5541,20 @@ function dataDlg() {
   <h3>Ditt ansvar</h3>
   <ul><li>Du ansvarar för personuppgifterna du för in i boken, på samma sätt som för ett eget kalkylark eller pappersarkiv. Utan konto på webben når inget ur boken Agrell Arkitektur. Med konto sparar vi din e-postadress och den krypterade boken – som vi inte kan läsa – bara för att tjänsten ska fungera. Lagringen på webben är ett test utan garanti; ändras eller avvecklas den får du besked till e-postadressen, och boken finns kvar på dina enheter.</li>
   <li>Skriv inte mer om människor än uppdraget kräver, och inga känsliga uppgifter som hälsa i anteckningarna.</li>
-  <li>Sisyfos är en <b>alfaversion</b> och fri programvara under GPL, <b>utan garanti</b>. Kontrollera rapporter och underlag innan de används, och spara kopior av boken regelbundet.</li></ul>
-  <div class="dlg-foot"><button class="btn ghost" data-act="about">${ic('info')}Om Sisyfos</button><button class="btn primary" data-act="closeDlg">Stäng</button></div></div>`);
+  <li>Tidfull är en <b>alfaversion</b> och fri programvara under GPL, <b>utan garanti</b>. Kontrollera rapporter och underlag innan de används, och spara kopior av boken regelbundet.</li></ul>
+  <div class="dlg-foot"><button class="btn ghost" data-act="about">${ic('info')}Om Tidfull</button><button class="btn primary" data-act="closeDlg">Stäng</button></div></div>`);
 }
 let fbOpened = 0;
 function feedbackDlg() {
   fbOpened = Date.now();
-  openDlg(`<h2 id="dlgTitle">Skicka synpunkter</h2><p>Sisyfos är en alfaversion – den fungerar, men ändras fortfarande. Berätta vad som fungerar, vad som saknas och vad som blir fel – allt läses.</p><form class="form" id="fbForm" novalidate>
+  openDlg(`<h2 id="dlgTitle">Skicka synpunkter</h2><p>Tidfull är en alfaversion – den fungerar, men ändras fortfarande. Berätta vad som fungerar, vad som saknas och vad som blir fel – allt läses.</p><form class="form" id="fbForm" novalidate>
    <fieldset class="fld full" style="border:0;padding:0;margin:0"><legend class="lbl" style="font-size:12px;color:var(--muted);font-weight:550;margin-bottom:4px">Det gäller</legend><div class="fb-kind">${['Fel', 'Förslag', 'Fråga', 'Övrigt'].map((k, i) => `<label><input type="radio" name="fbKind" value="${k}" ${i === 1 ? 'checked' : ''}>${k}</label>`).join('')}</div></fieldset>
    <div class="fld full"><label for="fbSubj">Rubrik</label><input id="fbSubj" placeholder="Kort om vad det gäller" maxlength="120"></div>
    <div class="fld full"><label for="fbMsg">Synpunkt</label><textarea id="fbMsg" rows="7" maxlength="5000" style="font-family:var(--font-ui);font-size:14px" placeholder="T.ex. vad du försökte göra och vad som hände"></textarea></div>
    <div class="fld full"><label for="fbReply">Din e-post <span class="opt-lbl">– frivilligt, bara om du vill ha svar</span></label><input id="fbReply" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="namn@exempel.se"></div>
    <div class="hp" aria-hidden="true"><label for="fbHp">Lämna tomt</label><input id="fbHp" tabindex="-1" autocomplete="off"></div>
    <label class="chk fld full"><input type="checkbox" id="fbInfo" checked> Ta med version och skärmstorlek (inget annat följer med)</label>
-   <p class="fb-to fld full" style="margin:0">Skickas <b>anonymt</b> via ${esc(SITE.ours ? SITE.host : OLD_HOST)} – ingen e-postadress följer med om du inte skriver en, och inget ur din bok. <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p>
+   <p class="fb-to fld full" style="margin:0">Skickas <b>anonymt</b> via ${esc(SITE.ours ? SITE.host : HOST)} – ingen e-postadress följer med om du inte skriver en, och inget ur din bok. <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p>
    <div class="err fld full" id="fbErr"></div>
    <div class="fb-alt fld full" id="fbAlt" hidden><span>Synpunkten kunde inte skickas härifrån. Skicka den med ditt e-postprogram i stället – då syns din e-postadress som avsändare – eller kopiera texten.</span><div class="acts"><button type="button" class="btn sm" data-act="fbMail">${ic('mail')}Öppna i e-post</button><button type="button" class="btn sm" data-act="fbCopy">${ic('copy')}Kopiera texten</button></div></div>
    <div class="dlg-foot fld full"><button type="button" class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" type="submit" id="fbSend">${ic('send')}Skicka</button></div></form>`);
@@ -5560,8 +5562,8 @@ function feedbackDlg() {
 }
 function fbText() {
   const kind = $('input[name=fbKind]:checked')?.value || 'Synpunkt', subj = $('#fbSubj').value.trim(), msg = $('#fbMsg').value.trim(), reply = $('#fbReply')?.value.trim() || '';
-  const info = $('#fbInfo').checked ? `\n\n— Sisyfos ${APP_VERSION} (format ${FORMAT_VERSION}), skärm ${innerWidth}×${innerHeight}` : '';
-  return { kind, subj, reply, subject: `Sisyfos ${APP_VERSION} – ${kind}${subj ? ': ' + subj : ''}`, body: msg + info, msg };
+  const info = $('#fbInfo').checked ? `\n\n— Tidfull ${APP_VERSION} (format ${FORMAT_VERSION}), skärm ${innerWidth}×${innerHeight}` : '';
+  return { kind, subj, reply, subject: `Tidfull ${APP_VERSION} – ${kind}${subj ? ': ' + subj : ''}`, body: msg + info, msg };
 }
 async function sendFeedback() {
   const t = fbText(), errEl = $('#fbErr'), btn = $('#fbSend');
@@ -5588,15 +5590,57 @@ function mailFeedback() {
   let w = null; try { w = window.open(url, '_blank'); } catch (e) {}
   if (!w) { try { location.href = url; } catch (e) {} }
 }
+/* Var boken sparas (0.21.0) – två lägen som syns likadant i statusraden, i Inställningar och i rutan bakom statusraden:
+   i kontot (sparas och hämtas av sig själv) eller bara på den här enheten. Säkerhetskopian är en fil man sparar själv. */
+function saveModeHtml() {
+  const w = webOn();
+  const txt = w ? `Boken sparas på den här enheten och i ${webOrg() ? `organisationen ${esc(st.web.orgName || '')}s konto` : 'ditt konto'} (${esc(st.web.email)}). Ändringar sparas och hämtas till dina andra enheter av sig själva – du behöver inte göra något.`
+    : 'Boken finns bara i den här webbläsaren. Ingenting skickas någonstans. Rensar du webbplatsdata, eller om webbläsaren städar bort den, försvinner boken – skapa ett konto, eller spara en säkerhetskopia ibland.';
+  return `<div class="sv-mode${w ? ' on' : ''}" id="svMode">${ic(w ? 'check' : 'info')}<div class="txt"><b>${w ? 'Sparad i kontot' : 'Sparad bara på den här enheten'}</b>${txt} <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></div></div>`;
+}
+function saveInfoDlg() {
+  const w = webOn(), ws = w ? webSaveText() : null, dir = st.dir?.ok ? st.dir : null, m = st.meta;
+  const prob = st.noSave ? 'Boken kunde inte öppnas och sparas därför inte – se <i>Ögonblicksbilder</i> under Inställningar → Spara boken → Avancerat.'
+    : st.saveErr ? 'Boken kunde inte sparas i webbläsaren. Spara en säkerhetskopia nu.'
+    : ws?.[1] ? esc(ws[0]) + '.' : '';
+  openDlg(`<h2 id="dlgTitle">${w ? 'Sparad i kontot' : 'Sparad bara på den här enheten'}</h2>
+   ${w ? `<p>Boken sparas på den här enheten och i ditt konto (<b>${esc(st.web.email)}</b>). Ändringar sparas och hämtas till dina andra enheter av sig själva – du behöver inte göra något.</p>`
+     : `<p>Boken finns bara i den här webbläsaren, på den här enheten. Ingenting skickas någonstans – men rensar du webbplatsdata, eller om webbläsaren städar bort den, försvinner boken.</p><p>Skapa ett konto, så sparas boken också i kontot och du når den från alla dina enheter. Eller spara en säkerhetskopia som fil ibland.</p>`}
+   ${prob ? `<p class="neg">${prob}</p>` : ''}${dir ? `<p class="small">Sparas också i mappen ”${esc(dir.name)}”.</p>` : ''}
+   <p class="small muted">${m.lastBackup ? `Senaste säkerhetskopian: ${fwhen(m.lastBackup)}.` : 'Du har inte sparat någon säkerhetskopia än.'}</p>
+   <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button><button class="btn${w ? ' primary' : ''}" data-act="backupDlg">${ic('save')}Säkerhetskopia …</button>${orgMember() && w ? '' : `<button class="btn${w ? '' : ' primary'}" data-act="webGo">${ic('person')}${w ? 'Kontot …' : 'Skapa konto eller logga in …'}</button>`}</div>`);
+}
+/* Säkerhetskopia (0.21.0): ett ställe för att spara hela boken som fil – vanlig (.json) eller skyddad med lösenord
+   (.sisyfos, samma krypterade kopia som förut) – och för att återställa från en fil. */
+function backupDlg() {
+  const m = st.meta, e = st.enc, w = webOn();
+  const hint = !encOk() ? 'Kräver att Tidfull öppnas över https i en uppdaterad webbläsare.'
+    : e ? `Filen går bara att öppna med ${w ? 'kontots lösenord' : 'ditt lösenord'} eller återställningsnyckeln.`
+    : 'Första gången väljer du ett lösenord och får en återställningsnyckel att skriva ut.';
+  openDlg(`<h2 id="dlgTitle">Säkerhetskopia</h2><p>Hela boken i en fil som du sparar där du vill – i Filer, en molnmapp eller på ett USB-minne. ${w ? 'Boken finns redan i ditt konto, men en egen kopia är bra att ha.' : 'Boken finns bara på den här enheten, så spara en kopia ibland.'}</p>
+   <label class="chk bk-prot"><input type="checkbox" id="bkProt" ${encOk() ? '' : 'disabled'}> Skydda med lösenord</label><p class="small muted bk-hint">${hint} Utan lösenord kan vem som helst som får filen läsa boken – men den öppnas alltid, även om lösenordet är glömt.</p>
+   <p class="small muted">${m.lastBackup ? `Senaste säkerhetskopian: ${fwhen(m.lastBackup)}.` : 'Du har inte sparat någon säkerhetskopia än.'}</p>
+   <h3 class="dsub">Återställ</h3><p class="small">Öppna en säkerhetskopia. Boken på den här enheten ersätts${w ? ' – och i kontot när den sparas dit' : ''}. En ögonblicksbild tas först, så att det går att ångra.</p>
+   <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button><button class="btn" data-act="importBook">${ic('import')}Återställ från fil …</button><button class="btn primary" data-act="backupGo">${ic('save')}Spara säkerhetskopia</button></div>`);
+}
+/* Exportera (0.21.0): underlag att skicka vidare eller föra in i bokföringen. Säkerhetskopian ligger för sig. */
+function exportMenuDlg() {
+  const c = (act, icon, t, s, extra = '') => `<button class="wel-c" data-act="${act}" ${extra}>${ic(icon)}<span class="r-text"><b>${t}</b><span>${s}</span></span></button>`;
+  let h = c('exportGo', 'report', 'Fakturaunderlag', 'Öppen tid per kund eller projekt – som PDF, eller CSV för kalkylprogram.', 'data-tab="invoice"');
+  if (!simple()) h += c('exportGo', 'report', 'Projektdagbok', 'Ett projekts tid och anteckningar dag för dag – som PDF.', 'data-tab="diary"');
+  if (invOn() && invIssued().length) h += c('exportSie', 'export', 'Fakturor till bokföringsprogrammet', 'Utfärdade fakturor och betalningar som SIE-fil.');
+  h += c('exportBook', 'export', 'Hela boken som text', 'JSON – för den som vill läsa eller bearbeta datan själv.');
+  openDlg(`<h2 id="dlgTitle">Exportera</h2><p>Underlag att skicka vidare eller föra in i bokföringen. En kopia av hela boken sparar du under <i>Säkerhetskopia</i>.</p><div class="wel-ch">${h}</div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button></div>`);
+}
 function exportDlg() {
   const json = JSON.stringify(S, null, 1);
-  openDlg(`<h2 id="dlgTitle">Exportera boken</h2><p>Hela boken som JSON (register och tidlogg, okrypterad). Spara den som fil eller kopiera texten.</p><div class="fld"><label for="exTxt">Boken</label><textarea id="exTxt" readonly>${esc(json)}</textarea></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button><button class="btn" data-act="copyExport">${ic('copy')}Kopiera</button><button class="btn primary" data-act="wzExport">${ic('export')}Spara som fil</button></div>`);
+  openDlg(`<h2 id="dlgTitle">Hela boken som text</h2><p>Hela boken som JSON (register och tidlogg, okrypterad) – för den som vill läsa eller bearbeta datan själv. Spara den som fil eller kopiera texten.</p><div class="fld"><label for="exTxt">Boken</label><textarea id="exTxt" readonly>${esc(json)}</textarea></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button><button class="btn" data-act="copyExport">${ic('copy')}Kopiera</button><button class="btn primary" data-act="wzExport">${ic('export')}Spara som fil</button></div>`);
 }
 function importDlg() {
-  openDlg(`<h2 id="dlgTitle">Importera bok</h2><p>Välj en exporterad fil eller en krypterad kopia (.sisyfos), eller klistra in innehållet. Den nuvarande boken i den här webbläsaren ersätts.</p><div class="form"><div class="fld full"><span class="lbl" id="imFileLbl">Fil</span><div class="file-pick"><label class="btn sm">${ic('import')}Välj fil …<input type="file" id="imFile" accept=".json,.sisyfos,application/json" aria-labelledby="imFileLbl"></label><span class="file-name" id="imFileName">Ingen fil vald</span></div></div><div class="fld full"><label for="imTxt">eller klistra in</label><textarea id="imTxt" placeholder='{"format":"sisyfos", …}'></textarea></div><div class="err fld full" id="imErr"></div></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="doImport">${ic('import')}Importera</button></div>`);
+  openDlg(`<h2 id="dlgTitle">Importera bok</h2><p>Välj en säkerhetskopia (.json, eller .sisyfos om den är skyddad med lösenord), eller klistra in innehållet. Den nuvarande boken i den här webbläsaren ersätts.</p><div class="form"><div class="fld full"><span class="lbl" id="imFileLbl">Fil</span><div class="file-pick"><label class="btn sm">${ic('import')}Välj fil …<input type="file" id="imFile" accept=".json,.sisyfos,application/json" aria-labelledby="imFileLbl"></label><span class="file-name" id="imFileName">Ingen fil vald</span></div></div><div class="fld full"><label for="imTxt">eller klistra in</label><textarea id="imTxt" placeholder='{"format":"sisyfos", …}'></textarea></div><div class="err fld full" id="imErr"></div></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="doImport">${ic('import')}Importera</button></div>`);
 }
 function confirmDlg(title, text, okLabel, act) {
-  openDlg(`<h2 id="dlgTitle">${title}</h2><p>${text}</p><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn" data-act="exportBook">${ic('export')}Exportera först</button><button class="btn primary" data-act="${act}">${okLabel}</button></div>`);
+  openDlg(`<h2 id="dlgTitle">${title}</h2><p>${text}</p><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn" data-act="backupFile">${ic('save')}Spara säkerhetskopia först</button><button class="btn primary" data-act="${act}">${okLabel}</button></div>`);
 }
 // words: ord som bekräftar från tangentbordet (Enter i rutan), t.ex. ['sign', 'ok'] – Esc avbryter
 function confirmPlain(title, text, okLabel, act, words) {
@@ -5622,13 +5666,13 @@ function toast(msg, action) {
 /* ───────────── Organisatör (telefon) och varumärkesmeny ───────────── */
 function openOrg() {
   const o = $('#org');
-  o.innerHTML = `<div class="org-head"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="slope" d="M2.5 20.5 21.5 7.2"/><circle class="stone" cx="10.9" cy="10.2" r="3.7"/></svg><strong>Sisyfos</strong><span class="bookname">${esc(R().book.name)}</span><span class="spacer"></span><button class="icon-btn" data-act="closeOrg" aria-label="Stäng">${ic('x')}</button></div><nav aria-label="Organisatör">${PAGES.map(([id, icn, lbl]) => `<button class="tool" data-act="page" data-page="${id}" ${st.page === id ? 'aria-current="page"' : ''}>${ic(icn)}<span>${lbl.replace('­', '')}</span></button>`).join('')}</nav>${overviewHtml()}`;
+  o.innerHTML = `<div class="org-head"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="slope" d="M2.5 20.5 21.5 7.2"/><circle class="stone" cx="10.9" cy="10.2" r="3.7"/></svg><strong>Tidfull</strong><span class="bookname">${esc(R().book.name)}</span><span class="spacer"></span><button class="icon-btn" data-act="closeOrg" aria-label="Stäng">${ic('x')}</button></div><nav aria-label="Organisatör">${PAGES.map(([id, icn, lbl]) => `<button class="tool" data-act="page" data-page="${id}" ${st.page === id ? 'aria-current="page"' : ''}>${ic(icn)}<span>${lbl.replace('­', '')}</span></button>`).join('')}</nav>${overviewHtml()}`;
   o.hidden = false; $('button', o).focus();
 }
 function brandMenu(btn) {
   const m = $('#menu');
   if (DEMO) { m.innerHTML = `<div class="mh">Exempelboken</div><hr><div class="mh">Ett exempel att klicka runt i. Ändringar sparas inte och påverkar inte din egen bok.</div><button role="menuitem" data-act="demoClose">${ic('x')}Stäng exemplet</button>`; m.hidden = false; btn.setAttribute('aria-expanded', 'true'); const r = btn.getBoundingClientRect(); m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 6) + 'px'; $('button', m).focus(); return; }
-  m.innerHTML = `<div class="mh">${esc(R().book.name)}</div><hr><button role="menuitem" data-act="page" data-page="installningar">${ic('settings')}Inställningar …</button>${simple() ? '' : `<button role="menuitem" data-act="personDlg">${ic('person')}Anställning, saldo och semester …</button>`}<button role="menuitem" data-act="numbering">${ic('hash')}Projektnummer …</button><button role="menuitem" data-act="quickHelp">${ic('bolt')}Smartshell och förkortningar …</button><hr><button role="menuitem" data-act="backupFile">${ic('save')}Spara kopia som fil</button>${st.enc ? `<button role="menuitem" data-act="encSave">${ic('lock')}Spara krypterad kopia</button>` : ''}${webOn() ? `<button role="menuitem" data-act="webSyncNow">${ic('save')}Synka med webben</button>` : `<button role="menuitem" data-act="webGo">${ic('lock')}Spara på webben …</button>`}<button role="menuitem" data-act="storageInfo">${ic('folder')}Spara och återställ …</button><button role="menuitem" data-act="exportBook">${ic('export')}Exportera boken …</button><button role="menuitem" data-act="importBook">${ic('import')}Importera bok …</button><hr><button role="menuitem" data-act="askNew">${ic('newbook')}Ny tom bok</button><button role="menuitem" data-act="askSample">${ic('sample')}Titta på exempelboken …</button><hr><button role="menuitem" data-act="about">${ic('info')}Om Sisyfos</button><button role="menuitem" data-act="dataInfo">${ic('lock')}Data och integritet</button><button role="menuitem" data-act="feedback">${ic('mail')}Skicka synpunkter …</button>${standalone() ? '' : `<button role="menuitem" data-act="installApp">${ic('import')}Installera som app …</button>`}<hr><div class="mh">${webOn() ? 'Boken sparas här och i ditt konto.' : 'Boken sparas bara på den här enheten.'}</div>`;
+  m.innerHTML = `<div class="mh">${esc(R().book.name)}</div><hr><button role="menuitem" data-act="page" data-page="installningar">${ic('settings')}Inställningar …</button>${simple() ? '' : `<button role="menuitem" data-act="personDlg">${ic('person')}Anställning, saldo och semester …</button>`}<button role="menuitem" data-act="numbering">${ic('hash')}Projektnummer …</button><button role="menuitem" data-act="quickHelp">${ic('bolt')}Smartshell och förkortningar …</button><hr><button role="menuitem" data-act="webGo">${ic('person')}Konto …</button><button role="menuitem" data-act="backupDlg">${ic('save')}Säkerhetskopia …</button><button role="menuitem" data-act="exportMenu">${ic('export')}Exportera …</button><button role="menuitem" data-act="importBook">${ic('import')}Importera bok …</button><hr><button role="menuitem" data-act="askNew">${ic('newbook')}Ny tom bok</button><button role="menuitem" data-act="askSample">${ic('sample')}Titta på exempelboken …</button><hr><button role="menuitem" data-act="about">${ic('info')}Om Tidfull</button><button role="menuitem" data-act="dataInfo">${ic('lock')}Data och integritet</button><button role="menuitem" data-act="feedback">${ic('mail')}Skicka synpunkter …</button>${standalone() ? '' : `<button role="menuitem" data-act="installApp">${ic('import')}Installera som app …</button>`}<hr><div class="mh">${webOn() ? `Boken sparas i kontot (${esc(st.web.email)}).` : 'Boken sparas bara på den här enheten.'}</div>`;
   m.hidden = false; btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect(); m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 6) + 'px';
   $('button', m).focus();
@@ -5637,18 +5681,23 @@ function brandMenu(btn) {
 /* ───────────── Händelser ───────────── */
 const A = {
   backupFile: () => { closeFloating(); backupFile().then(() => { if (st.page === 'installningar') safetyRender(); }); },
-  // Flytten (0.20.4): synka först om boken ligger på webben, så att kopian har allt
-  moveSave: async () => { closeFloating(); if (webOn()) { await webSync(); if (st.webS.s !== 'ok') { toast(webSaveText()?.[0] || 'Synken gick inte – kopian sparas ändå'); } } await backupFile(); },
   backupSnooze: () => { metaSet({ remindUntil: addD(today(), 7) }); const a = $('#alerts'); if (a) a.innerHTML = alertsHtml(); toast('Påminner om en vecka'); },
   dirPick: () => dirPick(),
   dirReconnect: () => dirReconnect(),
   dirStop: () => dirStop(),
-  askPersist: async () => { await storageInfo(true); safetyRender(); toast(st.persisted ? 'Beständig lagring är på' : 'Webbläsaren sa nej – installera Sisyfos som app eller spara kopior som fil'); },
-  storageInfo: () => { closeFloating(); st.page = 'installningar'; st.pid = null; st.cid = null; st.toBook = true; render(); },
-  snapDl: async el => { const x = await snapGet(el.dataset.id); if (x) offerFile(fileSafe(`${x.name || 'Sisyfos'} ${x.at.slice(0, 16).replace('T', ' ').replace(':', '.')}.sisyfos.json`), new TextEncoder().encode(x.raw), 'application/json'); },
+  askPersist: async () => { await storageInfo(true); safetyRender(); toast(st.persisted ? 'Beständig lagring är på' : 'Webbläsaren sa nej – installera Tidfull som app eller spara kopior som fil'); },
+  storageInfo: () => { closeFloating(); closeDlg(); st.page = 'installningar'; st.pid = null; st.cid = null; st.toBook = true; render(); },
+  snapsGo: () => { closeFloating(); closeDlg(); st.page = 'installningar'; st.pid = null; st.cid = null; st.advOpen = true; st.toSnaps = true; render(); },
+  saveInfo: () => { closeFloating(); saveInfoDlg(); },
+  backupDlg: () => { closeFloating(); backupDlg(); },
+  backupGo: () => { const prot = $('#bkProt')?.checked; closeDlg(); if (!prot) { A.backupFile(); return; } if (st.enc) encSaveFile(); else encSetupDlg(); },
+  exportMenu: () => { closeFloating(); exportMenuDlg(); },
+  exportGo: el => { closeDlg(); closeFloating(); st.page = 'rapporter'; st.pid = null; st.cid = null; rep().tab = el.dataset.tab; render(); },
+  exportSie: () => { closeDlg(); invSieDlg(); },
+  snapDl: async el => { const x = await snapGet(el.dataset.id); if (x) offerFile(fileSafe(`${x.name || 'Tidfull'} ${x.at.slice(0, 16).replace('T', ' ').replace(':', '.')}.sisyfos.json`), new TextEncoder().encode(x.raw), 'application/json'); },
   snapAsk: async el => { const x = await snapGet(el.dataset.id); if (!x) return; confirmPlain('Återställa ögonblicksbilden?', `Boken återställs till läget ${fwhen(x.at)} (${esc(x.reason.toLowerCase())}). Det nuvarande läget sparas först som en ny ögonblicksbild, så du kan ångra.`, 'Återställ', 'snapDo'); $('#dlg [data-act="snapDo"]').dataset.id = x.id; },
   snapDo: el => { closeDlg(); snapRestore(el.dataset.id); },
-  badRawDl: () => { if (st.badRaw) offerFile(fileSafe(`Sisyfos – boken som inte kunde öppnas ${today()}.json`), new TextEncoder().encode(st.badRaw), 'application/json'); },
+  badRawDl: () => { if (st.badRaw) offerFile(fileSafe(`Tidfull – boken som inte kunde öppnas ${today()}.json`), new TextEncoder().encode(st.badRaw), 'application/json'); },
   reloadApp: () => location.reload(),
   installApp: () => { closeFloating(); installApp(); },
   page: el => { st.page = el.dataset.page; st.pid = null; st.cid = null; $('#org').hidden = true; if (st.page !== 'tid') { st.sel = null; st.selDay = null; } render(); $('#main').scrollTop = 0; },
@@ -5842,7 +5891,7 @@ const A = {
   brandMenu: el => { if (!$('#menu').hidden) { closeFloating(); return; } brandMenu(el); },
   exportBook: () => { closeFloating(); exportDlg(); },
   encSetup: () => { closeFloating(); encSetupDlg(); },
-  webGo: () => { closeFloating(); st.page = 'installningar'; st.pid = null; st.cid = null; st.toWeb = true; render(); },
+  webGo: () => { closeFloating(); closeDlg(); st.page = 'installningar'; st.pid = null; st.cid = null; st.toWeb = true; render(); },
   webLogin: () => { closeFloating(); webLoginDlg(); },
   webReg: () => { closeFloating(); webRegDlg(); },
   webLoginGo: async () => {
@@ -6017,7 +6066,7 @@ const A = {
     const fp = await keyFpOk(m.keys); if (!fp) return;
     st.orgAppr = m.pid;
     openDlg(`<h2 id="dlgTitle">Ta in ${esc(p.name)} i boken</h2><p>${esc(p.name)} (${esc(m.email)}) har gått med i organisationen. Personens nyckel:</p><p class="mono" style="font-size:18px;letter-spacing:.06em">${esc(fpText(fp))}</p>
-     <p class="small">Jämför gärna med fingeravtrycket under <i>Inställningar → Spara boken → Kryptering → Personlig nyckel</i> på personens enhet – så vet du att nyckeln kommer från ${esc(p.name)} och inte från någon annan. När du tar in personen krypteras registret, personens kort och personens tidlogg också till henne eller honom.</p>
+     <p class="small">Jämför gärna med fingeravtrycket under <i>Inställningar → Spara boken → Avancerat → Kryptering → Personlig nyckel</i> på personens enhet – så vet du att nyckeln kommer från ${esc(p.name)} och inte från någon annan. När du tar in personen krypteras registret, personens kort och personens tidlogg också till henne eller honom.</p>
      <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="orgApproveGo">Ta in i boken</button></div>`);
   },
   orgApproveGo: async () => {
@@ -6070,13 +6119,13 @@ const A = {
     await encStore(n.vault, n.key); st.encNew = null; closeDlg();
     if (first) await keysEnsure().catch(() => {});
     if (n.web) { const keys = { login: n.login, vault: n.vault, key: n.key, proof: n.proof }; regApplyBook(); try { await webRegister({ ...n.web, ...keys }); } catch (x) { regFail(x.message, keys); } if (st.page === 'installningar') safetyRender(); return; }
-    toast(first ? 'Krypteringen är på' : 'Den nya återställningsnyckeln gäller', first ? { label: 'Spara krypterad kopia', fn: () => encSaveFile() } : null);
+    toast(first ? 'Lösenordsskyddet är på' : 'Den nya återställningsnyckeln gäller', first ? { label: 'Spara säkerhetskopia', fn: () => encSaveFile() } : null);
     if (st.page === 'installningar') safetyRender();
   },
   encSave: () => { closeFloating(); encSaveFile(); },
   encPw: () => { closeFloating(); encUnlockDlg('pw'); },
   encRk: () => { closeFloating(); encUnlockDlg('rk'); },
-  encOff: () => webOn() ? confirmPlain('Stäng av krypteringen', 'Boken sparas krypterad på webben med de här nycklarna. Logga ut från webben först – under Spara på webben.', 'Stäng', 'closeDlg') : confirmPlain('Stäng av krypteringen', 'Nycklarna tas bort från den här webbläsaren. Krypterade kopior som redan finns går fortfarande att öppna med lösenordet eller återställningsnyckeln. Boken påverkas inte.', 'Stäng av', 'encOffGo'),
+  encOff: () => webOn() ? confirmPlain('Stäng av krypteringen', 'Boken sparas krypterad på webben med de här nycklarna. Logga ut från kontot först – under Spara boken → Konto.', 'Stäng', 'closeDlg') : confirmPlain('Stäng av krypteringen', 'Nycklarna tas bort från den här webbläsaren. Krypterade kopior som redan finns går fortfarande att öppna med lösenordet eller återställningsnyckeln. Boken påverkas inte.', 'Stäng av', 'encOffGo'),
   encOffGo: async () => { await encForget(); closeDlg(); toast('Krypteringen är avstängd på den här enheten'); if (st.page === 'installningar') safetyRender(); },
   ulUseRk: el => { const rk = $('#ulRkF'), pw = $('#ulPwF'); if (!rk) return; const on = rk.hidden; rk.hidden = !on; pw.hidden = on; el.textContent = on ? 'Använd lösenordet i stället' : 'Jag har glömt lösenordet – använd återställningsnyckeln'; (on ? $('#ulRk') : $('#ulPw')).focus(); },
   encUnlockGo: async () => {
@@ -6411,11 +6460,11 @@ function settingsHtml() {
     <label class="chk" style="margin-top:12px"><input type="checkbox" id="setSign" ${signOn() ? 'checked' : ''} ${checkOn() ? '' : 'disabled'}> Administratören signerar veckorna</label><p class="small muted" style="margin:6px 0 0">En signerad vecka är låst – bara administratören kan låsa upp den igen. Kräver avcheckning.${solo ? ' Behövs sällan när du är ensam i boken, därför är det av som standard.' : ''}</p></section>`;
   const nf = numFmt(b.numberFormat || DEF_NUMFMT);
   h += `<section class="sset" id="set-num"><h2>Nya projekt, nummer och förkortningar</h2><div class="form">${fmtEditorHtml('setFmt', b.numberFormat || DEF_NUMFMT)}
-    ${nf.serial && !nf.err ? `<div class="fld"><label for="setStart">Nästa löpnummer</label><input id="setStart" class="mono" inputmode="numeric" value="${nf.n}"><span class="fld-hint" id="setStartHint">Lägst ${nf.minN}. Höj det om du har projektnummer från tiden före Sisyfos.</span></div>` : ''}
+    ${nf.serial && !nf.err ? `<div class="fld"><label for="setStart">Nästa löpnummer</label><input id="setStart" class="mono" inputmode="numeric" value="${nf.n}"><span class="fld-hint" id="setStartHint">Lägst ${nf.minN}. Höj det om du har projektnummer från tiden före Tidfull.</span></div>` : ''}
     <div class="fld"><label for="s_tasks">Uppgifter i nya projekt</label><input id="s_tasks" data-set="book.defaultTasks" value="${esc(defTasks().join(', '))}"><span class="fld-hint">Kommaseparerade, till exempel Utredning eller Skiss, Bygglov</span></div><div class="fld"><label for="s_idle">Nya projekt blir inaktiva efter</label>${idleSel('s_idle', b.idleDays ?? 90)}<span class="fld-hint">Kan ändras per projekt</span></div><div class="fld full"><div><button class="btn sm" data-act="quickHelp">${ic('bolt')}Förkortningar i smartshell …</button></div></div></div></section>`;
   h += invSetHtml();
   if (orgMember()) h = h.replace(/<section class="sset" id="(set-[a-z]+)"/g, (m, id) => `<section class="sset ro-sec" inert id="${id}"`).replace('<nav class="set-nav"', `<p class="ro-note set-ro">Du är medarbetare i <b>${esc(st.web.orgName || R().book.name)}</b>. Bokens inställningar, roller och timpriser ändrar administratören – här ser du dem. Själv väljer du tema och visning och hur boken sparas.</p><nav class="set-nav"`);
-  h += `<section class="sset" id="set-book"><h2>Spara boken</h2><p class="muted small">${webOn() ? `Boken sparas i den här webbläsaren och i ditt konto (${esc(st.web.email)}), så att du når den från dina andra enheter. Kopior som fil är ändå bra att ha.` : 'Boken sparas bara på den här enheten, i den här webbläsaren. Ingenting skickas någonstans. Rensar du webbplatsdata försvinner den – därför: spara kopior, eller skapa ett konto så finns boken också på servern.'} <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></p><div id="safeBox" class="safe-box"><p class="muted small">Läser in …</p></div><h3 class="dsub">Hela boken</h3><div class="btn-row"><button class="btn" data-act="exportBook">${ic('export')}Exportera boken …</button><button class="btn" data-act="importBook">${ic('import')}Importera bok …</button><button class="btn ghost" data-act="askNew">${ic('newbook')}Ny tom bok</button><button class="btn ghost" data-act="askSample">${ic('sample')}Titta på exempelboken …</button></div></section>`;
+  h += `<section class="sset" id="set-book"><h2>Spara boken</h2>${saveModeHtml()}<div id="safeBox" class="safe-box"><p class="muted small">Läser in …</p></div><h3 class="dsub">Hela boken</h3><div class="btn-row"><button class="btn" data-act="exportMenu">${ic('export')}Exportera …</button><button class="btn" data-act="importBook">${ic('import')}Importera bok …</button><button class="btn ghost" data-act="askNew">${ic('newbook')}Ny tom bok</button><button class="btn ghost" data-act="askSample">${ic('sample')}Titta på exempelboken …</button></div></section>`;
   return h + `</div>`;
 }
 function setSetting(key, raw, el) {
@@ -6879,7 +6928,7 @@ class PDF {
     let s = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const off = [];
     objs.forEach((o, i) => { off.push(s.length); s += `${i + 1} 0 obj\n${o}\nendobj\n`; });
     const x = s.length;
-    s += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info << /Producer (Sisyfos ${APP_VERSION}) /Creator (Sisyfos) >> >>\nstartxref\n${x}\n%%EOF`;
+    s += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info << /Producer (Tidfull ${APP_VERSION}) /Creator (Tidfull) >> >>\nstartxref\n${x}\n%%EOF`;
     const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255;
     return b;
   }
@@ -6908,7 +6957,7 @@ function makeDoc(title, sub) {
   };
   doc.ensure = h => { if (doc.y + h > doc.bottom) { doc.newPage(); doc.onBreak?.(); return true; } return false; };
   doc.finish = () => {
-    const b = R().book, n = pdf.pages.length, stamp = `Utskriven ${today()} med Sisyfos`;
+    const b = R().book, n = pdf.pages.length, stamp = `Utskriven ${today()} med Tidfull`;
     pdf.pages.forEach((ops, i) => { pdf.cur = ops; pdf.line(M, pdf.H - 36, pdf.W - M, pdf.H - 36, 0.5, RULE); pdf.text(M, pdf.H - 24, [b.company, stamp].filter(Boolean).join(' · '), { size: 7.5, color: MUTED }); pdf.text(pdf.W - M, pdf.H - 24, `Sida ${i + 1} av ${n}`, { size: 7.5, color: MUTED, align: 'right' }); });
     return pdf.bytes();
   };
@@ -7553,7 +7602,7 @@ function invPanelHtml() {
   let h = pHead(simple() ? 'Öppen tid' : 'Fakturaunderlag', esc(invName(v.sel) || '')) + `<div class="p-body">`;
   if (d.any) h += `<section class="psec"><h3>I underlaget</h3>${pkv('Från', dYear(d.first), d.first < from ? 'warn' : '')}${pkv('Till och med', dYear(to))}${pkv('Exkl. moms', `${fkr(d.amount + d.exA)}<small>${fh(d.hours)} h${d.nc ? ` · ${d.nc} ${d.nc === 1 ? 'kostnad' : 'kostnader'}` : ''}</small>`)}${pkv('Inkl. moms', fkr(d.amount + d.exA + d.vatA + d.vatX), 'tot big')}${d.later.h ? pkv('Öppet efter perioden', hk(d.later)) : ''}</section>`;
   h += `<section class="psec"><h3>Att fakturera</h3>${l.length || noC.length ? `<ul class="plist">${l.slice(0, 8).map(x => `<li class="pl-li"><button class="pl" data-act="ivPick" data-s="c:${x.c.id}"><span class="r-text"><span class="r-name">${esc(x.c.name)}</span><span class="r-sub">från ${dYear(x.first)}</span></span><span class="mono small${x.first < cm1() ? ' open-t due' : ''}">${nk(x.a)}</span></button></li>`).join('')}${noC.slice(0, simple() ? 10 : 4).map(({ p, o }) => `<li class="pl-li"><button class="pl" data-act="ivPick" data-s="p:${p.id}" style="--pc:${pc(p)}"><span class="dot"></span><span class="r-text"><span class="r-name">${esc(p.name)}</span><span class="r-sub">${simple() ? '' : 'ingen kund · '}från ${dYear(o.first)}</span></span><span class="mono small">${nk(o.all.a)}</span></button></li>`).join('')}</ul>` : '<p class="p-note">Ingen öppen tid – allt är hanterat.</p>'}</section>`;
-  return h + helpSec(simple() ? ['Visar <b>öppen debiterbar tid</b> per projekt – tid som redan är hanterad ingår inte.', 'Välj <b>alla projekt</b> eller ett projekt, och hur långt fram underlaget ska gå.', '<b>Dagboksrader</b> visar varje dag med anteckning – bra som specifikation till fakturan.', '<b>PDF</b> att bifoga, <b>CSV</b> för Excel eller bokföringsprogrammet.', invOn() ? '<b>Skapa faktura</b> gör ett utkast av ett projekts öppna tid. När fakturan utfärdas låses tiden av sig själv.' : 'När du har fakturerat: <b>Markera som hanterat</b> låser tiden så att den inte kommer med igen.'] : ['Underlaget tar med <b>öppen debiterbar tid</b> – tid som redan är hanterad ingår inte.', 'Välj en <b>kund</b> för alla dess projekt på ett underlag, eller ett enskilt projekt.', '<b>PDF</b> att läsa eller bifoga, <b>CSV</b> att öppna i Excel eller föra in i bokföringsprogrammet. Projektdagboken är specifikationen.', ...(invOn() ? ['<b>Skapa faktura</b> gör ett utkast av underlaget. När fakturan utfärdas låses tiden av sig själv.'] : ['När fakturan är skickad: <b>Markera som hanterat</b> låser tiden så att den inte kommer med igen.', 'Sisyfos gör inga fakturor om du inte slår på dem under Inställningar → Fakturor – annars sköts löpnummer, moms och arkivering i bokföringsprogrammet.'])]) + `</div>`;
+  return h + helpSec(simple() ? ['Visar <b>öppen debiterbar tid</b> per projekt – tid som redan är hanterad ingår inte.', 'Välj <b>alla projekt</b> eller ett projekt, och hur långt fram underlaget ska gå.', '<b>Dagboksrader</b> visar varje dag med anteckning – bra som specifikation till fakturan.', '<b>PDF</b> att bifoga, <b>CSV</b> för Excel eller bokföringsprogrammet.', invOn() ? '<b>Skapa faktura</b> gör ett utkast av ett projekts öppna tid. När fakturan utfärdas låses tiden av sig själv.' : 'När du har fakturerat: <b>Markera som hanterat</b> låser tiden så att den inte kommer med igen.'] : ['Underlaget tar med <b>öppen debiterbar tid</b> – tid som redan är hanterad ingår inte.', 'Välj en <b>kund</b> för alla dess projekt på ett underlag, eller ett enskilt projekt.', '<b>PDF</b> att läsa eller bifoga, <b>CSV</b> att öppna i Excel eller föra in i bokföringsprogrammet. Projektdagboken är specifikationen.', ...(invOn() ? ['<b>Skapa faktura</b> gör ett utkast av underlaget. När fakturan utfärdas låses tiden av sig själv.'] : ['När fakturan är skickad: <b>Markera som hanterat</b> låser tiden så att den inte kommer med igen.', 'Tidfull gör inga fakturor om du inte slår på dem under Inställningar → Fakturor – annars sköts löpnummer, moms och arkivering i bokföringsprogrammet.'])]) + `</div>`;
 }
 /* ───────────── Fakturor (0.15.0, filformat 9) ─────────────
    Ett tillägg som slås på i guiden för ny bok eller under Inställningar → Fakturor, efter en disclaimer som måste
@@ -7581,8 +7630,8 @@ const INV_TERMS = [
   'Varje faktura du utfärdar blir <b>räkenskapsinformation</b>. Du ansvarar för att innehållet är rätt och för att fakturorna <b>sparas i sju år</b>. Ladda ner arkivet regelbundet – webbläsaren är ingen arkivplats.',
   'En utfärdad faktura kan <b>aldrig ändras eller tas bort</b>. Fel rättas med en kreditfaktura.',
   'Numren löper i en <b>obruten serie</b>. Utfärda bara från en enhet – eller med boken synkad på webben, då delas numret ut först när synken har gått igenom.',
-  'Sisyfos är fortfarande <b>inget bokföringsprogram</b>. Fakturorna förs in i ditt bokföringsprogram.',
-  'Sisyfos är en <b>alfaversion utan garanti</b> (GPL). Det här är inte juridisk rådgivning – fråga din redovisningskonsult om något är oklart.'];
+  'Tidfull är fortfarande <b>inget bokföringsprogram</b>. Fakturorna förs in i ditt bokföringsprogram.',
+  'Tidfull är en <b>alfaversion utan garanti</b> (GPL). Det här är inte juridisk rådgivning – fråga din redovisningskonsult om något är oklart.'];
 const invTermsHtml = () => `<ul class="tips inv-terms">${INV_TERMS.map(t => `<li>${t}</li>`).join('')}</ul>`;
 
 /* OCR-referens: fakturanumrets siffror, ev. längdsiffra (antal siffror inklusive längd- och kontrollsiffra, modulo 10)
@@ -7930,7 +7979,7 @@ function invListPanel() {
   const ST = iss.map(x => [x, invPayState(x)]), ub = ST.filter(([, s]) => s.k === 'open' || s.k === 'late'), lt = ub.filter(([, s]) => s.k === 'late'), rf = ST.filter(([, s]) => s.k === 'refund'), ps = a => a.reduce((t, [x]) => t + (+x.pay || 0), 0);
   let h = pHead('Fakturor', `${iss.length} utfärdade · ${INVS().length - iss.length} utkast`) + `<div class="p-body">${iss.length ? `<section class="psec"><h3>Betalningar</h3>${pkv('Obetalt', ub.length ? `${ub.length} st · ${fkr(ps(ub))}` : 'inget')}${pkv('Förfallet', lt.length ? `${lt.length} st · ${fkr(ps(lt))}` : 'inget', lt.length ? 'warn' : '')}${rf.length ? pkv('Att betala tillbaka', `${rf.length} st · ${fkr(-ps(rf))}`, 'warn') : ''}${invCfg().sieLast ? pkv('SIE exporterad t.o.m.', esc(invCfg().sieLast.to)) : ''}</section>` : ''}<section class="psec"><h3>${y}</h3>${pkv('Fakturor', iy.filter(x => x.kind === 'invoice').length)}${pkv('Kreditfakturor', iy.filter(x => x.kind === 'credit').length)}${pkv('Exkl. moms', fkr(sum('net')))}${pkv('Moms', fkr(sum('vatA')))}${pkv('Inkl. moms', fkr(sum('pay')), 'tot big')}${invOn() ? pkv('Nästa nummer', `<span class="mono">${esc(invNum(invNextNo()))}</span>`) : ''}</section>`;
   h += `<section class="psec"><h3>Arkiv</h3>${old.length ? `<p class="p-note" style="color:var(--warn-ink)">${old.join(', ')}: arkivet är inte nedladdat. Fakturorna ska sparas i sju år.</p>` : ''}${Object.keys(arc).sort().reverse().slice(0, 4).map(k => pkv(k, 'nedladdat ' + fwhen(arc[k]))).join('') || '<p class="p-note">Inget arkiv nedladdat än.</p>'}</section>`;
-  return h + helpSec(['Skapa en faktura från <b>Fakturaunderlag</b>: välj kund eller projekt och tryck <b>Skapa faktura</b>. Utkastet går att ändra.', '<b>Utfärda</b> ger nästa nummer och låser fakturan och tiden i den. Den kan inte ändras eller tas bort.', 'Fel rättas med <b>Kreditera</b> – en kreditfaktura med negativa belopp, och tiden kan låsas upp igen.', '<b>Betald …</b> noterar när pengarna har kommit. <b>Förfallna</b> visar det som har passerat förfallodagen.', '<b>PDF</b> blir likadan varje gång. <b>Arkivet</b> (zip per år) har alla fakturor som PDF, en CSV och en JSON-fil – spara det med din övriga bokföring i sju år.', '<b>Exportera SIE</b> ger en fil med fakturorna och betalningarna som verifikationer att läsa in i bokföringsprogrammet – Sisyfos bokför inte själv.']) + `</div>`;
+  return h + helpSec(['Skapa en faktura från <b>Fakturaunderlag</b>: välj kund eller projekt och tryck <b>Skapa faktura</b>. Utkastet går att ändra.', '<b>Utfärda</b> ger nästa nummer och låser fakturan och tiden i den. Den kan inte ändras eller tas bort.', 'Fel rättas med <b>Kreditera</b> – en kreditfaktura med negativa belopp, och tiden kan låsas upp igen.', '<b>Betald …</b> noterar när pengarna har kommit. <b>Förfallna</b> visar det som har passerat förfallodagen.', '<b>PDF</b> blir likadan varje gång. <b>Arkivet</b> (zip per år) har alla fakturor som PDF, en CSV och en JSON-fil – spara det med din övriga bokföring i sju år.', '<b>Exportera SIE</b> ger en fil med fakturorna och betalningarna som verifikationer att läsa in i bokföringsprogrammet – Tidfull bokför inte själv.']) + `</div>`;
 }
 
 /* ── Moms för kunder utomlands (0.15.1) ──
@@ -7974,7 +8023,7 @@ function invPayDlg(id) {
   st.invPay = id;
   openDlg(`<h2 id="dlgTitle">${back ? 'Återbetalning' : 'Betalning'} – ${invKind(x).toLowerCase()} ${esc(x.num)}</h2><p>${esc(x.buyer?.name || '')} · ${fkr2(Math.abs(x.pay))}${back ? ' att betala tillbaka' : ` · ${x.due < today() ? 'förföll' : 'förfaller'} ${esc(x.due)}`}</p>
   <div class="form"><div class="fld"><label for="ipDate">${back ? 'Återbetald' : 'Betald'} den${REQ}</label><input id="ipDate" type="date" value="${esc(p?.date || today())}" min="${esc(x.issued)}" max="${esc(today())}" data-enter="invPayGo"></div><div class="err fld full" id="ipErr"></div></div>
-  <p class="small muted">Sisyfos noterar bara att ${back ? 'pengarna är återbetalda' : 'fakturan är betald'} – betalningen bokförs i ditt bokföringsprogram (eller följer med SIE-exporten). Delbetalning: vänta tills hela beloppet har kommit.</p>
+  <p class="small muted">Tidfull noterar bara att ${back ? 'pengarna är återbetalda' : 'fakturan är betald'} – betalningen bokförs i ditt bokföringsprogram (eller följer med SIE-exporten). Delbetalning: vänta tills hela beloppet har kommit.</p>
   <div class="dlg-foot">${p ? `<button class="btn ghost" data-act="invPayDel" style="margin-right:auto">${ic('trash')}Ta bort betalningen</button>` : ''}<button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="invPayGo">${ic('check')}Spara</button></div>`);
   $('#ipDate')?.focus();
 }
@@ -8037,7 +8086,7 @@ function sieVers(from, to, withPay, c = sieCfg()) {
   return V.sort((a, b) => a.date.localeCompare(b.date) || a.o - b.o || a.no - b.no);
 }
 function sieText(V, c = sieCfg()) {
-  const b = R().book, d = s => s.replace(/-/g, ''), L = ['#FLAGGA 0', `#PROGRAM "Sisyfos" ${APP_VERSION}`, '#FORMAT PC8', `#GEN ${d(today())}`, '#SIETYP 4', `#FNAMN ${sieQ(b.company || b.name)}`];
+  const b = R().book, d = s => s.replace(/-/g, ''), L = ['#FLAGGA 0', `#PROGRAM "Tidfull" ${APP_VERSION}`, '#FORMAT PC8', `#GEN ${d(today())}`, '#SIETYP 4', `#FNAMN ${sieQ(b.company || b.name)}`];
   if (b.orgNr) L.push(`#ORGNR ${String(b.orgNr).replace(/\s/g, '')}`);
   for (const v of V) {
     L.push(`#VER ${sieQ(c.series)} "" ${d(v.date)} ${sieQ(v.text)}`, '{');
@@ -8145,7 +8194,7 @@ function invSet(k, el) {
 // Slå på: villkoren och det som behövs på första fakturan
 function invOnDlg() {
   const c = invCfg(), b = R().book;
-  openDlg(`<h2 id="dlgTitle">Slå på fakturor</h2><p>Med fakturor gör Sisyfos riktiga fakturor med löpnummer ur fakturaunderlaget – inte bara underlag. Läs det här först:</p>${invTermsHtml()}
+  openDlg(`<h2 id="dlgTitle">Slå på fakturor</h2><p>Med fakturor gör Tidfull riktiga fakturor med löpnummer ur fakturaunderlaget – inte bara underlag. Läs det här först:</p>${invTermsHtml()}
   <div class="form" id="ioForm">
    <div class="fld"><label for="ioVat">Momsregistreringsnummer${+b.vatRate ? REQ : ''}</label><input id="ioVat" class="mono" value="${esc(c.vatNo || vatFromOrg(b.orgNr))}" autocomplete="off"><span class="fld-hint">${+b.vatRate ? 'SE + org.nr + 01' : 'Momssatsen är 0 % – fakturorna får texten ”Undantag från momsplikt”'}</span></div>
    <div class="fld"><label for="ioTerms">Betalningsvillkor, dagar${REQ}</label><input id="ioTerms" class="mono" inputmode="numeric" value="${esc(c.terms)}"></div>
@@ -8344,7 +8393,7 @@ document.addEventListener('change', ev => {
     else { const v = parseKr(t.value); if (!(v >= 0)) { t.value = rNow(r.rate); toast('Timpriset ska vara ett tal i kronor'); return; } if (v === rNow(r.rate)) return; t.value = rNow(r.rate); roleRateDlg(r.id, v); return; }
     save(); flashSaved(t); return;
   }
-  if (t.id === 'setFmt') { const v = t.value.trim() || DEF_NUMFMT, f = numFmt(v); if (f.err) { toast(f.err); return; } R().book.numberFormat = v; save(); flashSaved(t); const ss = $('#setStart'); if (ss) { ss.value = f.n; $('#setStartHint').textContent = `Lägst ${f.minN}. Höj det om du har projektnummer från tiden före Sisyfos.`; } return; }
+  if (t.id === 'setFmt') { const v = t.value.trim() || DEF_NUMFMT, f = numFmt(v); if (f.err) { toast(f.err); return; } R().book.numberFormat = v; save(); flashSaved(t); const ss = $('#setStart'); if (ss) { ss.value = f.n; $('#setStartHint').textContent = `Lägst ${f.minN}. Höj det om du har projektnummer från tiden före Tidfull.`; } return; }
   if (t.id === 'setStart') { const f = numFmt(R().book.numberFormat || DEF_NUMFMT), v = Math.floor(+t.value.replace(/\s/g, '')); if (!(v >= f.minN)) { t.value = f.n; toast(`Nästa löpnummer kan inte vara lägre än ${f.minN} – det numret finns redan`); return; } R().book.serialStart = { re: f.re, n: v }; save(); flashSaved(t); const inf = $('#setFmtInfo'); if (inf) inf.innerHTML = numFmtInfo(numFmt(R().book.numberFormat)); return; }
   if (t.id === 'setSign') { R().book.signWeeks = t.checked; save(); flashSaved(t); return; }
   if (t.id === 'setCheck') { R().book.checkWeeks = t.checked; AGG = null; save(); flashSaved(t); const sg = $('#setSign'); if (sg) { sg.disabled = !t.checked; sg.checked = signOn(); } return; }
@@ -8480,7 +8529,7 @@ const SHC = [
   { k: 'status', w: ['aktiv', 'aktivera', 'inaktiv', 'vila', 'avsluta', 'avsl'], g: 'Ändra', t: 'Ändra status', ex: [['avsluta strand', 'avslutar projektet'], ['inaktiv strand', 'sätter det som inaktivt'], ['aktiv strand', 'aktivt igen']] },
   { k: 'ask', w: ['?', 'hjälp'], g: 'Frågor', t: 'Frågor – svaret visas i panelen', ex: [['? strand', 'budget, öppet, senaste tid'], ['? öppet', 'allt att fakturera, äldst först'], ['? saldo', 'kompsaldo och semester'], ['? v43', 'veckans timmar och anteckningar'], ['? okt', 'månadens timmar per projekt']] },
   { k: 'go', w: ['tid', 'tidbok', 'rapp', 'rapporter', 'inst', 'inställningar'], g: 'Gå till', t: 'Sidor', ex: [['tid', 'tidboken'], ['rapp', 'rapporter'], ['inst', 'inställningar']] },
-  { k: 'synk', w: ['synk', 'synka', 'webb', 'webben'], g: 'Övrigt', t: 'Spara på webben', ex: [['synk', 'synkar boken med webben nu'], ['? synk', 'visar läget'], ['webb', 'inställningarna för webben'], ['webb admin', 'inbjudningskoder (kräver adminnyckeln)']] },
+  { k: 'synk', w: ['synk', 'synka', 'webb', 'webben'], g: 'Övrigt', t: 'Kontot', ex: [['synk', 'synkar boken med webben nu'], ['? synk', 'visar läget'], ['webb', 'inställningarna för webben'], ['webb admin', 'inbjudningskoder (kräver adminnyckeln)']] },
   { k: 'kopia', w: ['kopia', 'säkerhetskopia'], g: 'Övrigt', t: 'Spara kopia som fil', ex: [['kopia', 'sparar en kopia av boken nu'], ['kopia krypt', 'krypterad kopia (när krypteringen är på)']] },
   { k: 'look', w: ['mörkt', 'ljust', 'kompakt', 'normalt'], g: 'Övrigt', t: 'Utseende', ex: [['mörkt', 'mörkt tema'], ['ljust', 'ljust tema'], ['kompakt', 'tätare rader, igen för normalt']] },
   { k: 'fork', w: ['förk', 'förkortning'], g: 'Övrigt', t: 'Egna förkortningar och kommandon', ex: [['förk', 'förkortningar för projekt och uppgifter'], ['förk dbr = db ner', 'eget kommando: dbr okt strand'], ['förk bort dbr', 'tar bort det']] }
@@ -8789,7 +8838,7 @@ const SH = {
   },
   pers(a) {
     const f = shFlags(a), r = shPeriodAny(f.toks); if (r.err) return { bad: true, html: esc(r.err) };
-    if (r.rest.length) return { bad: true, html: 'Personsammanställningen gäller dig själv. För andra kommer den när Sisyfos får flera användare.' };
+    if (r.rest.length) return { bad: true, html: 'Personsammanställningen gäller dig själv. För andra kommer den när Tidfull får flera användare.' };
     const per = r.per || perMonths(ymOf(today()), ymOf(today()));
     let pt, key, label;
     if (per.kind === 'weeks' && per.weeks.length === 1) { pt = 'week'; key = per.weeks[0]; label = `vecka ${isoWeek(key).w}`; }
@@ -8891,7 +8940,7 @@ const SH = {
     if (!a.length || a[0].lo === '') return { html: 'Enter visar alla kommandon', run: () => shAnswer(null), keep: true };
     const w = a[0].lo;
     if (a.length === 1 && (w === 'öppet' || w === 'öppen')) return { html: 'Enter visar allt att fakturera, äldst först', run: () => shAnswer(shAnsOpen()), keep: true };
-    if (a.length === 1 && ['synk', 'webb', 'webben'].includes(w)) return { html: 'Enter visar läget för synken med webben', run: () => shAnswer({ t: 'Spara på webben', sub: webOn() ? esc(st.web.email) : 'Inte inloggad', body: `<section class="psec">${webOn() ? pkv('Synk', webSaveText()?.[0] || '–') + (st.web.org ? pkv('Organisation', `${esc(st.web.orgName || '–')} · ${st.web.role === 'admin' ? 'admin' : 'medarbetare'}`) : '') + pkv('På webben', st.web.saved ? `version ${st.web.rev} · ${fwhen(unixIso(st.web.saved))}` : 'ingen bok än') + (st.web.quota ? pkv('Utrymme', `${fsize(st.web.used)} av ${fsize(st.web.quota)}`) : '') : '<p class="p-note">Boken sparas bara i den här webbläsaren.</p>'}</section><section class="psec"><div class="p-acts">${webOn() ? `<button class="btn sm" data-act="webSyncNow">Synka nu</button>` : ''}<button class="btn sm" data-act="webGo">Spara på webben …</button></div></section>` }), keep: true };
+    if (a.length === 1 && ['synk', 'webb', 'webben'].includes(w)) return { html: 'Enter visar läget för kontot', run: () => shAnswer({ t: 'Kontot', sub: webOn() ? esc(st.web.email) : 'Inte inloggad', body: `<section class="psec">${webOn() ? pkv('Sparad', webSaveText()?.[0] || '–') + (st.web.org ? pkv('Organisation', `${esc(st.web.orgName || '–')} · ${st.web.role === 'admin' ? 'admin' : 'medarbetare'}`) : '') + pkv('På webben', st.web.saved ? `version ${st.web.rev} · ${fwhen(unixIso(st.web.saved))}` : 'ingen bok än') + (st.web.quota ? pkv('Utrymme', `${fsize(st.web.used)} av ${fsize(st.web.quota)}`) : '') : '<p class="p-note">Boken sparas bara på den här enheten.</p>'}</section><section class="psec"><div class="p-acts">${webOn() ? `<button class="btn sm" data-act="webSyncNow">Synka nu</button>` : ''}<button class="btn sm" data-act="webGo">Kontot …</button></div></section>` }), keep: true };
     if (a.length === 1 && ['saldo', 'komp', 'sem', 'semester'].includes(w)) return hasNorm() || vacInfo() ? { html: 'Enter visar kompsaldo och semester', run: () => shAnswer(shAnsSaldo()), keep: true } : { info: true, html: 'Timanställda har inget kompsaldo eller semesterkonto.' };
     if (w === 'kund') { const cr = shFindCust(a.slice(1)); return cr ? { html: `Enter visar kunden ${B(cr.C.name)}`, run: () => shAnswer(shAnsCust(cr.C)), keep: true } : { info: true, html: 'Skriv kundens namn.' }; }
     const p = shPeriod(a, 0); if (p?.err) return { bad: true, html: esc(p.err) };
@@ -8907,7 +8956,7 @@ const SH = {
   synk(a, w) {
     if (a[0]?.lo === 'admin') return { html: 'Enter öppnar <b>Administrera servern</b> – inbjudningskoder och konton', run: () => webAdminDlg() };
     if (a.length) return { bad: true, html: 'Skriv bara <b>synk</b>, <b>webb</b> eller <b>webb admin</b>.' };
-    if (!webOn() || w.startsWith('webb')) return { html: `Enter öppnar <b>Spara på webben</b> under Inställningar${webOn() ? '' : ' – logga in eller skapa konto'}`, run: () => A.webGo() };
+    if (!webOn() || w.startsWith('webb')) return { html: `Enter öppnar <b>Konto</b> under Inställningar${webOn() ? '' : ' – logga in eller skapa konto'}`, run: () => A.webGo() };
     return { html: `Enter synkar boken med webben nu · <span class="muted">${esc(webSaveText()?.[0] || '')}</span>`, run: () => A.webSyncNow() };
   },
   kopia(a) {
@@ -9174,18 +9223,18 @@ let installEv = null;
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEv = ev; });
-addEventListener('appinstalled', () => { installEv = null; toast('Sisyfos är installerad som app'); storageInfo(true); });
+addEventListener('appinstalled', () => { installEv = null; toast('Tidfull är installerad som app'); storageInfo(true); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => { st.sw = r; }).catch(e => { st.swErr = e.message; }));
 }
 async function installApp() {
   if (installEv) { installEv.prompt(); const r = await installEv.userChoice.catch(() => null); installEv = null; if (r?.outcome === 'accepted') storageInfo(true); return; }
-  openDlg(`<h2 id="dlgTitle">Installera Sisyfos som app</h2>${appHowHtml()}<div class="dlg-foot"><button class="btn primary" data-act="closeDlg">Stäng</button></div>`);
+  openDlg(`<h2 id="dlgTitle">Installera Tidfull som app</h2>${appHowHtml()}<div class="dlg-foot"><button class="btn primary" data-act="closeDlg">Stäng</button></div>`);
 }
 function appHowHtml() {
-  if (standalone()) return `<p>Sisyfos körs redan som installerad app.</p>`;
-  if (isIOS()) return `<p>Tryck på <b>Dela</b> i webbläsaren och välj <b>Lägg till på hemskärmen</b>. Då startar Sisyfos som en egen app, även utan nät.</p><p><b>Obs!</b> På iPhone och iPad får hemskärmsappen en <b>egen lagring</b>, skild från webbläsaren. Spara en kopia av boken som fil i webbläsaren först och importera den i appen – och använd sedan bara appen.</p>`;
-  return `<p>Klicka på installera-ikonen i adressfältet, eller i webbläsarens meny: <b>Spara och dela → Installera sidan som app</b> (Chrome) eller <b>Appar → Installera</b> (Edge). Sisyfos får då ett eget fönster, startar utan nät och webbläsaren rensar inte boken lika lätt.</p><p>Appen och webbläsaren delar samma bok på datorn.</p>`;
+  if (standalone()) return `<p>Tidfull körs redan som installerad app.</p>`;
+  if (isIOS()) return `<p>Tryck på <b>Dela</b> i webbläsaren och välj <b>Lägg till på hemskärmen</b>. Då startar Tidfull som en egen app, även utan nät.</p><p><b>Obs!</b> På iPhone och iPad får hemskärmsappen en <b>egen lagring</b>, skild från webbläsaren. Spara en kopia av boken som fil i webbläsaren först och importera den i appen – och använd sedan bara appen.</p>`;
+  return `<p>Klicka på installera-ikonen i adressfältet, eller i webbläsarens meny: <b>Spara och dela → Installera sidan som app</b> (Chrome) eller <b>Appar → Installera</b> (Edge). Tidfull får då ett eget fönster, startar utan nät och webbläsaren rensar inte boken lika lätt.</p><p>Appen och webbläsaren delar samma bok på datorn.</p>`;
 }
 
 /* ───────────── Start ───────────── */
@@ -9203,10 +9252,10 @@ I.more = '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circ
   addEventListener('focus', webWake); document.addEventListener('visibilitychange', webWake);
   setInterval(() => { if (Date.now() - webLast > 110000) webWake(); }, 120000);
   if (st.newer) openDlg(`<h2 id="dlgTitle">Boken är sparad i en nyare version</h2><p>${esc(st.loadErr)}</p><p>Den här versionen (${APP_VERSION}) skriver <b>inte</b> över den. Ladda om sidan så hämtas den nya versionen – exempelboken visas så länge.</p><div class="dlg-foot"><button class="btn ghost" data-act="badRawDl">${ic('export')}Spara boken som fil</button><button class="btn primary" data-act="reloadApp">Ladda om</button></div>`);
-  else if (st.loadErr) openDlg(`<h2 id="dlgTitle">Boken kunde inte öppnas</h2><p>${esc(st.loadErr)}</p><p>Ingenting har skrivits över. Spara den oöppnade boken som fil och skicka gärna en synpunkt – eller återställ en ögonblicksbild under Inställningar → Spara boken. Exempelboken visas, men sparas inte förrän du väljer en annan bok.</p><div class="dlg-foot"><button class="btn ghost" data-act="storageInfo">Ögonblicksbilder</button><button class="btn primary" data-act="badRawDl">${ic('export')}Spara boken som fil</button></div>`);
+  else if (st.loadErr) openDlg(`<h2 id="dlgTitle">Boken kunde inte öppnas</h2><p>${esc(st.loadErr)}</p><p>Ingenting har skrivits över. Spara den oöppnade boken som fil och skicka gärna en synpunkt – eller återställ en ögonblicksbild under Inställningar → Spara boken → Avancerat. Exempelboken visas, men sparas inte förrän du väljer en annan bok.</p><div class="dlg-foot"><button class="btn ghost" data-act="snapsGo">Ögonblicksbilder</button><button class="btn primary" data-act="badRawDl">${ic('export')}Spara boken som fil</button></div>`);
 })();
 // Provkrok för testerna (test/delar_test.py): bara med ?test i adressen
-if (/[?&]test\b/.test(location.search)) window.SISYFOS = { get S() { return S; }, set S(v) { S = v; }, st, me, R, byId, canon, migrate, sampleBook, replaceBook, placeholderBook, bookSplit, bookJoin, partRule, bookMerge,
+if (/[?&]test\b/.test(location.search)) window.SISYFOS = { get S() { return S; }, set S(v) { S = v; }, st, rkParse, renderSave, saveModeHtml, me, R, byId, canon, migrate, sampleBook, replaceBook, placeholderBook, bookSplit, bookJoin, partRule, bookMerge,
   encCreate, encStore, keysEnsure, keysAdopt, keysCreate, keysOpen, keysPublic, encBookText, decBook, decParts, unseal, gz, aesKey, rnd, b64, unb64, kvGet, AAD_DATA, FORMAT_VERSION,
   logoFrom, logoAlpha, rateFor, rv, rPut, rHist, rateSnap, repriceSince, signOn, checkOn, wkOpen, perReady, weekItems, invoiceData, invoicePdf, invoiceCsv, locked, handled, moveDay, dragAt, xrList, xrRows, invSel, costPut, costRemove, costsAt, pCosts, cTot, get COST() { return COST; }, setCell, weekEvent, weekState, webApply, save, log, uid, devId, apply, select, cell, closeCellPop, render, derive, diaryData, diaryPdf, rep,
   who, viewing, isAdm, asPick, wkChecked, openWeeksOf, repriceOrders, repricePrune, eRate, monday, today, live, mine, priceGate, closeDlg, alertsHtml, budgetPct, get E() { return E; },

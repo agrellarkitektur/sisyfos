@@ -1,4 +1,22 @@
-# Ändringar i Sisyfos
+# Ändringar i Tidfull (hette Sisyfos till 0.21.0)
+
+## 0.21.0
+
+Filformat 12, oförändrat. **Sisyfos heter nu Tidfull** – bara det synliga namnet. Allt under huven har kvar sitt gamla namn, så böcker, konton, sparade lösenord, filer och installerade appar fungerar som förut.
+
+- **Namnet Tidfull** i titeln, loggan, manifestet (`name`, `short_name` – `id` oförändrat, så en installerad hemskärmsapp följer med), Om-dialogen, dialoger och hjälptexter, PDF:erna (*Tidfull · …*, Producer), SIE-filens `#PROGRAM`, synpunkternas ämnesrad (*Tidfull – …*) och README. Startrutan säger *Använde du Sisyfos? Tidfull är samma app med nytt namn*.
+- **Oförändrat med flit:** IndexedDB `sisyfos`, localStorage `sisyfos.*`, BroadcastChannel, filformaten (`sisyfos`, `sisyfos-krypterad`, `sisyfos-fakturor`), filändelserna `.sisyfos.json` och `.sisyfos`, krypteringens konstanter, serverns rubriker `X-Sisyfos-*` och HMAC-prefix, `window.SISYFOS` med `?test`, repot och servermappen. Återställningsnyckelns QR-kod börjar nu med `TIDFULL`; nyckeln läses med och utan `SISYFOS` eller `TIDFULL` framför.
+- **Service workern** använder cachen `tidfull-<version>` och rensar gamla cacher med båda prefixen.
+- **Enklare sparande.** Två lägen som syns likadant överallt: *Sparad i kontot* eller *Sparad bara på den här enheten*.
+  - **Bokmenyn:** *Spara kopia som fil*, *Spara krypterad kopia*, *Spara på webben …*/*Synka med webben*, *Spara och återställ …* och *Exportera boken …* är ersatta av *Konto …*, *Säkerhetskopia …*, *Exportera …* och *Importera bok …*. Att boken sparas i kontot sker av sig självt – ingen menypost.
+  - **Säkerhetskopia …:** hela boken som fil, med kryssrutan *Skydda med lösenord* (den krypterade kopian; utan nycklar väljer man först ett lösenord), och *Återställ från fil …*.
+  - **Exportera …:** fakturaunderlaget och projektdagboken (öppnas i Rapporter), fakturorna som SIE (med utfärdade fakturor) och hela boken som text (JSON).
+  - **Statusraden:** *Sparad i kontot · 09:42* (*Sparar i kontot …*, *Offline – sparas i kontot när nätet finns*, *Inloggningen har gått ut – logga in*) eller *Sparad bara på den här enheten · 09:42*. Ett klick förklarar läget och visar vägen till kontot och säkerhetskopian; vid problem med kontot går klicket till kontot som förut.
+  - **Inställningar → Spara boken:** överst läget, sedan *Konto* (före 0.21.0 *Spara på webben*; med konto också *Byt lösenord …* och *Ny återställningsnyckel …*) och *Säkerhetskopia*. Under det hopfällda *Avancerat*: tidigare versioner i kontot, ögonblicksbilder, autospar till mapp, lagringen på enheten och krypteringen. *Ögonblicksbilder* i rutan om en bok som inte kunde öppnas fäller ut Avancerat.
+  - **Påminnelsen** om kopia heter säkerhetskopia och har knappen *Konto …* i stället för *Autospara till mapp …* (finns under Avancerat).
+- **Städning efter flytten:** arbetsflödet *Publicera på webbhotellet* (`deploy.yml`, FTP till Loopia), raden *Sisyfos flyttar* (`MOVE_ON`, `moveAlertHtml`, `?flytt`), texterna om agrellarkitektur.se som värd och `test/flytt_test.py` är borttagna. Adminrutan hänvisar till `api-config.php` i stället för hemligheten på GitHub.
+
+Test: nya `spara_test.py` (en bok som 0.20.7 sparat i IndexedDB öppnas efter uppgraderingen, namnet, menyn, statusraden och rutan, säkerhetskopian med och utan lösenord, Exportera, Inställningar med Avancerat, nyckelns prefix, skärmbilder på dator, iPad och telefon i mörkt läge). `org_test.py`, `synk_test.py`, `webb_test.py` och `konto_test.py` väntar på *Sparad i kontot* i stället för *Synkad*; `webb_test.py` och `delar_test.py` fäller ut Avancerat; `faktura_test.py` och `faktura2_test.py` läser Tidfull.
 
 ## 0.20.7
 

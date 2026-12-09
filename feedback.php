@@ -1,14 +1,14 @@
 <?php
 /*
- * Sisyfos – mottagare för synpunkter
+ * Tidfull – mottagare för synpunkter
  * Copyright (C) 2026 Agrell Arkitektur. Fri programvara under GNU GPL v3 eller senare.
  *
- * Tar emot ett formulär från Sisyfos och skickar det vidare som e-post. Sparar ingenting:
+ * Tar emot ett formulär från Tidfull och skickar det vidare som e-post. Sparar ingenting:
  * inga meddelanden, inga IP-adresser, inga loggar. Det enda som skrivs till disk är en
  * gemensam räknare med tidsstämplar (utan något om avsändaren) som stoppar massutskick.
  *
  * Installation: lägg filen på servern (t.ex. /sisyfos/feedback.php) och peka FEEDBACK_URL
- * i Sisyfos dit. Kräver att PHP:s mail() fungerar hos webbhotellet.
+ * i Tidfull dit. Kräver att PHP:s mail() fungerar hos webbhotellet.
  *
  * 0.20.4: mottagare och avsändare kan stå i feedback-config.php i samma mapp (som i de andra
  * apparna på VPS:en, där filen läggs dit för hand och aldrig skrivs över av publiceringen):
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') svar(200, ['ok' => true, 'config' => k
 $K = konfig();
 $TO = $K['to']; $ENVELOPE = $K['from'];
 $DOMAIN = substr(strrchr($ENVELOPE, '@'), 1);
-$FROM = 'Sisyfos synpunkter <' . $ENVELOPE . '>';
+$FROM = 'Tidfull synpunkter <' . $ENVELOPE . '>';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') svar(405, ['ok' => false, 'error' => 'Endast POST.']);
 
 $raw = file_get_contents('php://input', false, null, 0, MAX_BYTES + 1);
@@ -88,7 +88,7 @@ if (is_array($in['info'] ?? null)) {
   $v = ren((string)($in['info']['version'] ?? ''), 20);
   $f = ren((string)($in['info']['format'] ?? ''), 10);
   $sc = ren((string)($in['info']['screen'] ?? ''), 20);
-  $info = "Sisyfos $v (format $f), skärm $sc";
+  $info = "Tidfull $v (format $f), skärm $sc";
 }
 
 // Gemensam räknare utan något om avsändaren
@@ -103,11 +103,11 @@ if ($fp && flock($fp, LOCK_EX)) {
   flock($fp, LOCK_UN); fclose($fp);
 }
 
-$amne = 'Sisyfos – ' . $kind . ($subject !== '' ? ': ' . $subject : '');
+$amne = 'Tidfull – ' . $kind . ($subject !== '' ? ': ' . $subject : '');
 $text = $message . "\n\n—\n"
       . ($reply !== '' ? "Svar till: $reply\n" : "Anonym (ingen e-postadress angiven)\n")
       . ($info !== '' ? "$info\n" : '')
-      . "Skickat " . date('Y-m-d H:i') . " via Sisyfos synpunktsformulär.\n";
+      . "Skickat " . date('Y-m-d H:i') . " via Tidfull synpunktsformulär.\n";
 
 $huvud = [
   'From: ' . $FROM,
@@ -117,7 +117,7 @@ $huvud = [
   'MIME-Version: 1.0',
   'Content-Type: text/plain; charset=UTF-8',
   'Content-Transfer-Encoding: 8bit',
-  'X-Mailer: Sisyfos',
+  'X-Mailer: Tidfull',
 ];
 if ($reply !== '') $huvud[] = 'Reply-To: ' . $reply;
 
