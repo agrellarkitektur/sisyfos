@@ -1,5 +1,11 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.21.1
+
+Filformat 12, oförändrat. Bara text.
+
+- **Data och integritet** (appen och README): one.com står med som underbiträde för servern på tidfull.se, och det som raderas från servern finns kvar i dess säkerhetskopior i högst 30 dagar. I appen syns båda raderna bara på tidfull.se – en egen kopia på en annan server säger inget om one.com.
+
 ## 0.21.0
 
 Filformat 12, oförändrat. **Sisyfos heter nu Tidfull** – bara det synliga namnet. Allt under huven har kvar sitt gamla namn, så böcker, konton, sparade lösenord, filer och installerade appar fungerar som förut.
