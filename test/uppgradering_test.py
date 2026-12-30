@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Tidfull 0.22.0 – uppgraderingen till filformat 13 från riktiga gamla versioner, och gamla enheter mot en bok i det nya formatet.
+Tidfull – uppgraderingen till det senaste filformatet (14 sedan 0.23.0) från riktiga gamla versioner, och gamla enheter mot en bok i det nya formatet.
 
-De gamla versionerna hämtas ur git (0.20.6, 0.21.2 och 0.21.3) och körs mot den riktiga servern (php -S):
+De gamla versionerna hämtas ur git (0.20.6, 0.21.2, 0.21.3 och 0.22.0) och körs mot den riktiga servern (php -S):
   1  direkt uppgradering med tre veckors osynkad tid, ett nytt projekt, en kostnad och en hanterad period – medan en enhet i
-     0.22.0 har skrivit tid och sparat en rapport i historiken (boken i kontot är då i format 13)
-  2  samma sak när ingen annan enhet har uppgraderats (boken i kontot är kvar i format 12)
+     den nya versionen har skrivit tid och sparat en rapport i historiken (boken i kontot är då i det nya formatet)
+  2  samma sak när ingen annan enhet har uppgraderats (boken i kontot är kvar i det gamla formatet)
   3  den gamla enheten försöker synka utan att ha uppgraderats: kontots bok rörs inte, enhetens tid ligger kvar, och allt
      kommer med när den till slut laddar om
-  4  den gamla appen loggar in på nytt i ett konto med format 13, och importerar en fil i format 13: den säger ifrån
+  4  den gamla appen loggar in på nytt i ett konto med det nya formatet, och importerar en fil i det: den säger ifrån
   5  den gamla versionen i en flik och den nya i en annan i samma webbläsare: den gamla fliken skriver inte över den nya bokens
      innehåll, varken på enheten eller i kontot
   6  med service workern på: sidan byter version vid omladdningen och boken följer med
@@ -22,7 +22,9 @@ ROT = pathlib.Path(__file__).resolve().parent.parent
 src = (ROT / 'test' / 'rattning2_test.py').read_text(encoding='utf-8').split("\ndelar = sys.argv[1:]")[0]
 H = {'__file__': str(ROT / 'test' / 'rattning2_test.py'), '__name__': 'hjalp'}; exec(compile(src, 'rattning2_test.py', 'exec'), H)
 Server, ev, ok, akt, synka, registrera, logga_in, BOK, PW, WEB_JS, fel = (H[k] for k in 'Server ev ok akt synka registrera logga_in BOK PW WEB_JS fel'.split())
-REF = {'0.20.6': '38d5495', '0.21.2': '1323bff', '0.21.3': 'abb723e'}
+REF = {'0.20.6': '38d5495', '0.21.2': '1323bff', '0.21.3': 'abb723e', '0.22.0': 'a219ddb'}
+FORM = {'0.22.0': 13}  # äldre: 12
+NF = int((ROT / 'index.html').read_text(encoding='utf-8').split('FORMAT_VERSION = ')[1].split(',')[0].split(';')[0])
 NY = (ROT / 'index.html').read_text(encoding='utf-8').split("APP_VERSION = '")[1].split("'")[0]
 VER = "() => document.querySelector('#alfaBtn .v-num')?.textContent"
 DAGAR = [f'2026-12-{d:02d}' for d in range(9, 31)]
@@ -62,27 +64,27 @@ def main(vill):
         FMT = "async () => { const w = await kvGet('web'); return [JSON.parse(w.base).version, w.rev]; }"
         def allt(T, facit, namn, *andra, rapp=1):
             for x in (T, *andra): ok(ev(x, LAS, DAGAR) == facit, f'{namn}: osynkad tid, projekt, kostnad och hanterad period finns ({"enheten" if x is T else "andra enheten"})')
-            ok(all(ev(x, "() => [S.version, REPS().length]") == [13, rapp] for x in (T, *andra)), f'{namn}: format 13 och historiken hel')
+            ok(all(ev(x, "() => [S.version, REPS().length]") == [NF, rapp] for x in (T, *andra)), f'{namn}: format {NF} och historiken hel')
 
         for v in vill:
             html = gammal(REF[v])
             if html is None: print(f'--   hoppar över {v} (historiken finns inte i den här klonen)'); continue
             html = html.replace(b'https://tidfull.se', S.url.rstrip('/').encode()).decode(); mejl = lambda n: f'{n}-{v.replace(".", "")}@example.se'
             # ── 1 och 3
-            c = ctx(BOK); T = sida(c, html); ok(T.evaluate(VER) == v and ev(T, '() => S.version') == 12, f'{v}: öppen i format 12')
+            c = ctx(BOK); T = sida(c, html); ok(T.evaluate(VER) == v and ev(T, '() => S.version') == FORM.get(v, 12), f'{v}: öppen i format {FORM.get(v, 12)}')
             konto(T, mejl('ett')); M = sida(ctx()); logga_in(M, mejl('ett')); T.route('**/api.php*', lambda r: r.abort())
-            osynkat(T); facit = ev(T, LAS, DAGAR); ok(facit[1:] == [3, 1, True] and all(x[1] for x in facit[0]), f'{v}: osynkat arbete inlagt'); anvand(M); f, rev = ev(M, FMT); ok(f == 13, f'{v} · 1: boken i kontot är i format 13 (version {rev})')
+            osynkat(T); facit = ev(T, LAS, DAGAR); ok(facit[1:] == [3, 1, True] and all(x[1] for x in facit[0]), f'{v}: osynkat arbete inlagt'); anvand(M); f, rev = ev(M, FMT); ok(f == NF, f'{v} · 1: boken i kontot är i format {NF} (version {rev})')
             T.unroute('**/api.php*'); ev(T, "() => { save(); return 1; }"); akt(T, 'webSyncNow'); T.wait_for_timeout(2500)
             t = T.inner_text('#saveState .t'); ok('nyare' in t, f'{v} · 3: den gamla appen säger ifrån ({t!r})')
             for _ in range(2): ev(T, "() => { setCell('proj1~upg2', '2026-12-31', { hours: 1 + (cell('proj1~upg2', '2026-12-31')?.hours || 0) }); return 1; }"); T.wait_for_timeout(400); akt(T, 'webSyncNow'); T.wait_for_timeout(1200)
-            akt(M, 'webSyncNow'); M.wait_for_timeout(1200); ok(ev(M, FMT) == [13, rev], f'{v} · 3: kontots bok är orörd (version {ev(M, FMT)[1]})')
+            akt(M, 'webSyncNow'); M.wait_for_timeout(1200); ok(ev(M, FMT) == [NF, rev], f'{v} · 3: kontots bok är orörd (version {ev(M, FMT)[1]})')
             T.reload(); T.wait_for_function('() => window.SISYFOS?.S'); T.wait_for_timeout(2500); ok(T.evaluate(VER) == v and ev(T, LAS, DAGAR) == facit and T.is_hidden('#dlg'), f'{v} · 3: omladdad ur cachen – tiden ligger kvar på enheten')
             ok(not T.fel, f'{v}: inga skriptfel i den gamla ({T.fel[:1]})')
             T.close(); T = sida(c); T.wait_for_function(SYNK, timeout=30000); T.wait_for_timeout(800); synka(M); synka(T)
             ok(T.evaluate(VER) == NY, f'{v} · 1: uppgraderad till {NY}'); allt(T, facit, f'{v} · 1', M)
             ok(all(ev(x, "() => [cell('proj1~upg1', '2026-12-10')?.hours, cell('proj1~upg2', '2026-12-31')?.hours, !!handled('proj1', '2026-10-14')]") == [2, 2, True] for x in (T, M)), f'{v} · 1: den andra enhetens tid och hantering också')
             n = T.evaluate("() => new Promise(r => { const q = indexedDB.open('sisyfos'); q.onsuccess = () => { const t = q.result.transaction('snaps').objectStore('snaps').getAll(); t.onsuccess = () => { r(t.result.map(x => [x.reason, JSON.parse(x.raw).version])); q.result.close(); }; }; })")
-            ok(['Före uppgradering från format 12', 12] in n, f'{v} · 1: ögonblicksbild före uppgraderingen')
+            ok([f'Före uppgradering från format {FORM.get(v, 12)}', FORM.get(v, 12)] in n, f'{v} · 1: ögonblicksbild före uppgraderingen')
             ok(ev(T, "() => canon(S.register) ") == ev(M, "() => canon(S.register)"), f'{v} · 1: samma register på båda enheterna')
             ok(ev(T, "() => REPS()[0].chk === repSig(REPS()[0])"), f'{v} · 1: rapporten stämmer med boken')
             ok(not T.fel and not M.fel, f'{v} · 1: inga skriptfel ({T.fel[:1]}{M.fel[:1]})')
@@ -90,29 +92,29 @@ def main(vill):
             c4 = ctx(); G = sida(c4, html); akt(G, 'webLogin'); G.fill('#wEmail', mejl('ett')); G.fill('#wPw', PW); G.click('#dlg [data-act=webLoginGo]'); G.wait_for_timeout(5000)
             t = (G.inner_text('#dlg') if G.is_visible('#dlg') else '') + ' ' + G.inner_text('#saveState .t'); rev = ev(M, FMT)[1]
             ok('nyare' in t, f'{v} · 4: inloggningen säger att boken är nyare ({t[-160:]!r})')
-            G.wait_for_timeout(6500); akt(M, 'webSyncNow'); M.wait_for_timeout(1200); ok(ev(M, FMT) == [13, rev] and ev(M, LAS, DAGAR) == facit, f'{v} · 4: kontots bok är orörd efteråt')
-            c4.close(); c5 = ctx(BOK); G = sida(c5, html); akt(G, 'importBook'); G.set_input_files('#imFile', str(ROT / 'test' / 'bocker' / 'format-13.json')); G.click('#dlg [data-act=doImport]'); G.wait_for_timeout(600)
-            t = G.inner_text('#dlg') + G.inner_text('#toast'); ok('nyare version' in t and ev(G, '() => R().book.name') == 'Testbok format 12', f'{v} · 4: en fil i format 13 öppnas inte och ersätter inget'); c5.close()
+            G.wait_for_timeout(6500); akt(M, 'webSyncNow'); M.wait_for_timeout(1200); ok(ev(M, FMT) == [NF, rev] and ev(M, LAS, DAGAR) == facit, f'{v} · 4: kontots bok är orörd efteråt')
+            c4.close(); c5 = ctx(BOK); G = sida(c5, html); akt(G, 'importBook'); G.set_input_files('#imFile', str(ROT / 'test' / 'bocker' / f'format-{NF}.json')); G.click('#dlg [data-act=doImport]'); G.wait_for_timeout(600)
+            t = G.inner_text('#dlg') + G.inner_text('#toast'); ok('nyare version' in t and ev(G, '() => R().book.name') == 'Testbok format 12', f'{v} · 4: en fil i format {NF} öppnas inte och ersätter inget'); c5.close()
             T.context.close(); M.context.close()
             # ── 2: ingen annan enhet
             c = ctx(BOK); T = sida(c, html); konto(T, mejl('tva')); T.route('**/api.php*', lambda r: r.abort()); osynkat(T); facit = ev(T, LAS, DAGAR); T.close()
             T = sida(c); T.wait_for_function(SYNK, timeout=30000); T.wait_for_timeout(500); M = sida(ctx()); logga_in(M, mejl('tva')); allt(T, facit, f'{v} · 2', M, rapp=0); ok(not T.fel, f'{v} · 2: inga skriptfel ({T.fel[:1]})'); M.context.close(); T.context.close()
             # ── 5: två flikar i samma webbläsare
             c = ctx(BOK); T = sida(c, html); konto(T, mejl('fem')); ev(T, "() => { setCell('proj1~upg2', '2026-12-09', { hours: 4, note: 'i gamla fliken' }); return 1; }"); T.wait_for_timeout(500)
-            N = sida(c); N.wait_for_function(SYNK, timeout=30000); ok(ev(N, "() => [S.version, cell('proj1~upg2', '2026-12-09')?.hours]") == [13, 4], f'{v} · 5: den nya fliken har den gamla flikens tid')
+            N = sida(c); N.wait_for_function(SYNK, timeout=30000); ok(ev(N, "() => [S.version, cell('proj1~upg2', '2026-12-09')?.hours]") == [NF, 4], f'{v} · 5: den nya fliken har den gamla flikens tid')
             anvand(N); T.wait_for_timeout(600); N.close()  # den nya fliken är stängd när den gamla fortsätter
-            try: ev(T, "() => { if (S.version === 12) { setCell('proj1~upg2', '2026-12-11', { hours: 5, note: 'gamla fliken efteråt' }); st.web && st.webS; } return 1; }")
+            try: ev(T, "() => { if (S.version === " + str(FORM.get(v, 12)) + ") { setCell('proj1~upg2', '2026-12-11', { hours: 5, note: 'gamla fliken efteråt' }); st.web && st.webS; } return 1; }")
             except Exception: pass
             T.wait_for_timeout(700); akt(T, 'webSyncNow'); T.wait_for_timeout(2500); N = sida(c); N.wait_for_function(SYNK, timeout=30000); synka(N)
             lag = N.evaluate("() => new Promise(r => { const q = indexedDB.open('sisyfos'); q.onsuccess = () => { const t = q.result.transaction('kv').objectStore('kv').get('bok'); t.onsuccess = () => { r(JSON.parse(t.result.raw).version); q.result.close(); }; }; })")
             M = sida(ctx()); logga_in(M, mejl('fem'))
             K = "() => [S.version, REPS().length, cell('proj1~upg1', '2026-12-10')?.hours, cell('proj1~upg2', '2026-12-09')?.hours]"
-            ok(lag == 13 and ev(N, K) == [13, 1, 2, 4] == ev(M, K), f'{v} · 5: den gamla fliken skrev inte över något, på enheten eller i kontot ({lag}, {ev(N, K)}, {ev(M, K)})')
-            T.unroute_all(); T.reload(); T.wait_for_function('() => window.SISYFOS?.S'); T.wait_for_timeout(1500); ok(ev(T, K) == [13, 1, 2, 4], f'{v} · 5: den gamla fliken visar samma bok när den laddats om'); M.context.close(); c.close()
+            ok(lag == NF and ev(N, K) == [NF, 1, 2, 4] == ev(M, K), f'{v} · 5: den gamla fliken skrev inte över något, på enheten eller i kontot ({lag}, {ev(N, K)}, {ev(M, K)})')
+            T.unroute_all(); T.reload(); T.wait_for_function('() => window.SISYFOS?.S'); T.wait_for_timeout(1500); ok(ev(T, K) == [NF, 1, 2, 4], f'{v} · 5: den gamla fliken visar samma bok när den laddats om'); M.context.close(); c.close()
             # ── 6: med service workern
             pub.write_bytes(html.encode()); sw.write_bytes(gammal(REF[v], 'sw.js')); c = ctx(BOK, service_workers='allow'); T = sida(c); T.wait_for_timeout(1500); T.reload(); T.wait_for_function('() => window.SISYFOS?.S'); ok(T.evaluate(VER) == v and T.evaluate('() => !!navigator.serviceWorker.controller'), f'{v} · 6: installerad med service worker')
             ev(T, "() => { setCell('proj1~upg2', '2026-12-09', { hours: 4, note: 'före' }); return 1; }"); T.wait_for_timeout(600); pub.write_bytes(ny); sw.write_bytes(nysw)
-            T.reload(); T.wait_for_function('() => window.SISYFOS?.S'); T.wait_for_timeout(1500); ok(T.evaluate(VER) == NY and ev(T, "() => [S.version, cell('proj1~upg2', '2026-12-09')?.note]") == [13, 'före'], f'{v} · 6: nya versionen och hela boken efter omladdningen')
+            T.reload(); T.wait_for_function('() => window.SISYFOS?.S'); T.wait_for_timeout(1500); ok(T.evaluate(VER) == NY and ev(T, "() => [S.version, cell('proj1~upg2', '2026-12-09')?.note]") == [NF, 'före'], f'{v} · 6: nya versionen och hela boken efter omladdningen')
             c.set_offline(True); T.reload(); T.wait_for_function('() => window.SISYFOS?.S'); ok(T.evaluate(VER) == NY, f'{v} · 6: utan nät startar den nya versionen, inte den gamla'); c.close()
         br.close()
     S.stop()

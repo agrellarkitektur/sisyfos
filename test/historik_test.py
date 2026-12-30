@@ -52,7 +52,7 @@ def lokalt():
         bok = copy.deepcopy(BOK); bok['register']['book']['logo'] = {'src': logo, 'w': 1, 'h': 1}
         pg = ny(bok)
         # ── format 12 → 13
-        ok(ev(pg, "() => [S.version, REPS().length]") == [13, 0], 'format 12 blir 13 med en tom historik')
+        ok(ev(pg, "() => [S.version, REPS().length]") == [ev(pg, '() => FORMAT_VERSION'), 0], 'format 12 blir appens format med en tom historik')
         lo = ev(pg, "() => repAll().map(r => [r.id, r.re, r.sum.h])"); ok(len(lo) == 3 and all(x[1] for x in lo), f'hanterad tid sedan förut: tre perioder utan rapport ({lo})')
         ev(pg, "() => { st.page = 'rapporter'; rep().tab = 'history'; render(); }"); ok(pg.inner_text('#hiBody').count('ingen sparad rapport') == 3, 'de står i historiken som ingen sparad rapport')
         pg.locator('.hist-t button[data-act=repOpen]').last.click(); pg.wait_for_timeout(200)

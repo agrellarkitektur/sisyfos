@@ -1,5 +1,28 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.23.0
+
+**Filformat 14.** Ladda om Tidfull på alla dina enheter. En enhet med en äldre version kan inte läsa boken i kontot förrän den har laddats om; det du skrivit där ligger kvar och synkas efteråt. Befintliga projekt räknas som förut.
+
+**Fast pris**
+- Projektet har en **prisform**: *Löpande*, *Löpande mot budget* eller *Fast pris*. Väljs i Nytt projekt och Redigera projekt, i båda lägena.
+- Projektsidan visar nedlagt mot fastpriset och det **faktiska timpriset**. *Öppet* räknar aldrig med tid inom fastpriset.
+- I underlaget står tiden inom fastpriset som timmar utan belopp. Lägg till en delbetalning med *+ Egen rad*; betalplan och delfakturering kommer i 0.24.0.
+- Byter ett projekt prisform ser rapporterna som redan finns i historiken ut som förut.
+
+**ÄTA**
+- **+ ÄTA** på projektsidan och i projektväljaren. Varje ÄTA är en egen uppgift med löpnummer: *löpande* (med eller utan tak), *fast belopp* (minus för avgående arbete) eller *ingår i fastpriset*. Fungerar också i löpande projekt.
+- Status *ej godkänd*, *godkänd* eller *avböjd*, med datum, vem och hur.
+- **En ÄTA som inte är godkänd hålls utanför summan** och står för sig i underlaget. Markeras perioden som hanterad låses allt utom den, och när den godkänts kommer tiden med i nästa underlag – en gång.
+- Fasta belopp faktureras i sin helhet en gång. Hävs rapporten eller krediteras fakturan blir de öppna igen.
+- Får två enheter utan nät samma ÄTA-nummer behåller den som redan ligger i kontot numret, och Tidfull säger vilken som bytt.
+- Smartshell: `3 strand äta 2`.
+
+**Rättat**
+- Ett fakturautkast med kostnader varnade alltid för att tiden i underlaget hade ändrats när det skulle utfärdas.
+
+Test: `test/fastpris_test.py` (ny, körs i GitHub) jämför beloppen med en egen uträkning och prövar slumpade följder av att hantera, godkänna, häva och ångra.
+
 ## 0.22.0
 
 **Filformat 13.** Ladda om Tidfull på alla dina enheter. En enhet med en äldre version kan inte läsa boken i kontot förrän den har laddats om; det du skrivit där ligger kvar och synkas efteråt.
