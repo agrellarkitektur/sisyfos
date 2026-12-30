@@ -75,7 +75,9 @@ jobs:
         run: python test/historik_test.py
       - name: Fast pris och ÄTA – belopp mot en egen uträkning, slumpade följder, två enheter
         run: python test/fastpris_test.py
-      - name: Uppgraderingen från 0.20.6, 0.21.2, 0.21.3 och 0.22.0 med osynkad tid, och gamla enheter mot det nya formatet
+      - name: Betalplan, delfakturering och ÄTA-lista – belopp mot en egen uträkning, rapporter från 0.23.0, två enheter
+        run: python test/betalplan_test.py
+      - name: Uppgraderingen från 0.20.6, 0.21.2, 0.21.3, 0.22.0 och 0.23.0 med osynkad tid, och gamla enheter mot det nya formatet
         run: python test/uppgradering_test.py
       - name: Startrutan, exemplet i eget fönster och Skapa konto som guide
         run: python test/konto_test.py

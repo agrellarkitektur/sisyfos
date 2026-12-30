@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Tidfull – uppgraderingen till det senaste filformatet (14 sedan 0.23.0) från riktiga gamla versioner, och gamla enheter mot en bok i det nya formatet.
+Tidfull – uppgraderingen till det senaste filformatet (15 sedan 0.24.0) från riktiga gamla versioner, och gamla enheter mot en bok i det nya formatet.
 
-De gamla versionerna hämtas ur git (0.20.6, 0.21.2, 0.21.3 och 0.22.0) och körs mot den riktiga servern (php -S):
+De gamla versionerna hämtas ur git (0.20.6, 0.21.2, 0.21.3, 0.22.0 och 0.23.0) och körs mot den riktiga servern (php -S):
   1  direkt uppgradering med tre veckors osynkad tid, ett nytt projekt, en kostnad och en hanterad period – medan en enhet i
      den nya versionen har skrivit tid och sparat en rapport i historiken (boken i kontot är då i det nya formatet)
   2  samma sak när ingen annan enhet har uppgraderats (boken i kontot är kvar i det gamla formatet)
@@ -22,8 +22,8 @@ ROT = pathlib.Path(__file__).resolve().parent.parent
 src = (ROT / 'test' / 'rattning2_test.py').read_text(encoding='utf-8').split("\ndelar = sys.argv[1:]")[0]
 H = {'__file__': str(ROT / 'test' / 'rattning2_test.py'), '__name__': 'hjalp'}; exec(compile(src, 'rattning2_test.py', 'exec'), H)
 Server, ev, ok, akt, synka, registrera, logga_in, BOK, PW, WEB_JS, fel = (H[k] for k in 'Server ev ok akt synka registrera logga_in BOK PW WEB_JS fel'.split())
-REF = {'0.20.6': '38d5495', '0.21.2': '1323bff', '0.21.3': 'abb723e', '0.22.0': 'a219ddb'}
-FORM = {'0.22.0': 13}  # äldre: 12
+REF = {'0.20.6': '38d5495', '0.21.2': '1323bff', '0.21.3': 'abb723e', '0.22.0': 'a219ddb', '0.23.0': '17649c2'}
+FORM = {'0.22.0': 13, '0.23.0': 14}  # äldre: 12
 NF = int((ROT / 'index.html').read_text(encoding='utf-8').split('FORMAT_VERSION = ')[1].split(',')[0].split(';')[0])
 NY = (ROT / 'index.html').read_text(encoding='utf-8').split("APP_VERSION = '")[1].split("'")[0]
 VER = "() => document.querySelector('#alfaBtn .v-num')?.textContent"

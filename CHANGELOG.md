@@ -1,5 +1,27 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.24.0
+
+**Filformat 15.** Ladda om Tidfull på alla dina enheter. En enhet med en äldre version kan inte läsa boken i kontot förrän den har laddats om; det du skrivit där ligger kvar och synkas efteråt. Projekt utan betalplan räknas som förut.
+
+**Betalplan och delfakturering**
+- Ett projekt med fast pris kan ha en **betalplan** på projektsidan: skeden med en andel i procent eller kronor. Ett skede med tom andel tar resten, så att summan alltid blir exakt fastpriset.
+- **Klart** gör skedet till öppet belopp. Det kommer med i nästa underlag, faktura och CSV-fil, också när det inte finns någon öppen tid.
+- **+ Delbetalning** i underlaget fakturerar en del av fastpriset direkt, utan att du lagt upp en plan först.
+- Underlaget visar skedet, beloppet och *Kvar av fastpriset efter detta*.
+- **Timmarna inom fastpriset visas inte för kunden.** Slå på dem under *Innehåll → Visa timmar inom fast pris*. De låses med underlaget som förut.
+- Ändras fastpriset räknas bara det som inte är fakturerat om. Hävs rapporten eller krediteras fakturan blir skedet öppet igen.
+
+**ÄTA-lista**
+- *ÄTA-lista (PDF)* på projektsidan: nummer, beskrivning, ersättning, status och belopp, med summan av fastpriset och godkända ÄTA.
+
+**Ändrat**
+- *Skapa faktura* gör inte längre en tom rad för delbetalningen när inget skede är klart, utan frågar vad som ska faktureras av fastpriset.
+- Byter ett projekt med betalplan prisform tas planen bort, och det går att ångra.
+- Ett projekt med fakturerade delar kan inte tas bort, även om det saknar tid.
+
+Test: `test/betalplan_test.py` (ny, körs i GitHub) jämför beloppen med en egen uträkning, prövar slumpade följder och kontrollerar att rapporter från 0.23.0 ser likadana ut.
+
 ## 0.23.0
 
 **Filformat 14.** Ladda om Tidfull på alla dina enheter. En enhet med en äldre version kan inte läsa boken i kontot förrän den har laddats om; det du skrivit där ligger kvar och synkas efteråt. Befintliga projekt räknas som förut.

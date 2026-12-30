@@ -35,7 +35,7 @@ def akt(pg, act, **d):
     a = ' '.join(f'data-{k}="{v}"' for k, v in d.items())
     pg.evaluate("(h) => { document.getElementById('tb')?.remove(); document.body.insertAdjacentHTML('beforeend', h); document.getElementById('tb').click(); }", f'<button id="tb" data-act="{act}" {a}>x</button>'); pg.wait_for_timeout(200)
 def angra(pg): pg.click('#toast [data-act=toastAct]'); pg.wait_for_timeout(250)
-def urval(pg, **k): ev(pg, "(k) => { st.page = 'rapporter'; rep().tab = 'invoice'; Object.assign(invSel(), { sel: 'p:projF', custom: true, old: true, show: 'open', rows: false, lay: 'rows', money: true, prev: false }, k); render(); }", k); pg.wait_for_timeout(120)
+def urval(pg, **k): ev(pg, "(k) => { st.page = 'rapporter'; rep().tab = 'invoice'; Object.assign(invSel(), { sel: 'p:projF', custom: true, old: true, show: 'open', rows: false, lay: 'rows', money: true, prev: false, fixT: true }, k); render(); }", k); pg.wait_for_timeout(120)
 UND = "() => { const v = invSel(), [f, t] = invPeriod(), d = invoiceData(v.sel, f, t, v.old, v.rows, v.show); return { pdf: Array.from(invoicePdf(d, v.sel)), csv: invoiceCsv(d), h: d.hours, fixH: d.fixH, a: d.amount, cs: d.csA, pa: d.pA, net: d.amount + d.exA, wait: d.wait.map(x => [x.taskId, x.hours, x.amount]), spans: d.spans.length }; }"
 SISTA = "() => { const r = REPS().at(-1); return r && JSON.parse(JSON.stringify(r)); }"
 RITA = "(id) => { const r = REPS().find(x => x.id === id), d = repData(r); return [r.kind === 'diary' ? diaryPreview(d) : invPreview(d, r.sel), r.kind === 'invoice' ? invoiceCsv(d) : '']; }"
@@ -68,7 +68,7 @@ def lokalt():
         br = p.chromium.launch(); pg = sida(br, S, BOK)
         F = facit('2026-01-01', '2026-12-31')
         # ── klassningen och projektsidan
-        ok(ev(pg, "() => [S.version, isFix(proj('projF')), isFix(proj('proj1'))]") == [14, True, False], 'format 14, Kv. Linden har fast pris')
+        ok(ev(pg, "() => [S.version, isFix(proj('projF')), isFix(proj('proj1'))]") == [ev(pg, '() => FORMAT_VERSION'), True, False], 'Kv. Linden har fast pris')
         ok(abs(ev(pg, "() => used('projF')") - F['nedlagt']) < .01 and F['nedlagt'] == 26000, f'nedlagt i fastpriset: bara det som ingår ({F["nedlagt"]:.0f} kr)')
         m = ev(pg, "() => pMoney('projF')"); ok(abs(m['oa'] - (F['run'] + F['tak'] + 3000)) < .01, f'öppet = godkända ÄTA, aldrig tid inom fastpriset ({m["oa"]:.0f} kr)')
         akt(pg, 'openProject', p='projF'); t = nb(pg.inner_text('#mainBody'))

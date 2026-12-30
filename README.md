@@ -74,11 +74,12 @@ Tomt fält = nästa nivå. **Varje pris gäller från ett datum.** När du ändr
 
 **Rapporterad tid följer prislistan.** Varje tidpost sparar sitt pris. När ett pris ändras får de egna tidposter som omfattas det nya priset från datumet – också poster som redan hade ett annat pris, om du skriver priset igen eller väljer ett tidigare datum. **Innan ändringen sparas** visar Tidfull dialogen *Så påverkas summan* – oavsett varifrån priset ändras: rapporterade timmar och belopp före och efter per projekt och uppgift, skillnaden och budgetens nya procent. Finns det tid i avcheckade veckor väljer du där om de ska få det nya priset eller ha kvar sina gamla. *Avbryt* lämnar allt som det var. Signerad tid behåller sitt pris (lås upp veckan först om den ska räknas om), och hanterad och fakturerad tid räknas aldrig om. Beskedet säger hur många tidposter som fick det nya priset, och *Ångra* lägger tillbaka både priset och posterna. Kommer ändringen från en annan enhet eller från organisationens admin räknas den här enhetens olåsta tid om vid synken. **Med flera personer** tar dialogen med medarbetarnas tid också; admin godkänner där (också för avcheckad tid), och medarbetarens app räknar om hennes egen tid vid nästa synk – admin skriver aldrig i någon annans tid.
 
-## Fast pris och ÄTA (0.23.0)
+## Fast pris, betalplan och ÄTA (0.23.0–0.24.0)
 
 Varje projekt har en **prisform**: *Löpande*, *Löpande mot budget* eller *Fast pris*. Den väljs i Nytt projekt och Redigera projekt, i båda lägena.
 
 - **Fast pris:** beloppet anges exkl. moms och projektets vanliga uppgifter ingår. Timpriset är måttstocken: projektsidan visar nedlagt mot fastpriset och det faktiska timpriset (fastpriset delat med nedlagda timmar), och varningarna vid 90 och 100 % gäller fastpriset. *Öppet* räknar aldrig med tid inom fastpriset.
+- **Betalplan** (0.24.0) på projektsidan delar upp fastpriset i skeden, i procent eller kronor. Procent avrundas till hela kronor, och ett skede med tom andel (annars det sista som inte är fakturerat) tar resten, så att summan alltid är exakt fastpriset. Ett skede som markeras **Klart** är öppet tills det står i en hanterad rapport eller utfärdad faktura. Ändras fastpriset räknas bara det som inte är fakturerat om.
 - **ÄTA** (ändringar, tillägg och avgående arbeten) läggs till med **+ ÄTA** på projektsidan eller i projektväljaren, och fungerar i alla kundprojekt. Varje ÄTA är en egen uppgift med löpnummer; numret återanvänds aldrig.
 
 | Ersättning | Så räknas den |
@@ -91,7 +92,8 @@ Varje projekt har en **prisform**: *Löpande*, *Löpande mot budget* eller *Fast
 - **Avböjd** ÄTA tar inte emot ny tid. Redan skriven tid räknas mot fastpriset, eller faktureras inte om projektet är löpande.
 - Budgeten i ett löpande projekt påverkas inte av ÄTA.
 - När en ÄTA har hanterad tid eller ett fakturerat belopp är ersättning och status låsta tills rapporten hävs.
-- **Underlaget** visar tiden inom fastpriset som timmar utan belopp. Delbetalningar av fastpriset läggs tills vidare till med *+ Egen rad*; betalplan kommer i 0.24.0.
+- **Underlaget** visar klara skeden med belopp och vad som är kvar av fastpriset. *+ Delbetalning* fakturerar en del utan plan. Timmarna inom fastpriset är dolda för kunden men låses med underlaget; *Innehåll → Visa timmar inom fast pris* tar med dem utan belopp.
+- **ÄTA-lista (PDF)** på projektsidan sammanställer alla ÄTA med ersättning, status och belopp.
 - I smartshell pekar `3 strand äta 2` ut ÄTA 2.
 
 ## Avcheckning och signering
@@ -361,6 +363,8 @@ Tidfull är en PWA och fungerar utan nät.
 ## Filformat och bakåtkompatibilitet
 
 Boken är en JSON-fil med versionsnummer (`format`). Varje ändring av formatet får en migrering, och **gamla böcker går alltid att öppna** i nyare versioner. En bok från en nyare version öppnas inte av en äldre – och skrivs aldrig över.
+
+Format 15 (0.24.0) lade till betalplanen: `projects[].fix.plan = [{id, name, pct?|kr?, rest?, ready?}]` (utan andel, eller `rest` = tar resten, `ready` = dagen skedet blev klart). Rapporternas och fakturornas `parts` kan ha `planId`, `name` och `pct` i stället för `taskId`. Migreringen ändrar inget i boken – formatet höjs för att 0.23.0 annars tappar `planId` när ett utkast utfärdas, så att skedet kunde faktureras två gånger.
 
 Format 14 (0.23.0) lade till fast pris och ÄTA: `projects[].fix` (projektet har fast pris, beloppet står i `budgetKr`), `projects[].ataSeq` (högsta utdelade ÄTA-numret) och `tasks[].ata = {no, created, pay: 'hourly'|'fixed'|'incl', cap?, amount?, state: 'new'|'ok'|'no', okAt?, okBy?, okHow?}`. En hanterad period (`handled[projekt][]`), och perioderna i rapporter och fakturor, kan gälla en del av projektet: `skip` = alla uppgifter utom de här, `only` = bara de här. Rapporterna fick `parts` (fasta belopp som fakturerats) och `wait` (det som väntade på godkännande). Migreringen ändrar inget i boken – formatet höjs för att en äldre app inte ska räkna fastpristid som öppna kronor eller låsa ÄTA som inte är godkända.
 

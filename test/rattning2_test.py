@@ -211,7 +211,7 @@ def appen():
         for v in range(6, 15):
             raw = (ROT / 'test' / 'bocker' / f'format-{v}.json').read_text(encoding='utf-8')
             lika = ev(pg, "(raw) => { const m = JSON.stringify(migrate(JSON.parse(raw))); return m === JSON.stringify(tidyBook(JSON.parse(m))) && !/x[0-9a-f]{16}/.test(m) && !m.includes('2000-01-01'); }", raw)
-            if v in (13, 14): lika = lika and ev(pg, "(raw) => { const a = JSON.parse(raw); return JSON.stringify(tidyBook(JSON.parse(raw))) === JSON.stringify(a); }", raw)
+            if v in (13, 14, 15): lika = lika and ev(pg, "(raw) => { const a = JSON.parse(raw); return JSON.stringify(tidyBook(JSON.parse(raw))) === JSON.stringify(a); }", raw)
             ok(lika, f'A1: vanlig bok i format {v} ändras inte av kontrollen')
         # ── B12
         ok(ev(pg, "() => [r2(1.5 * 99.99), r2(0.15 * 56.3), r2(-1.5 * 99.99), r2(1.005), r2(0.1 + 0.2), r2(2.675)]") == [149.99, 8.45, -149.99, 1.01, 0.3, 2.68], 'B12: öret stämmer')
