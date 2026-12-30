@@ -1082,6 +1082,16 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .dsec .pcard{background:var(--paper)}
 .dtab{width:100%;border-collapse:collapse;font-size:13px}
 .repl-t{margin:2px 0 14px}
+/* Slå ihop två bokfiler, och raden om en ny version (0.21.3) */
+.jn-cs{display:grid;gap:8px;margin:6px 0 12px;max-height:44vh;overflow:auto}
+.jn-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 190px;gap:4px 14px;align-items:start;padding:9px 11px;border:1px solid var(--rule);border-radius:10px;font-size:13px}
+.jn-h{grid-column:1/-1}.jn-v{overflow-wrap:anywhere;line-height:1.45}.jn-l{display:block;font-size:11px;color:var(--muted)}
+.jn-c select,.jn-all select{height:32px;padding:0 8px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;min-width:0;max-width:100%}
+.jn-all{display:flex;align-items:center;gap:10px;font-size:13px;margin:4px 0 8px}.jn-u{padding-left:18px;margin:4px 0 10px}.jn-u li{margin:3px 0}
+.jn-d{display:inline}.jn-d[open]{display:block}.jn-d summary{cursor:pointer;color:var(--muted);text-decoration:underline;display:inline}.jn-d ul{max-height:30vh;overflow:auto;padding-left:16px;margin:4px 0}
+.jn-r{display:flex;gap:18px;margin:4px 0 10px}.jn-tw{margin:6px 0 10px}.jn-w>span{flex:1 1 260px}.jn-w .jn-d[open]{flex-basis:100%}
+@media (width <= 640px){.jn-c{grid-template-columns:1fr 1fr}.jn-c select{grid-column:1/-1}}
+.ver-bar{max-width:1240px;margin:0 auto 12px}.ver-bar[hidden]{display:none}
 .dtab th{font-size:10.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--rule)}
 .dtab td{padding:6px 6px;border-bottom:1px solid var(--faint);vertical-align:middle}
 .dtab tr:last-child td{border-bottom:0}
@@ -1305,7 +1315,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
     <button class="icon-btn hamb" data-act="openOrg" aria-label="Öppna organisatören"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <nav class="rail" id="rail" aria-label="Organisatör"></nav>
-  <main class="main" id="main"><div class="sh-dock" id="shDock"></div><div id="mainBody"></div></main>
+  <main class="main" id="main"><div class="alert soft ver-bar" id="verBar" role="status" hidden></div><div class="sh-dock" id="shDock"></div><div id="mainBody"></div></main>
   <aside class="panel" id="panel" aria-label="Egenskaper"></aside>
   <footer class="status" id="status"></footer>
 </div>
@@ -1324,7 +1334,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 /* ───────────── Hjälpfunktioner ───────────── */
 const FORMAT = 'sisyfos', FORMAT_VERSION = 12, KEY = 'sisyfos.bok';
-const APP_VERSION = '0.21.2', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
+const APP_VERSION = '0.21.3', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
 /* Exemplet (0.20.7) körs i ett eget fönster (en iframe med ?exempel): exempelboken i minnet, ingen lagring, ingen
    synk, inga konton – så att man aldrig blandar ihop exemplet med sin egen bok. */
 const DEMO = /[?&]exempel\b/.test(location.search);
@@ -1820,8 +1830,10 @@ function dedupe() {
 // Skriv en ihopslagen ruta i loggen: dubbletterna läggs på posten med sina timmar (0.21.2) – summan skrivs bara för äldre appar
 // (sum: true, hoppas över av apply). Bara den egna loggen skrivs.
 function undup(e, now = new Date().toISOString()) {
-  if (!e?.dups?.length || e.person !== me()) return;
-  const L = log();
+  if (e?.person === me()) undupIn(e, log(), now);
+}
+function undupIn(e, L, now) {
+  if (!e?.dups?.length) return;
   L.push({ id: uid(), entryId: e.id, type: 'update', sum: true, at: now, by: me(), dev: devId(), data: { hours: e.hours, note: e.note || '' } });
   for (const id of e.dups) {
     const x = E.get(id); L.push({ id: uid(), entryId: id, type: 'delete', at: now, by: me(), dev: devId(), data: { merged: e.id, hours: +x?.hours || 0, note: x?.note || '' } });
@@ -2896,7 +2908,7 @@ function backupDue() {
   return n == null ? daysSince(st.meta.firstUse || today()) >= 1 || log().length > 20 : n >= backupDays();
 }
 function backupAlertHtml() {
-  if (!backupDue()) return '';
+  if (!backupDue() || st.unsync) return '';
   const n = daysSince(st.meta.lastBackup);
   return `<div class="alert soft backup" role="status">${ic('export')}<div class="txt"><b>${n == null ? 'Du har inte sparat någon säkerhetskopia än.' : `Senaste säkerhetskopian är ${n} dagar gammal.`}</b> Boken finns bara på den här enheten – spara en säkerhetskopia som fil, eller skapa ett konto så sparas den också där.</div><button class="btn sm" data-act="backupFile">${ic('save')}Spara säkerhetskopia</button><button class="btn sm" data-act="webGo">${ic('person')}Konto …</button><button class="btn sm ghost" data-act="backupSnooze">Påminn om en vecka</button></div>`;
 }
@@ -3336,7 +3348,7 @@ function encUnlockDlg(what) {
 // Öppna en krypterad fil (import)
 function encOpenDlg(file) {
   st.encFile = file;
-  openDlg(`<h2 id="dlgTitle">Öppna krypterad bok</h2><p>Filen är en krypterad kopia${file.saved ? `, sparad ${esc(fwhen(file.saved))}` : ''}${file.app ? ` med Tidfull ${esc(file.app)}` : ''}. Den nuvarande boken i den här webbläsaren ersätts.</p>
+  openDlg(`<h2 id="dlgTitle">Öppna krypterad bok</h2><p>Filen är en krypterad kopia${file.saved ? `, sparad ${esc(fwhen(file.saved))}` : ''}${file.app ? ` med Tidfull ${esc(file.app)}` : ''}. Är det samma bok som du har öppen kan du slå ihop dem i nästa steg, annars ersätts boken här.</p>
    <div class="form"><div class="fld full" id="ulPwF"><label for="ulPw">Lösenord</label><input type="password" id="ulPw" autocomplete="current-password" data-enter="encOpenGo"></div>
    <div class="fld full" hidden id="ulRkF"><label for="ulRk">Återställningsnyckel</label><input id="ulRk" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" data-enter="encOpenGo"></div>
    <div class="fld full"><button type="button" class="linkish" data-act="ulUseRk">Jag har glömt lösenordet – använd återställningsnyckeln</button></div><div class="err fld full" id="encErr"></div></div>
@@ -3466,7 +3478,7 @@ async function api(a, o = {}) {
   const org = o.org === false ? '' : o.org || (ORG_ACTS.includes(a) && !o.noAuth && !o.token ? st.web?.org : '') || '';
   let r;
   try { r = await fetch(`${WEB_API}?a=${a}${org ? '&org=' + org : ''}${o.query || ''}`, { method: body !== undefined ? 'POST' : 'GET', headers: h, body, cache: 'no-store', credentials: 'omit' }); }
-  catch (_) { const x = new Error('Ingen kontakt med servern – kontrollera nätet.'); x.offline = true; throw x; }
+  catch (_) { const x = new Error(navigator.onLine === false ? 'Ingen kontakt med servern – enheten har inget nät.' : `Ingen kontakt med servern (${srvHost()}) fast enheten har nät. Den kan vara stoppad på nätet du använder – prova ett annat.`); x.offline = true; throw x; }
   if (o.raw && r.ok) return { text: await r.text(), rev: +r.headers.get('X-Sisyfos-Rev') || 0, head: +r.headers.get('X-Sisyfos-Head') || 0 };
   let j = null; try { j = await r.json(); } catch (_) {}
   if (!r.ok || !j) {
@@ -3497,14 +3509,15 @@ function merge3(b, o, t, path, cf) {
   cf.push({ path, o, t });
   return o;
 }
-function bookMerge(base, ours, theirs, cf) {
+// srv: versionen vars fakturanummer gäller (kontots vid synk, den egna boken när en fil slås ihop)
+function bookMerge(base, ours, theirs, cf, srv = theirs) {
   let m = merge3(base, ours, theirs, [], cf);
   // Händelserna i tidsordning (stabilt) – så räknas posterna fram likadant på alla enheter
   for (const pid in m.logs || {}) { const ev = m.logs[pid]?.events; if (Array.isArray(ev)) m.logs[pid].events = ev.map((x, i) => [x, i]).sort((x, y) => String(x[0].at).localeCompare(String(y[0].at)) || x[1] - y[1]).map(x => x[0]); }
   // Inställningar för visningen och vem som är inloggad i boken: den här enheten bestämmer, inget att fråga om
   for (let i = cf.length - 1; i >= 0; i--) if (cf[i].path[0] === 'prefs' || cf[i].path[0] === 'session') cf.splice(i, 1);
   // Samma fakturanummer från två enheter (0.15.0): den som inte fanns på servern får nästa lediga nummer (0.21.2)
-  const rn = []; if (invDedupe(m, theirs, rn)) st.renumNote = rn;
+  const rn = []; if (invDedupe(m, srv, rn)) st.renumNote = rn;
   // Nycklar och organisation (0.16.0): den äldsta nyckeln och det lägsta id:t gäller – likadant på alla enheter
   keysSettle(m, ours, theirs, cf);
   // Tid går före borttagning (0.20.1, A5): ett projekt eller en uppgift med levande tid läggs tillbaka
@@ -3530,8 +3543,43 @@ function cfLabel(p, o, t) {
 }
 
 /* ── Synk ── */
+/* Har boken legat osparad i kontot i flera dagar? (0.21.3) Räknas från den äldsta ändringen som inte nått kontot, men aldrig
+   från före senaste lyckade synken (okAt; före 0.21.3 finns bara saved) – en gammal fil som just slagits ihop är inte försenad. */
+const UNSYNC_DAYS = 3;
+let unsyncB = { raw: null, ids: null };
+function unsyncSince() {
+  const w = st.web; if (!w || !(w.token || w.expired) || !S || isExample() || st.noSave || DEMO) return null;
+  if (!w.replace && w.base === JSON.stringify(S)) return null;
+  const t0 = [w.okAt, unixIso(int(w.saved))].filter(Boolean).sort().pop();
+  if (!t0) { webStore({ okAt: new Date().toISOString() }); return null; }
+  if (w.base !== unsyncB.raw) { let ids = new Set(); try { if (w.base) ids = new Set(jnEvents(JSON.parse(w.base)).keys()); } catch (_) {} unsyncB = { raw: w.base, ids }; }
+  let first = ''; for (const pid in S.logs) for (const ev of S.logs[pid].events) if (!unsyncB.ids.has(ev.id) && ev.at && (!first || ev.at < first)) first = ev.at;
+  const since = first > t0 ? first : t0;
+  return Date.now() - Date.parse(since) >= UNSYNC_DAYS * 864e5 ? since : null;
+}
+function unsyncCheck(s) {
+  if (s === 'sync' || s === 'pending') return;
+  const was = st.unsync || null;
+  st.unsync = ['ok', 'paused', 'waiting'].includes(s) ? null : unsyncSince();
+  if (s === 'ok' && st.web?.token && !(Date.now() - Date.parse(st.web.okAt || 0) < 36e5)) webStore({ okAt: new Date().toISOString() });
+  if (was !== st.unsync && st.page === 'tid') { const a = $('#alerts'); if (a) a.innerHTML = alertsHtml(); }
+}
+const unsyncDay = () => { const d = new Date(st.unsync); return `${d.getDate()} ${MON[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}`; };
+const srvHost = () => SITE.ours ? SITE.host : location.host;
+// Varför boken inte når kontot: inget nät är en sak, ett nät som stoppar servern en annan
+const webWhy = () => ({
+  offline: 'Enheten har inget nät. Boken sparas i kontot av sig själv när nätet är tillbaka.',
+  noserver: `Webbläsaren har nät men når inte ${esc(srvHost())}. Ett webbfilter eller en brandvägg, till exempel på jobbet, kan stoppa sidan. Prova ett annat nät, som mobilens.`,
+  auth: 'Inloggningen har gått ut. Logga in igen, så slås ändringarna ihop med boken i kontot.',
+  locked: 'Krypteringen är låst på den här enheten. Logga in igen.'
+}[st.webS.s] || (st.webS.msg ? esc(st.webS.msg) : ''));
+function unsyncAlertHtml() {
+  if (!st.unsync || st.meta.lastBackup && Date.now() - Date.parse(st.meta.lastBackup) < 864e5) return '';
+  return `<div class="alert unsync" role="alert">${ic('alert')}<div class="txt"><b>Inte sparad i kontot sedan ${unsyncDay()}.</b> Det du skrivit sedan dess finns bara på den här enheten – spara en säkerhetskopia. ${webWhy()}</div><button class="btn sm primary" data-act="backupFile">${ic('save')}Spara säkerhetskopia</button><button class="btn sm" data-act="webGo">${ic('person')}Konto …</button></div>`;
+}
 function webState(s, msg) {
   st.webS = { s, msg: msg || '', at: s === 'ok' ? new Date() : st.webS?.at };
+  unsyncCheck(s);
   if (s === 'err') webQueue(60000);
   renderSave(); webRender();
 }
@@ -3652,7 +3700,7 @@ function renumShow() {
 }
 function webFail(e) {
   if (e.defer) { st.webS.s = 'pending'; renderSave(); return; }
-  if (e.offline) return webState('offline');
+  if (e.offline) return webState(navigator.onLine === false ? 'offline' : 'noserver');
   if (e.waiting) return webState('waiting');
   if (e.code === 'not_member') return webState('gone', e.message);
   if (e.status === 401) { if (st.web) webStore({ token: null, expired: true }); return webState('auth', e.message); }
@@ -3662,12 +3710,14 @@ function webFail(e) {
 }
 function webSaveText() {
   const w = st.web; if (!w) return null;
-  if (!w.token) return w.expired ? ['Inloggningen har gått ut – logga in', 'warn'] : null;
+  if (!w.token) return w.expired && st.unsync ? [`Inte sparad i kontot sedan ${unsyncDay()} – logga in`, 'err'] : w.expired ? ['Inloggningen har gått ut – logga in', 'warn'] : null;
   const at = st.webS.at, hm = at ? `${pad(at.getHours())}:${pad(at.getMinutes())}` : '';
+  if (st.unsync && ['offline', 'noserver', 'err', 'locked'].includes(st.webS.s)) return [`Inte sparad i kontot sedan ${unsyncDay()}`, 'err'];
   switch (st.webS.s) {
     case 'ok': return [`Sparad i kontot · ${hm}`, ''];
     case 'sync': return ['Sparar i kontot …', ''];
     case 'offline': return ['Offline – sparas i kontot när nätet finns', 'warn'];
+    case 'noserver': return ['Når inte servern – sparas i kontot senare', 'warn'];
     case 'locked': return ['Logga in igen för att spara i kontot', 'warn'];
     case 'paused': return ['Kontot vilar – exempelboken visas', 'warn'];
     case 'newer': return ['Boken i kontot kräver en nyare Tidfull', 'err'];
@@ -3681,7 +3731,7 @@ function webSaveText() {
 }
 function webStatusLong() {
   const s = st.webS, m = s.msg ? ` <span class="muted">(${esc(s.msg)})</span>` : '';
-  return { ok: `${ic('check')} Allt sparat ${s.at ? fwhen(s.at.toISOString()) : ''}`, sync: 'Sparar …', pending: 'Ändringar sparas strax', offline: 'Offline – sparas när nätet finns', locked: '<span class="neg">Krypteringen är låst på den här enheten</span> – logga in igen', paused: 'Vilar medan exempelboken visas', newer: `<span class="neg">Boken på webben kommer från en nyare Tidfull</span> – ladda om sidan${m}`, vault: `<span class="neg">Stoppad</span>${m}`, err: `<span class="neg">Misslyckades</span>${m}`, auth: '<span class="neg">Inloggningen har gått ut</span>', waiting: 'Väntar på att organisationens admin tar in dig i boken – det sker nästa gång admin synkar och godkänner din nyckel', gone: `<span class="neg">Du är inte med i organisationen längre</span>${m}` }[s.s] || 'Väntar';
+  return { ok: `${ic('check')} Allt sparat ${s.at ? fwhen(s.at.toISOString()) : ''}`, sync: 'Sparar …', pending: 'Ändringar sparas strax', offline: 'Offline – sparas när nätet finns', noserver: `<span class="neg">Når inte servern.</span> ${webWhy()}`, locked: '<span class="neg">Krypteringen är låst på den här enheten</span> – logga in igen', paused: 'Vilar medan exempelboken visas', newer: `<span class="neg">Boken på webben kommer från en nyare Tidfull</span> – ladda om sidan${m}`, vault: `<span class="neg">Stoppad</span>${m}`, err: `<span class="neg">Misslyckades</span>${m}`, auth: '<span class="neg">Inloggningen har gått ut</span>', waiting: 'Väntar på att organisationens admin tar in dig i boken – det sker nästa gång admin synkar och godkänner din nyckel', gone: `<span class="neg">Du är inte med i organisationen längre</span>${m}` }[s.s] || 'Väntar';
 }
 
 /* ── Inställningar → Spara boken → Konto (hette Spara på webben före 0.21.0) ── */
@@ -4514,8 +4564,8 @@ function runAlertHtml(p) {
   return `<div class="alert soft run" role="status">${ic('snooze')}<div class="txt"><b>${esc(p.name)}</b> går fortfarande på löpande räkning – <span class="mono">${fkr(m.a)}</span> upparbetat${m.oa > 0 ? `, varav <span class="mono">${fkr(m.oa)}</span> inte hanterat` : ''}. Dags att skicka en budget eller en uppskattning till ${c ? esc(c.name) : 'kunden'}?</div><button class="btn sm" data-act="projEdit" data-p="${esc(p.id)}">${ic('note')}Ange budget</button><button class="btn sm" data-act="runSnoozeMenu" data-p="${esc(p.id)}" aria-haspopup="menu">${ic('snooze')}Påminn senare</button><button class="btn sm ghost" data-act="runOff" data-p="${esc(p.id)}">Visa inte igen</button></div>`;
 }
 function alertsHtml() {
-  if (orgMember()) return backupAlertHtml();
-  return backupAlertHtml() + R().projects.filter(runDue).map(runAlertHtml).join('') + R().projects.filter(alertOn).map(p => {
+  if (orgMember()) return unsyncAlertHtml() + backupAlertHtml();
+  return unsyncAlertHtml() + backupAlertHtml() + R().projects.filter(runDue).map(runAlertHtml).join('') + R().projects.filter(alertOn).map(p => {
     const x = budgetPct(p), over = alertLevel(p) === '100';
     return `<div class="alert" role="alert">${ic('alert')}<div class="txt"><b>${esc(p.name)}</b> ${over ? 'har passerat budgeten' : 'har nått ' + fpct(x) + ' av budgeten'}, ${fkr(used(p.id))} av ${fkr(p.budgetKr)}. ${over ? 'Stäm av med kunden om fortsatt arbete.' : 'Underrätta kunden innan budgeten tar slut.'}</div><button class="btn sm" data-act="snoozeMenu" data-p="${esc(p.id)}" aria-haspopup="menu">${ic('snooze')}Skjut upp</button><button class="btn sm" data-act="notify" data-p="${esc(p.id)}">${ic('bell')}Markera som underrättad</button></div>`;
   }).join('');
@@ -5752,7 +5802,7 @@ function saveModeHtml() {
   const w = webOn(), ws = webSaveText();
   const bad = st.noSave ? ['Sparar inte – boken kunde inte öppnas', 'err'] : st.saveErr ? ['Kunde inte spara i webbläsaren', 'err'] : ws?.[1] ? ws : null;
   const txt = st.noSave || st.saveErr ? 'Spara en säkerhetskopia nu, så att inget går förlorat.'
-    : bad ? `Boken sparas på den här enheten, men ändringar når inte kontot${st.web?.email ? ` (${esc(st.web.email)})` : ''} just nu.${st.web?.expired ? ' Logga in igen, så slås de ihop med boken i kontot.' : ''}`
+    : bad ? `Boken sparas på den här enheten, men ändringar når inte kontot${st.web?.email ? ` (${esc(st.web.email)})` : ''} just nu.${st.web?.expired ? ' Logga in igen, så slås de ihop med boken i kontot.' : ['offline', 'noserver'].includes(st.webS.s) ? ' ' + webWhy() : ''}`
     : w ? `Boken sparas på den här enheten och i ${webOrg() ? `organisationen ${esc(st.web.orgName || '')}s konto` : 'ditt konto'} (${esc(st.web.email)}). Ändringar sparas och hämtas till dina andra enheter av sig själva – du behöver inte göra något.`
     : 'Boken finns bara i den här webbläsaren. Ingenting skickas någonstans. Rensar du webbplatsdata, eller om webbläsaren städar bort den, försvinner boken – skapa ett konto, eller spara en säkerhetskopia ibland.';
   return `<div class="sv-mode${bad ? ' warn' : w ? ' on' : ''}" id="svMode">${ic(w && !bad ? 'check' : 'info')}<div class="txt"><b>${bad ? esc(bad[0]) : w ? 'Sparad i kontot' : 'Sparad bara på den här enheten'}</b>${txt} <button type="button" class="linkish" data-act="dataInfo">Data och integritet</button></div></div>`;
@@ -5761,7 +5811,7 @@ function saveInfoDlg() {
   const w = webOn(), ws = w ? webSaveText() : null, dir = st.dir?.ok ? st.dir : null, m = st.meta;
   const prob = st.noSave ? 'Boken kunde inte öppnas och sparas därför inte – se <i>Ögonblicksbilder</i> under Inställningar → Spara boken → Avancerat.'
     : st.saveErr ? 'Boken kunde inte sparas i webbläsaren. Spara en säkerhetskopia nu.'
-    : ws?.[1] ? esc(ws[0]) + '.' : '';
+    : ws?.[1] ? esc(ws[0]) + '. ' + webWhy() : '';
   openDlg(`<h2 id="dlgTitle">${w ? 'Sparad i kontot' : 'Sparad bara på den här enheten'}</h2>
    ${w ? `<p>Boken sparas på den här enheten och i ditt konto (<b>${esc(st.web.email)}</b>). Ändringar sparas och hämtas till dina andra enheter av sig själva – du behöver inte göra något.</p>`
      : `<p>Boken finns bara i den här webbläsaren, på den här enheten. Ingenting skickas någonstans – men rensar du webbplatsdata, eller om webbläsaren städar bort den, försvinner boken.</p><p>Skapa ett konto, så sparas boken också i kontot och du når den från alla dina enheter. Eller spara en säkerhetskopia som fil ibland.</p>`}
@@ -5779,7 +5829,7 @@ function backupDlg() {
   openDlg(`<h2 id="dlgTitle">Säkerhetskopia</h2><p>Hela boken i en fil som du sparar där du vill – i Filer, en molnmapp eller på ett USB-minne. ${w ? 'Boken finns redan i ditt konto, men en egen kopia är bra att ha.' : 'Boken finns bara på den här enheten, så spara en kopia ibland.'}</p>
    <label class="chk bk-prot"><input type="checkbox" id="bkProt" ${encOk() ? '' : 'disabled'}> Skydda med lösenord</label><p class="small muted bk-hint">${hint} Utan lösenord kan vem som helst som får filen läsa boken – men den öppnas alltid, även om lösenordet är glömt.</p>
    <p class="small muted">${m.lastBackup ? `Senaste säkerhetskopian: ${fwhen(m.lastBackup)}.` : 'Du har inte sparat någon säkerhetskopia än.'}</p>
-   <h3 class="dsub">Återställ</h3><p class="small">Öppna en säkerhetskopia. Boken på den här enheten ersätts${w ? ' – och i kontot när den sparas dit' : ''}. En ögonblicksbild tas först, så att det går att ångra.</p>
+   <h3 class="dsub">Återställ</h3><p class="small">Öppna en säkerhetskopia. Du väljer om den ska slås ihop med boken här eller ersätta den${w ? ' – det gäller också i kontot' : ''}. En ögonblicksbild tas först, så att det går att ångra.</p>
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button><button class="btn" data-act="importBook">${ic('import')}Återställ från fil …</button><button class="btn primary" data-act="backupGo">${ic('save')}Spara säkerhetskopia</button></div>`);
 }
 /* Exportera (0.21.0): underlag att skicka vidare eller föra in i bokföringen. Säkerhetskopian ligger för sig. */
@@ -5796,7 +5846,7 @@ function exportDlg() {
   openDlg(`<h2 id="dlgTitle">Hela boken som text</h2><p>Hela boken som JSON (register och tidlogg, okrypterad) – för den som vill läsa eller bearbeta datan själv. Spara den som fil eller kopiera texten.</p><div class="fld"><label for="exTxt">Boken</label><textarea id="exTxt" readonly>${esc(json)}</textarea></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Stäng</button><button class="btn" data-act="copyExport">${ic('copy')}Kopiera</button><button class="btn primary" data-act="wzExport">${ic('export')}Spara som fil</button></div>`);
 }
 function importDlg() {
-  openDlg(`<h2 id="dlgTitle">Importera bok</h2><p>Välj en säkerhetskopia (.json, eller .sisyfos om den är skyddad med lösenord), eller klistra in innehållet. Den nuvarande boken ersätts${webOn() ? ' – också i kontot och på dina andra enheter. Du får jämföra böckerna först' : ' i den här webbläsaren'}.</p><div class="form"><div class="fld full"><span class="lbl" id="imFileLbl">Fil</span><div class="file-pick"><label class="btn sm">${ic('import')}Välj fil …<input type="file" id="imFile" accept=".json,.sisyfos,application/json" aria-labelledby="imFileLbl"></label><span class="file-name" id="imFileName">Ingen fil vald</span></div></div><div class="fld full"><label for="imTxt">eller klistra in</label><textarea id="imTxt" placeholder='{"format":"sisyfos", …}'></textarea></div><div class="err fld full" id="imErr"></div></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="doImport">${ic('import')}Importera</button></div>`);
+  openDlg(`<h2 id="dlgTitle">Importera bok</h2><p>Välj en säkerhetskopia (.json, eller .sisyfos om den är skyddad med lösenord), eller klistra in innehållet. Är det samma bok som du har öppen kan du <b>slå ihop dem</b>. En annan bok ersätter den här${webOn() ? ' – också i kontot och på dina andra enheter. Du får jämföra böckerna först' : ' i den här webbläsaren'}.</p><div class="form"><div class="fld full"><span class="lbl" id="imFileLbl">Fil</span><div class="file-pick"><label class="btn sm">${ic('import')}Välj fil …<input type="file" id="imFile" accept=".json,.sisyfos,application/json" aria-labelledby="imFileLbl"></label><span class="file-name" id="imFileName">Ingen fil vald</span></div></div><div class="fld full"><label for="imTxt">eller klistra in</label><textarea id="imTxt" placeholder='{"format":"sisyfos", …}'></textarea></div><div class="err fld full" id="imErr"></div></div><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" data-act="doImport">${ic('import')}Importera</button></div>`);
 }
 function confirmDlg(title, text, okLabel, act) {
   openDlg(`<h2 id="dlgTitle">${title}</h2><p>${text}</p><div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn" data-act="backupFile">${ic('save')}Spara säkerhetskopia först</button><button class="btn primary" data-act="${esc(act)}">${okLabel}</button></div>`);
@@ -5829,6 +5879,161 @@ function replaceAsk(b, go) {
    ${warn ? `<p><b class="neg">${warn}</b></p>` : ''}<p class="small muted">En ögonblicksbild av boken nu tas först, och du kan ångra direkt efteråt.</p>
    <div class="dlg-foot"><button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn" data-act="backupFile">${ic('save')}Spara säkerhetskopia först</button><button class="btn danger" data-act="replaceGo">Ersätt boken</button></div>`);
 }
+/* ───────────── Slå ihop två bokfiler (0.21.3) ─────────────
+   Är filen samma bok som den här (register.org.id) slås de ihop med samma motor som synken (bookMerge) i stället för att den
+   ena ersätter den andra. Skillnaden mot synken är granskningen före: rutor där båda böckerna har skrivit något sedan de var
+   lika listas och man väljer, i stället för att timmarna läggs ihop av sig själva – samma tid kan vara skriven för hand
+   på båda ställena. Inget ändras förrän man väljer Slå ihop, och resultatet synkas som en vanlig ändring (inte replace). */
+// Kör fn med en annan bok inläst (posterna framräknade) och lägg tillbaka den öppna boken efteråt
+function withBook(b, fn) {
+  const k = [S, E, IDX, WEEKS, DN, COST, ORPH];
+  try { S = b; derive(); return fn(); } finally { [S, E, IDX, WEEKS, DN, COST, ORPH] = k; AGG = null; }
+}
+const jnEvents = b => { const m = new Map(); for (const pid in b.logs || {}) for (const ev of b.logs[pid]?.events || []) m.set(ev.id, ev); return m; };
+// Rutorna (person|projekt~uppgift|dag → tid) och var varje post ligger
+const jnState = b => withBook(b, () => {
+  const cells = new Map(), posts = new Map();
+  for (const e of E.values()) {
+    const k = ck(e.person, e.projectId, e.taskId, e.date);
+    posts.set(e.id, { k, dead: !!e.deleted && !e.dup && !e.mg });
+    if (!e.deleted && (e.hours > 0 || String(e.note || '').trim())) cells.set(k, { id: e.id, hours: +e.hours || 0, note: String(e.note || '').trim(), rate: e.rate, roleId: e.roleId });
+  }
+  return { cells, posts, dn: new Map(DN), cost: new Map([...COST].filter(([, c]) => !c.deleted)) };
+});
+const jnSame = (a, b) => a === b || !!a && !!b && Math.abs(a.hours - b.hours) < 1e-9 && a.note === b.note;
+const jnLocked = (b, k) => { const [pid, rk, d] = k.split('|'), p = rk.split('~')[0]; return (b.register.handled?.[p] || []).some(x => x.from <= d && x.to >= d) || !!b.register.signed?.[pid + '|' + monday(d)]; };
+// Händelser som ändrar vad en ruta innehåller (inte omräknade priser eller ihopslagningar som bara skrivits ner)
+const jnTouch = ev => ev.type === 'create' || ev.type === 'restore' || ev.type === 'delete' && !ev.data?.merged || ev.type === 'update' && !ev.sum && ['hours', 'note', 'date', 'projectId', 'taskId'].some(k => k in (ev.data || {}));
+const canJoin = b => !DEMO && !isExample() && !st.noSave && !webOrg() && !bookEmpty() && !!R().org?.id && b?.register?.org?.id === R().org.id;
+/* Senast synkade boken som gemensam utgångspunkt – bara om båda böckerna innehåller allt som hänt i den. Är filen äldre än
+   så skulle det som tillkommit sedan dess läsas som borttaget; då slås böckerna ihop utan utgångspunkt och inget försvinner. */
+function jnBase(oEv, tEv) {
+  if (!st.web?.base) return undefined;
+  try { const b = migrate(JSON.parse(st.web.base)), ev = jnEvents(b); if (!ev.size || b.register.org?.id !== R().org.id) return undefined; for (const id of ev.keys()) if (!oEv.has(id) || !tEv.has(id)) return undefined; return b; } catch (_) { return undefined; }
+}
+function joinPlan(file) {
+  const raw = JSON.stringify(S), copy = x => JSON.parse(JSON.stringify(x)), ours = JSON.parse(raw), theirs = migrate(copy(file)), oEv = jnEvents(ours), tEv = jnEvents(theirs), base = jnBase(oEv, tEv), cf = [];
+  const keep = [st.renumNote, st.orphNote]; st.renumNote = st.orphNote = null;
+  let m, renum, orph;
+  try { m = copy(bookMerge(base, copy(ours), copy(theirs), cf, ours)); renum = st.renumNote || []; orph = st.orphNote || []; } finally { [st.renumNote, st.orphNote] = keep; }
+  // Personernas nycklar hör till den här enhetens konto – en äldre fil kan bära nycklar som ingen längre kan öppna med
+  for (const P of m.register.people) { const mine = ours.register.people.find(x => x.id === P.id); if (mine?.keys) P.keys = copy(mine.keys); else delete P.keys; }
+  const O = jnState(ours), T = jnState(theirs), M = jnState(m);
+  // Posterna som ändrats här och inte i filen, och tvärtom
+  const hit = (a, b) => { const s = new Set(); for (const [id, ev] of a) if (jnTouch(ev) && (!b.has(id) || canon(b.get(id)) !== canon(ev))) s.add(ev.entryId); return s; };
+  const cellsOf = ids => { const s = new Set(); for (const id of ids) { const a = O.posts.get(id), b = T.posts.get(id); if (a && b && a.k !== b.k && !a.dead && !b.dead) continue; if (a) s.add(a.k); if (b) s.add(b.k); } return s; };
+  const oc = cellsOf(hit(oEv, tEv)), tc = cellsOf(hit(tEv, oEv)), clash = [];
+  for (const k of oc) {
+    if (!tc.has(k)) continue;
+    const o = O.cells.get(k), t = T.cells.get(k), c = M.cells.get(k); if (!o && !t || jnSame(o, t) && jnSame(o, c)) continue;
+    const j = c && !jnSame(c, o) && !jnSame(c, t) ? c : null, lo = jnLocked(ours, k), lt = jnLocked(theirs, k);
+    const pick = !t ? 'o' : !o ? 't' : jnSame(o, t) ? 'o' : lo ? 'o' : lt ? 't' : Math.abs(o.hours - t.hours) < 1e-9 && (!o.note || !t.note) ? (o.note ? 'o' : 't') : j ? 'j' : jnSame(c, t) ? 't' : 'o';
+    clash.push({ k, o, t, j, pick, lock: lo || lt });
+  }
+  const cs = new Set(clash.map(x => x.k)), diff = { add: [], chg: [], del: [] }, lock = [];
+  for (const k of new Set([...O.cells.keys(), ...M.cells.keys()])) {
+    if (cs.has(k)) continue; const o = O.cells.get(k), c = M.cells.get(k);
+    if (!jnSame(o, c)) diff[!o ? 'add' : !c ? 'del' : 'chg'].push({ k, o, c });
+    if (!jnSame(o, c) && jnLocked(ours, k) || !jnSame(T.cells.get(k), c) && jnLocked(theirs, k)) lock.push({ k, o, c });
+  }
+  // Kostnader: samma dag, uppgift, text och belopp inlagda på båda ställena räknas en gång om man inte väljer annat
+  const cKey = c => canon([c.person, c.date, c.projectId, c.taskId, String(c.text || '').trim().toLowerCase(), cTot(c)]), own = new Map();
+  for (const [id, c] of O.cost) if (!T.cost.has(id) && !tEvCost(tEv, id)) own.set(cKey(c), (own.get(cKey(c)) || 0) + 1);
+  const costs = [...M.cost].filter(([id]) => !O.cost.has(id)).map(([id, c]) => ({ id, c })), twin = [];
+  for (const x of costs) { const q = cKey(x.c), n = own.get(q) || 0; if (n) { own.set(q, n - 1); twin.push(x); } }
+  const costDel = [...O.cost.keys()].filter(id => !M.cost.has(id)).length;
+  // Dagsanteckningar: olika text i båda böckerna, skriven på var sitt håll, sätts efter varandra
+  const dnNew = (a, b) => { const s = new Set(); for (const pid of Object.keys(a.logs)) for (const ev of a.logs[pid].events) if (ev.type === 'daynote' && !b.has(ev.id)) s.add(pid + '|' + ev.data?.date); return s; };
+  const da = dnNew(ours, tEv), db_ = dnNew(theirs, oEv), dn = [];
+  for (const k of da) { const a = O.dn.get(k), b = T.dn.get(k); if (db_.has(k) && a && b && a !== b) dn.push({ k, text: a.includes(b) ? a : b.includes(a) ? b : noteAdd(a, b) }); }
+  const reg = kind => { const a = new Map((ours.register[kind] || []).map(x => [x.id, x])), b = new Map((m.register[kind] || []).map(x => [x.id, x])); return { add: [...b.values()].filter(x => !a.has(x.id)), chg: [...b.values()].filter(x => a.has(x.id) && canon(a.get(x.id)) !== canon(x)), del: [...a.values()].filter(x => !b.has(x.id)) }; };
+  const P = reg('projects'), C = reg('customers'), I = reg('invoices'), hd = Object.values(m.register.handled || {}).flat().length - Object.values(ours.register.handled || {}).flat().length;
+  // Händelser i loggen visas som rutor ovan; övriga krockar (projekt, kunder, inställningar) väljs tillsammans
+  const reCf = cf.filter(c => c.path[0] !== 'logs').map(c => ({ ...c, label: cfLabel(c.path, ours, theirs) }));
+  const rest = canon({ ...ours.register, projects: 0, customers: 0, invoices: 0, handled: 0 }) !== canon({ ...m.register, projects: 0, customers: 0, invoices: 0, handled: 0 });
+  const any = clash.length || reCf.length || costs.length || costDel || dn.length || rest || hd || [diff, P, C, I].some(x => x.add.length || x.chg?.length || x.del.length) || [...tEv.keys()].some(id => !oEv.has(id));
+  return { raw, file, m, base: !!base, clash, diff, lock, costs, twin, costDel, dn, P, C, I, hd, cf: reCf, renum, orph, any: !!any };
+}
+const tEvCost = (evs, id) => { for (const ev of evs.values()) if (ev.type === 'cost' && ev.entryId === id) return true; return false; };
+
+const jnVal = x => x ? `<b class="mono">${fh(x.hours)} h</b>${x.note ? ` <span class="jn-n">${esc(x.note)}</span>` : ' <span class="muted">utan anteckning</span>'}` : '<span class="muted">tom</span>';
+function jnName(m, k) {
+  const [pid, rk, d] = k.split('|'), [p, t] = rk.split('~'), P = m.register.projects.find(x => x.id === p), T = P?.tasks.find(x => x.id === t);
+  return { d, txt: `${P?.name || 'Borttaget projekt'} · ${T?.name || 'Borttagen uppgift'}${m.register.people.length > 1 ? ' · ' + (m.register.people.find(x => x.id === pid)?.name || '') : ''}` };
+}
+const jnDate = d => `${sdate(d)}${d.slice(0, 4) !== today().slice(0, 4) ? ' ' + d.slice(0, 4) : ''}`;
+const jnSort = (a, b) => { const x = a.k.split('|')[2], y = b.k.split('|')[2]; return x < y ? -1 : x > y ? 1 : 0; };
+/* go = ersätt i stället (det som Importera bok gjorde förut) */
+function joinDlg(file, go, direct) {
+  const p = joinPlan(file); st.join = { p, go, direct };
+  const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`, names = l => l.slice(0, 5).map(x => esc(x.name || x.num || 'utan namn')).join(', ') + (l.length > 5 ? ` och ${l.length - 5} till` : '');
+  const li = [], hrs = l => fh(l.reduce((s, x) => s + (x.c?.hours || 0), 0));
+  const list = (l, f) => `<details class="jn-d"><summary>Visa</summary><ul>${[...l].sort(jnSort).slice(0, 300).map(x => { const q = jnName(p.m, x.k); return `<li><span class="mono">${esc(jnDate(q.d))}</span> ${esc(q.txt)}: ${f(x)}</li>`; }).join('')}${l.length > 300 ? `<li class="muted">… och ${l.length - 300} till</li>` : ''}</ul></details>`;
+  const { add, chg, del } = p.diff;
+  if (add.length) li.push(`<b>${pl(add.length, 'ny ruta med tid', 'nya rutor med tid')}</b> (${hrs(add)} h) kommer från filen. ${list(add, x => jnVal(x.c))}`);
+  if (chg.length) li.push(`<b>${pl(chg.length, 'ruta', 'rutor')}</b> har ändrats i filen och får det värdet. ${list(chg, x => `${jnVal(x.o)} → ${jnVal(x.c)}`)}`);
+  if (del.length) li.push(`<b class="neg">${pl(del.length, 'ruta töms', 'rutor töms')}</b> – tiden togs bort i filen. ${list(del, x => jnVal(x.o))}`);
+  const nc = p.costs.length - p.twin.length; if (nc > 0) li.push(`<b>${pl(nc, 'ny kostnad', 'nya kostnader')}</b> från filen.`);
+  if (p.costDel) li.push(`<b class="neg">${pl(p.costDel, 'kostnad', 'kostnader')}</b> togs bort i filen och försvinner här.`);
+  for (const [r, a, b] of [[p.P, 'projekt', 'projekt'], [p.C, 'kund', 'kunder'], [p.I, 'faktura', 'fakturor']]) {
+    if (r.add.length) li.push(`<b>${pl(r.add.length, a === 'projekt' ? 'nytt projekt' : 'ny ' + a, 'nya ' + b)}</b>: ${names(r.add)}.`);
+    if (r.chg.length) li.push(`<b>${pl(r.chg.length, a, b)}</b> får uppgifter från filen: ${names(r.chg)}.`);
+    if (r.del.length) li.push(`<b class="neg">${pl(r.del.length, a, b)}</b> togs bort i filen och försvinner här: ${names(r.del)}.`);
+  }
+  if (p.hd > 0) li.push(`<b>${pl(p.hd, 'hanterad period', 'hanterade perioder')}</b> från filen. Tiden där låses.`);
+  if (p.dn.length) li.push(`<b>${pl(p.dn.length, 'dagsanteckning', 'dagsanteckningar')}</b> finns i båda böckerna och sätts efter varandra.`);
+  for (const x of p.renum) li.push(`<b class="neg">Faktura ${esc(x.old)}</b>${x.to ? ` till ${esc(x.to)}` : ''} i filen har samma nummer som en faktura här och får numret <b>${esc(x.num)}</b>.`);
+  if (p.orph.length) li.push(`Läggs tillbaka eftersom de har tid: ${p.orph.map(esc).join(', ')}.`);
+  const opt = (v, l, x) => `<option value="${v}" ${x.pick === v ? 'selected' : ''}>${l}</option>`;
+  const rows = p.clash.sort(jnSort).map((x, i) => { const q = jnName(p.m, x.k), h = y => y ? fh(y.hours) + ' h' : 'tom'; return `<div class="jn-c"><div class="jn-h"><b>${esc(jnDate(q.d))}</b> ${esc(q.txt)}${x.lock ? ' <span class="muted">· låst tid</span>' : ''}</div><div class="jn-v"><span class="jn-l">Min bok</span>${jnVal(x.o)}</div><div class="jn-v"><span class="jn-l">Filen</span>${jnVal(x.t)}</div><select data-jn="${i}" aria-label="${esc(`${jnDate(q.d)}, ${q.txt}`)}">${opt('o', `Behåll min (${h(x.o)})`, x)}${opt('t', `Behåll filens (${h(x.t)})`, x)}${x.j ? opt('j', `Lägg ihop (${h(x.j)})`, x) : ''}</select></div>`; }).join('');
+  const cg = new Map(); p.cf.forEach(c => cg.set(c.label, (cg.get(c.label) || 0) + 1));
+  const foot = `<button class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn" data-act="joinReplace">Ersätt min bok …</button>`;
+  if (!p.any) {
+    openDlg(`<h2 id="dlgTitle">Filen innehåller inget nytt</h2><p>Det är samma bok som du har öppen, och allt i filen finns redan här. Du behöver inte göra något.</p><p class="small muted">Vill du gå tillbaka till hur boken såg ut i filen kan du ersätta din bok med den.</p><div class="dlg-foot"><button class="btn" data-act="joinReplace">Ersätt min bok …</button><button class="btn primary" data-act="closeDlg">Stäng</button></div>`); return;
+  }
+  openDlg(`<h2 id="dlgTitle">Slå ihop med min bok?</h2><p>Filen är samma bok som du har öppen (<b>${esc(R().book.name)}</b>). Slår du ihop dem kommer tid från båda med${webOn() ? ', och resultatet sparas i kontot' : ''}. Inget är ändrat än.</p>
+   ${rows ? `<h3 class="dsub">Tid i båda böckerna</h3><p class="small">${pl(p.clash.length, 'ruta har', 'rutor har')} fått olika innehåll i din bok och i filen. Är det samma arbete skrivet två gånger: behåll den ena.</p>${p.clash.length > 1 ? `<div class="jn-all"><label for="jnAll">Välj för alla</label><select id="jnAll"><option value="">Förslagen nedan</option><option value="o">Behåll min</option><option value="t">Behåll filens</option><option value="j">Lägg ihop</option></select></div>` : ''}<div class="jn-cs">${rows}</div>` : ''}
+   ${p.twin.length ? `<label class="chk jn-tw"><input type="checkbox" id="jnTwin" checked> ${p.twin.length === 1 ? 'En kostnad finns' : p.twin.length + ' kostnader finns'} i båda böckerna med samma dag, text och belopp – räkna en gång</label>` : ''}
+   ${li.length ? `<h3 class="dsub">Det här händer</h3><ul class="small jn-u">${li.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+   ${cg.size ? `<h3 class="dsub">Olika uppgifter</h3><p class="small">${[...cg].map(([l, n]) => esc(l) + (n > 1 ? ` (${n})` : '')).join(', ')} skiljer sig. Vilken version ska gälla?</p><div class="jn-r"><label class="chk"><input type="radio" name="jnCf" value="o" checked> Min boks</label><label class="chk"><input type="radio" name="jnCf" value="t"> Filens</label></div>` : ''}
+   ${p.lock.length ? `<div class="pg-ask jn-w">${ic('alert')}<span><b>${pl(p.lock.length, 'ruta', 'rutor')} ligger i hanterad eller signerad tid</b> och skiljer sig från det som låstes. Kontrollera om tiden var med på underlaget.</span>${list(p.lock, x => x.o ? `${jnVal(x.o)} → ${jnVal(x.c)}` : jnVal(x.c))}</div>` : ''}
+   <p class="small muted">${p.base ? '' : 'Något som du har tagit bort i den ena boken men inte i den andra kan komma tillbaka. '}En ögonblicksbild tas först, och du kan ångra direkt efteråt.</p>
+   <div class="dlg-foot">${foot}<button class="btn primary" data-act="joinGo">Slå ihop</button></div>`, 'wide');
+}
+// Skriv valet i rutan i personens logg. Dubbletterna läggs på posten som i undup, sedan får posten det valda värdet.
+function jnSet(k, v) {
+  const [pid, rk, d] = k.split('|'), [p, t] = rk.split('~'), L = S.logs[pid].events, e = E.get(IDX.get(k));
+  // Efter allt annat i loggen, också om en enhets klocka gått före
+  let at = new Date().toISOString(); for (const ev of L) if (String(ev.at) > at) at = ev.at;
+  const put = (type, entryId, data, x) => L.push({ id: uid(), entryId, type, at, by: me(), dev: devId(), ...(x || {}), ...(data ? { data } : {}) });
+  if (e && !e.deleted) {
+    undupIn(e, L, at);
+    if (!v) put('delete', e.id);
+    else put('update', e.id, { hours: v.hours, note: v.note, ...(v.rate !== undefined && v.rate !== e.rate ? { rate: v.rate } : {}) }, { m: e.mk ? [...e.mk] : [] });
+  } else if (v) put('create', uid(), { date: d, projectId: p, taskId: t, roleId: v.roleId, hours: v.hours, note: v.note, rate: v.rate });
+}
+async function joinGo() {
+  const { p, go, direct } = st.join || {}; if (!p) return;
+  // Boken kan ha ändrats bakom rutan (en annan flik) – räkna om och visa på nytt i stället för att skriva över
+  if (JSON.stringify(S) !== p.raw) { joinDlg(p.file, go, direct); toast('Boken har ändrats sedan du öppnade rutan – kontrollera igen'); return; }
+  const pick = p.clash.map((x, i) => $(`#dlg [data-jn="${i}"]`)?.value || x.pick), one = !!$('#jnTwin')?.checked, regT = $('#dlg [name=jnCf]:checked')?.value === 't', m = p.m;
+  st.join = null;
+  if (regT) for (const c of p.cf) setAt(m, c.path, c.t === undefined ? undefined : JSON.parse(JSON.stringify(c.t)));
+  withBook(m, () => {
+    p.clash.forEach((x, i) => { const v = pick[i] === 'j' ? x.j : pick[i] === 't' ? x.t : x.o, e = E.get(IDX.get(x.k)), c = e && !e.deleted ? { hours: +e.hours || 0, note: String(e.note || '').trim() } : undefined; if (!jnSame(c, v)) jnSet(x.k, v); });
+    const now = new Date().toISOString(), put = (pid, o) => { const L = m.logs[pid].events, at = L.reduce((a, ev) => String(ev.at) > a ? ev.at : a, now); L.push({ id: uid(), entryId: null, at, by: me(), dev: devId(), ...o }); };
+    if (one) for (const x of p.twin) put(x.c.person, { entryId: x.id, type: 'cost', data: { deleted: true } });
+    for (const x of p.dn) { const [pid, date] = x.k.split('|'); put(pid, { type: 'daynote', data: { date, text: x.text } }); }
+  });
+  await snapshot('Före sammanslagning med fil', p.raw, 'event');
+  closeDlg(); st.renumNote = p.renum.length ? p.renum : null; st.orphNote = null; st.sel = null;
+  webApply(m); if (webOn()) webQueue();
+  const n = p.diff.add.length, undo = () => { S = migrate(JSON.parse(p.raw)); derive(); if (p.renum.length) metaSet({ invRenum: (st.meta.invRenum || []).filter(x => !p.renum.some(y => y.id === x.id)) }); st.sel = null; lastRaw = null; writeNow(); render(); toast('Sammanslagningen är ångrad – boken är som förut'); };
+  setTimeout(() => toast(`Böckerna är ihopslagna${n ? ` – ${n} ${n === 1 ? 'ny ruta' : 'nya rutor'} med tid` : ''}`, { label: 'Ångra', fn: undo }), 60);
+}
+// Importera: samma bok → slå ihop (eller ersätt), en annan bok → bara ersätta
+// direct: Ersätt gör bytet utan fler frågor (filen har en annan nyckel än kontot, så kontots bok rörs inte)
+function importAsk(b, go, direct) { const nb = migrate(JSON.parse(JSON.stringify(b))); if (canJoin(nb)) joinDlg(b, go, direct); else replaceAsk(b, go); }
 // Ångra efter ett byte: boken som var här läggs tillbaka (null om det inte fanns någon)
 const replaceUndo = () => { if (isExample() || st.noSave) return null; const prev = JSON.stringify(S); return { label: 'Ångra', fn: () => { replaceBook(JSON.parse(prev), null); toast('Bytet är ångrat – boken är som förut'); } }; };
 function replaceBook(b, reason = 'Före byte av bok') {
@@ -6343,7 +6548,8 @@ const A = {
       const msg = webOther ? 'Den krypterade boken är öppnad. Den har en annan nyckel än kontot på webben, så den här enheten är utloggad därifrån.' : 'Den krypterade boken är öppnad – krypteringen följer med';
       if (useRk) { st.encRaw = u.raw; encNewPwDlg(); if (webOther) toast(msg); } else { u.raw.fill(0); toast(msg, undo); }
       };
-      if (webOther) { migrate(JSON.parse(JSON.stringify(book))); await go(); } else replaceAsk(book, () => go().catch(x => toast('Boken kunde inte öppnas: ' + x.message)));
+      // Samma bok kan slås ihop också när filen har en annan nyckel – då läses bara innehållet, och kontot och nycklarna här står kvar
+      if (webOther && !canJoin(migrate(JSON.parse(JSON.stringify(book))))) await go(); else importAsk(book, () => go().catch(x => toast('Boken kunde inte öppnas: ' + x.message)), webOther);
     } catch (x) { busy(btn, false); err.textContent = x instanceof SyntaxError ? 'Filen gick att låsa upp men innehållet är skadat.' : x.message; }
   },
   encNewPwGo: async () => {
@@ -6355,6 +6561,10 @@ const A = {
   importBook: () => { closeFloating(); importDlg(); },
   renumOk: () => { metaSet({ invRenum: [] }); closeDlg(); },
   renumGo: () => { metaSet({ invRenum: [] }); closeDlg(); st.page = 'rapporter'; st.pid = null; st.cid = null; rep().tab = 'invoices'; render(); },
+  joinGo: () => joinGo(),
+  joinReplace: () => { const j = st.join; st.join = null; closeDlg(); if (j?.direct) j.go(); else if (j) replaceAsk(j.p.file, j.go); },
+  verReload: el => verReload(el),
+  verLater: () => { st.newVer = null; verRender(); },
   replaceGo: () => { const go = st.repl; st.repl = null; if (go) go(); },
   copyExport: () => {
     const ta = $('#exTxt');
@@ -6368,7 +6578,7 @@ const A = {
       if (!txt.trim()) { err.textContent = 'Välj en fil eller klistra in en exporterad bok.'; return; }
       const j = JSON.parse(txt);
       if (j?.format === ENC_FORMAT) { if (!encOk()) throw new Error('Den här webbläsaren kan inte låsa upp krypterade filer.'); encOpenDlg(j); return; }
-      replaceAsk(j, () => { const undo = replaceUndo(); replaceBook(j, 'Före import'); toast('Boken är importerad', undo); });
+      importAsk(j, () => { const undo = replaceUndo(); replaceBook(j, 'Före import'); toast('Boken är importerad', undo); });
     } catch (e) { err.textContent = e instanceof SyntaxError ? 'Texten är inte giltig JSON. Kontrollera att hela exporten kom med.' : e.message; }
   },
   askNew: () => { closeFloating(); newBookWizard(); },
@@ -8655,7 +8865,7 @@ document.addEventListener('input', ev => {
   }
   acOpen(t, typed);
 });
-document.addEventListener('change', ev => { if (ev.target.name === 'regSrc' && st.reg) { st.reg.src = ev.target.value; const f = $('#regFileF'); if (f) f.hidden = ev.target.value !== 'file'; $('#encErr').textContent = ''; return; } if (ev.target.id === 'regFile') { regFilePick(ev.target.files[0]); return; } if (ev.target.id === 'imFile') { const f = ev.target.files[0], n = $('#imFileName'); if (n) { n.textContent = f ? f.name : 'Ingen fil vald'; n.classList.toggle('on', !!f); } }
+document.addEventListener('change', ev => { if (ev.target.id === 'jnAll' && st.join) { const v = ev.target.value; st.join.p.clash.forEach((x, i) => { const q = $(`#dlg [data-jn="${i}"]`), w = v || x.pick; if (q) q.value = [...q.options].some(o => o.value === w) ? w : x.pick; }); return; } if (ev.target.name === 'regSrc' && st.reg) { st.reg.src = ev.target.value; const f = $('#regFileF'); if (f) f.hidden = ev.target.value !== 'file'; $('#encErr').textContent = ''; return; } if (ev.target.id === 'regFile') { regFilePick(ev.target.files[0]); return; } if (ev.target.id === 'imFile') { const f = ev.target.files[0], n = $('#imFileName'); if (n) { n.textContent = f ? f.name : 'Ingen fil vald'; n.classList.toggle('on', !!f); } }
   if (ev.target.id === 'pjColorFree') { const l = ev.target.closest('.sw-free'); l.style.setProperty('--free', ev.target.value); $('input[type=radio]', l).checked = true; } });
 document.addEventListener('focusin', ev => { if (ev.target.matches?.('.ac-in')) acOpen(ev.target); else if (!ev.target.closest?.('#acList')) acClose(); });
 document.addEventListener('focusout', ev => { if (ev.target.matches?.('.ac-in')) setTimeout(() => { if (!document.activeElement?.matches?.('.ac-in')) acClose(); }, 150); });
@@ -9436,6 +9646,33 @@ function appHowHtml() {
   return `<p>Klicka på installera-ikonen i adressfältet, eller i webbläsarens meny: <b>Spara och dela → Installera sidan som app</b> (Chrome) eller <b>Appar → Installera</b> (Edge). Tidfull får då ett eget fönster, startar utan nät och webbläsaren rensar inte boken lika lätt.</p><p>Appen och webbläsaren delar samma bok på datorn.</p>`;
 }
 
+/* ───────────── Ny version (0.21.3) ─────────────
+   Frågar efter sw.js på servern vid start, när fönstret får fokus och högst en gång i timmen. Är VERSION där nyare än
+   den som körs visas en rad överst. Sidan laddas aldrig om av sig själv; boken sparas och synkas före omladdningen. */
+const verNewer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let verNext = 0;
+async function verCheck() {
+  if (DEMO || !/^https?:$/.test(location.protocol) || navigator.onLine === false || document.visibilityState !== 'visible' || Date.now() < verNext) return;
+  verNext = Date.now() + 36e5;
+  try {
+    const r = await fetch('sw.js?v=' + Date.now(), { cache: 'no-store', credentials: 'omit' }), m = r.ok ? /^const VERSION = '(\d+\.\d+\.\d+)'/m.exec(await r.text()) : null;
+    st.newVer = m && verNewer(m[1], APP_VERSION) ? m[1] : null; verRender();
+  } catch (_) { verNext = Date.now() + 3e5; }
+}
+function verRender() {
+  const el = $('#verBar'); if (!el) return; el.hidden = !st.newVer;
+  el.innerHTML = st.newVer ? `${ic('info')}<div class="txt"><b>Det finns en ny version av Tidfull</b> (${esc(st.newVer)}). Boken sparas innan sidan laddas om.</div><button class="btn sm primary" data-act="verReload">Ladda om</button><button class="btn sm ghost" data-act="verLater">Senare</button>` : '';
+}
+async function verReload(btn) {
+  document.activeElement?.blur?.(); // det som skrivs just nu sparas när fältet lämnas
+  busy(btn, true, 'Sparar …'); flush();
+  if (st.saveErr) { busy(btn, false); toast('Boken kunde inte sparas i webbläsaren. Spara en säkerhetskopia först.', { label: 'Säkerhetskopia …', fn: () => backupDlg() }); return; }
+  if (webOn() && navigator.onLine !== false) await Promise.race([webSync().catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+  flush(); if (db) await kvGet('bok').catch(() => {}); // väntar tills skrivningen före är klar
+  if (st.saveErr) { busy(btn, false); toast('Boken kunde inte sparas i webbläsaren. Spara en säkerhetskopia först.'); return; }
+  location.reload();
+}
+
 /* ───────────── Start ───────────── */
 I.more = '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>';
 (async () => {
@@ -9449,6 +9686,7 @@ I.more = '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circ
   addEventListener('online', () => { if (webOn()) webSync(); });
   addEventListener('offline', () => { if (webOn()) webState('offline'); });
   const webWake = () => { if (webOn() && document.visibilityState === 'visible' && Date.now() - webLast > 15000) webSync(); };
+  verCheck(); addEventListener('focus', verCheck); document.addEventListener('visibilitychange', verCheck); setInterval(verCheck, 6e5);
   addEventListener('focus', webWake); document.addEventListener('visibilitychange', webWake);
   setInterval(() => { if (Date.now() - webLast > 110000) webWake(); }, 120000);
   if (st.newer) openDlg(`<h2 id="dlgTitle">Boken är sparad i en nyare version</h2><p>${esc(st.loadErr)}</p><p>Den här versionen (${APP_VERSION}) skriver <b>inte</b> över den. Ladda om sidan så hämtas den nya versionen – exempelboken visas så länge.</p><div class="dlg-foot"><button class="btn ghost" data-act="badRawDl">${ic('export')}Spara boken som fil</button><button class="btn primary" data-act="reloadApp">Ladda om</button></div>`);
@@ -9460,6 +9698,7 @@ if (/[?&]test\b/.test(location.search)) window.SISYFOS = { get S() { return S; }
   logoFrom, logoAlpha, rateFor, rv, rPut, rHist, rateSnap, repriceSince, signOn, checkOn, wkOpen, perReady, weekItems, invoiceData, invoicePdf, invoiceCsv, locked, handled, moveDay, dragAt, xrList, xrRows, invSel, costPut, costRemove, costsAt, pCosts, cTot, get COST() { return COST; }, setCell, weekEvent, weekState, webApply, save, log, uid, devId, apply, select, cell, closeCellPop, render, derive, diaryData, diaryPdf, rep,
   who, viewing, isAdm, asPick, wkChecked, openWeeksOf, repriceOrders, repricePrune, eRate, monday, today, live, mine, priceGate, closeDlg, alertsHtml, budgetPct, get E() { return E; },
   orphanFix, proj, taskOf, parseQuick, r2, invCalc, keyFp, keyFpOk, kdfOk, keyProof, shRefHtml, restoreRow, removeRowData, invUnlockOf, spanMinus, hdSet, invNewFromBasis, invEdRead, orgOverlay, get IDX() { return IDX; },
+  joinPlan, withBook, verCheck, verNewer, verAgain: () => { verNext = 0; return verCheck(); }, unsyncSince, webState, webWhy,
   bookFacts, replaceAsk, invDedupe, tidyBook, int, renumShow, webSaveText, periodLabel, pEs, billable, amountOf, prevRows, invPeriod, diaryPeriod };
 })();
 </script>

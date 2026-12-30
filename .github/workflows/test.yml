@@ -66,6 +66,8 @@ jobs:
         run: python test/synk_test.py
       - name: Rättningarna i 0.21.2 – full disk, spärrar, hopslagna rutor, import, fakturanummer
         run: python test/rattning2_test.py
+      - name: Slå ihop två bokfiler, ny version, när boken inte når kontot
+        run: python test/slaihop_test.py
       - name: Startrutan, exemplet i eget fönster och Skapa konto som guide
         run: python test/konto_test.py
       - name: Namnbytet och sparandet – meny, statusrad, säkerhetskopia, bok från 0.20.7

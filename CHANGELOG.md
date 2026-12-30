@@ -1,5 +1,26 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.21.3
+
+Filformat 12, oförändrat.
+
+**Slå ihop två bokfiler**
+- *Importera bok …* och *Återställ från fil …* känner igen när filen är **samma bok** som den öppna och föreslår att slå ihop dem i stället för att ersätta. Tid, projekt, kunder, kostnader, fakturor och dagsanteckningar från båda kommer med. En annan bok ersätter som förut.
+- **Du ser först vad som händer:** nya, ändrade och tömda rutor, nya projekt och kunder, och tid som hamnar i en hanterad eller signerad period. Inget ändras förrän du väljer *Slå ihop*.
+- **Rutor med tid i båda böckerna** listas med valen *Behåll min*, *Behåll filens* och *Lägg ihop*. Lika timmar och anteckning föreslås räknas en gång, och låst tid föreslås stå kvar.
+- Skiljer sig samma projekt, kund eller inställning väljer du vilken bok som gäller. Samma kostnad i båda räknas en gång. Har två fakturor samma nummer behåller den i din bok numret.
+- **Ögonblicksbild och *Ångra*.** Med konto synkas resultatet som en vanlig ändring, så det dina andra enheter har skrivit rörs inte.
+- Fungerar också med krypterade kopior, även från ett tidigare konto, och med äldre filformat. Inte i en organisation.
+
+**Ny version**
+- Raden *Det finns en ny version av Tidfull – Ladda om* visas när en nyare version ligger ute. Tidfull frågar vid start, när fönstret får fokus och högst en gång i timmen. Boken sparas och synkas före omladdningen, och sidan laddas aldrig om av sig själv.
+
+**När boken inte når kontot**
+- *Offline* betyder nu att enheten saknar nät. Finns det nät men servern inte går att nå står det *Når inte servern*, med en förklaring: ett webbfilter eller en brandvägg kan stoppa sidan.
+- Har ändringar inte nått kontot på tre dagar kommer en röd varning: *Inte sparad i kontot sedan 9 dec*, med knappen *Spara säkerhetskopia*. Den vilar ett dygn efter en sparad kopia och försvinner när boken har synkats.
+
+Test: `test/slaihop_test.py` (nytt, körs i GitHub).
+
 ## 0.21.2
 
 Filformat 12, oförändrat. Rättningar efter granskningen av 0.21.1. Ladda om Tidfull på alla dina enheter.

@@ -268,7 +268,7 @@ def appen():
 
         txt = ev(B, "async () => { const b = JSON.parse(JSON.stringify(S)); b.register.book.name = 'Krypterad kopia'; return encBookText(b); }")
         f = pathlib.Path(S.tmp, 'kopia.sisyfos'); f.write_text(txt, encoding='utf-8')
-        akt(B, 'importBook'); B.set_input_files('#imFile', str(f)); B.click('#dlg [data-act=doImport]'); B.fill('#ulPw', PW); B.click('#dlg [data-act=encOpenGo]'); B.wait_for_selector('#dlg [data-act=replaceGo]', timeout=20000)
+        akt(B, 'importBook'); B.set_input_files('#imFile', str(f)); B.click('#dlg [data-act=doImport]'); B.fill('#ulPw', PW); B.click('#dlg [data-act=encOpenGo]'); B.wait_for_selector('#dlg [data-act=joinReplace]', timeout=20000); B.click('#dlg [data-act=joinReplace]'); B.wait_for_selector('#dlg [data-act=replaceGo]', timeout=20000)  # samma bok: 0.21.3 föreslår att slå ihop först
         ok(post(B) == fore, 'B5: också en krypterad kopia från samma konto frågar först'); B.click('#dlg [data-act=replaceGo]'); B.wait_for_timeout(800)
         ok(post(B)['name'] == 'Krypterad kopia', 'B5: och öppnas efter bekräftelse'); B.click('#toast [data-act=toastAct]'); synka(B); synka(A)
         ok(post(A) == fore and post(B) == fore, 'B5: Ångra fungerar även där')
