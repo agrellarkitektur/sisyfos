@@ -64,7 +64,8 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(1200)
 
     # ── Boken och datamodellen
-    ok(ev(pg, "() => [S.version, FORMAT_VERSION]") == [12, 12], 'format 12')
+    FMT = ev(pg, '() => FORMAT_VERSION')
+    ok(ev(pg, "() => [S.version, FORMAT_VERSION]") == [FMT, FMT], f'bokens format är appens ({FMT})')
     ks = ev(pg, KOSTER)
     ok(sorted(c['text'] for c in ks) == ['Nybyggnadskarta', 'Plottning A1', 'Underkonsult VVS'], f'tre kostnader, den borttagna räknas inte ({[c["text"] for c in ks]})')
     ok(abs(kost(pg, 'Underkonsult VVS')['total'] - 13200) < .01, 'påslag 10 % på 12 000 kr = 13 200 kr')

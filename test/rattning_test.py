@@ -59,7 +59,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: js.append(str(e)))
     pg.clock.install(time=datetime.datetime(2026, 11, 18, 10, 0))
     pg.goto(URL); pg.wait_for_timeout(1200)
-    ok(ev(pg, "() => S.version") == 12, 'format 12')
+    ok(ev(pg, "() => S.version === FORMAT_VERSION"), 'bokens format är appens')
 
     # ── A1: två poster i samma ruta
     RK, D = 'proj1~upg2', '2026-11-16'

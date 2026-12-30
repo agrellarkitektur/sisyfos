@@ -208,10 +208,10 @@ def appen():
         ov['register']['book'].update({'serialStart': {'re': "^(?=2)'?(\\d+)$", 'n': 7}, 'calendar': {'2026': {'days': {'2026-12-24': 4}, 'hours': 1900, 'at': '2026-12-01T08:00:00.000Z', 'by': 'pers1'}}, 'name': 'Ek & <Bok> "AB"', 'logo': {'src': 'data:image/jpeg;base64,/9j/4A+=', 'w': 10, 'h': 5}})
         ov['register']['people'][0]['vacation'] = {'perYear': 25, 'yearStart': '04-01', 'from': '2026-04-01', 'saved': [4, 2]}; ov['prefs']['aliases'] = {'db ner': "log '3 h' & <x>"}
         ok(ev(pg, "(b) => { const a = JSON.stringify(b); return JSON.stringify(tidyBook(b)) === a; }", ov), 'A1: påminnelser, prislistor, löpnummer, kalender, logga, egna kommandon och text med tecken är orörda')
-        for v in range(6, 13):
+        for v in range(6, 14):
             raw = (ROT / 'test' / 'bocker' / f'format-{v}.json').read_text(encoding='utf-8')
             lika = ev(pg, "(raw) => { const m = JSON.stringify(migrate(JSON.parse(raw))); return m === JSON.stringify(tidyBook(JSON.parse(m))) && !/x[0-9a-f]{16}/.test(m) && !m.includes('2000-01-01'); }", raw)
-            if v == 12: lika = lika and ev(pg, "(raw) => { const a = JSON.parse(raw); return JSON.stringify(tidyBook(JSON.parse(raw))) === JSON.stringify(a); }", raw)
+            if v == 13: lika = lika and ev(pg, "(raw) => { const a = JSON.parse(raw); return JSON.stringify(tidyBook(JSON.parse(raw))) === JSON.stringify(a); }", raw)
             ok(lika, f'A1: vanlig bok i format {v} ändras inte av kontrollen')
         # ── B12
         ok(ev(pg, "() => [r2(1.5 * 99.99), r2(0.15 * 56.3), r2(-1.5 * 99.99), r2(1.005), r2(0.1 + 0.2), r2(2.675)]") == [149.99, 8.45, -149.99, 1.01, 0.3, 2.68], 'B12: öret stämmer')

@@ -58,7 +58,7 @@ För dig som fakturerar din egen tid – till exempel konsult med eget bolag. V�
 
 - **Projekt med timpris och budget.** Timpriset anges direkt på projektet; tomt = ditt vanliga pris. Interna projekt (administration och liknande) finns kvar.
 - **Inga kunder, ingen normtid, inget kompsaldo, ingen semester eller frånvaro.** Det som döljs ligger kvar i boken och syns igen i fullständigt läge.
-- **En rapport: Öppen tid** – timmar och belopp som inte är hanterade, för alla projekt eller ett projekt, till och med vald månad. Med eller utan dagboksrader, som PDF eller CSV, och med *Markera som hanterat* när fakturan är skickad.
+- **En rapport: Öppen tid** – timmar och belopp som inte är hanterade, för alla projekt eller ett projekt, till och med vald månad. Med eller utan dagboksrader, som PDF eller CSV, och med *Markera som hanterat* när fakturan är skickad. Det som markerats finns under **Historik**.
 
 ## Timpriser
 
@@ -94,14 +94,14 @@ När veckans tid är klar **checkar du av veckan** – rutorna låses tills du �
 
 Tidfull gör alltid ett **underlag** att föra in i bokföringsprogrammet: *Rapporter → Fakturaunderlag*, eller knappen *Fakturaunderlag* på kund- och projektsidan. Riktiga fakturor är ett tillägg som slås på särskilt – se *Fakturor* nedan.
 
-- Underlaget tar med **öppen debiterbar tid** för en kund (alla projekt) eller ett projekt i perioden **Från – Till** (pilarna går en hel månad i taget) – som standard även äldre öppen tid. Hanterad tid ingår inte.
-- **Rapportförslagen** under reglagen (0.20.2) ger all öppen tid **till och med i dag**, oavsett vad perioden står på, och underlaget säger dagen (*10 aug 2026 – 23 nov 2026*), inte månaden.
+- Underlaget tar med **öppen debiterbar tid** för en kund (alla projekt) eller ett projekt i perioden **Från – Till** (pilarna går en hel månad i taget) – som standard även äldre öppen tid. Hanterad tid ingår inte, men kan visas – se *Innehåll* nedan.
+- **Rapportförslagen** under reglagen (0.20.2) har en knapp per projekt med öppen tid i båda lägena (0.22.0; hela kunden väljs i listan) och ger all öppen tid **till och med i dag**, oavsett vad perioden står på, och underlaget säger dagen (*10 aug 2026 – 23 nov 2026*), inte månaden.
 - Tiden summeras per projekt, uppgift, roll och timpris, med summa exkl. moms, moms och summa inkl. moms. Kundens fakturaadress, org.nr och referens står med.
 - **PDF** att läsa eller bifoga och **CSV** (semikolon, decimalkomma, UTF-8) att öppna i Excel eller föra in i bokföringsprogrammet. Projektdagboken är specifikationen.
 - **Bara tid med timmar** blir rader (0.20.3): har timmarna i en ruta tömts men anteckningen står kvar ligger anteckningen kvar i boken (och syns i den utfällda dagboken), men projektdagboken får ingen rad med 0,0.
 - **Loggan** (0.20.3): en PNG med genomskinlig botten visas utan vit ruta i rapporterna på skärmen, och en svart eller grå logga inverteras i mörkt läge så att den syns. PDF:erna och fakturorna använder som förut loggan på vit botten. En logga som valts före 0.20.3 behöver väljas igen för att få detta.
 - **Dagboksrader** (valet *Dagboksrader med datum och anteckning*) kan ställas upp **en rad per tidpost** eller **per dag och vecka** (0.19.0) – se *Per dag och vecka* nedan.
-- **Markera som hanterat** låser tiden i underlaget per projekt – från den äldsta öppna tiden som ingår till periodens slut – så att den inte kommer med nästa gång. Det som redan är hanterat rörs inte.
+- **Markera som hanterat** låser tiden i underlaget per projekt – från den äldsta öppna tiden som ingår till periodens slut – så att den inte kommer med nästa gång. Det som redan är hanterat rörs inte. Rapporten sparas i historiken.
 
 ### Per dag och vecka (0.19.0)
 
@@ -109,14 +109,25 @@ Projektdagboken (*Uppställning*) och fakturaunderlagets dagboksrader kan visas 
 
 ### Utan belopp och egna rader (0.19.1)
 
-- **Belopp** under *Fler val* (från 0.20.2; tidigare *Innehåll*) i fakturaunderlaget (i enkelt läge *Öppen tid*): av ger ett underlag med bara timmar – inga belopp, à-priser eller moms, och rubriken *Öppen tid*. Projektdagboken har samma val under *Belopp → Visa inte belopp*. CSV:en har alltid beloppen.
-- **Egna rader** – t.ex. *Underkonsult, se separat dagbok* – läggs till med *Egen rad* ovanför förhandsvisningen: beskrivning, timmar och timpris (självkostnad) eller ett belopp direkt, och påslag i procent (0 % går bra). Totalt = belopp × (1 + påslag). Raderna står i en egen tabell och ingår i summan (och momsen) i projektdagboken och fakturaunderlaget, på skärmen, i PDF:en och i CSV:en. De gäller projektet (projektdagboken) eller urvalet (fakturaunderlaget), **sparas inte i boken** och påverkar inte budget, hanterad tid eller fakturor – de finns kvar tills appen laddas om.
+- **Visa belopp** under *Innehåll* i fakturaunderlaget (i enkelt läge *Öppen tid*): av ger ett underlag med bara timmar – inga belopp, à-priser eller moms, och rubriken *Öppen tid*. Projektdagboken har samma val under *Belopp → Visa inte belopp*. CSV:en har alltid beloppen.
+- **Egna rader** – t.ex. *Underkonsult, se separat dagbok* – läggs till med *+ Egen rad* ovanför förhandsvisningen: beskrivning, timmar och timpris (självkostnad) eller ett belopp direkt, och påslag i procent (0 % går bra). Totalt = belopp × (1 + påslag). Raderna står i en egen tabell och ingår i summan (och momsen) i projektdagboken och fakturaunderlaget, på skärmen, i PDF:en och i CSV:en. De gäller projektet (projektdagboken) eller urvalet (fakturaunderlaget), och påverkar inte budget eller fakturor. De finns kvar tills appen laddas om, eller tills rapporten markeras som hanterad – då **sparas de med rapporten i historiken** (0.22.0) och tas bort från underlaget, så att de inte kommer med på nästa.
 
-### Fler val och hanterat hittills (0.20.2)
+### Innehåll och hanterad tid i underlaget (0.22.0)
 
-Projektdagboken och fakturaunderlaget visar bara det viktigaste: vad, period och innehåll. **Fler val** (utfällbart, stängt från början och med en kort sammanfattning) har belopp, uppställning och veckor utan tid – och i projektdagboken budgetläget. *Egen period* finns inte längre: Från och Till syns alltid.
+Reglagen är en rad: projekt, period och **Innehåll ▾**, som visar läget kort (*Dagbok, belopp*) och öppnar en meny med resten. Menyn står kvar medan man kryssar och stängs med Esc eller ett klick utanför; på telefon är den en panel nedifrån. Precis ovanför förhandsvisningen ligger *+ Egen rad*, *PDF*, *CSV*, *Skapa faktura* och *Markera som hanterat*, och raden står kvar när man rullar (på telefon nertill). Projektdagboken har samma uppställning, med belopp, budgetläge och *Per dag och vecka* i menyn.
 
-Med belopp på kan fakturaunderlaget visa **Hanterat före och med detta underlag**: per projekt det som redan är markerat som hanterat (fakturerat) – tid och kostnader –, det här underlaget och totalt, och mot budgeten när projektet har en (inte för medarbetare). Egna rader står på en egen rad. På skärmen och i PDF:en, belopp exkl. moms.
+- **Tid: Öppen · Hanterad · Båda.** *Hanterad* visar samma rader som för öppen tid – datum, uppgift, anteckning, timmar och belopp – grupperade per rapport, med länk till rapporten. Med *Båda* står den hanterade tiden för sig och dämpad. **Bara öppen tid räknas i *Att fakturera*.** PDF:en har en rubrik och CSV:en en kolumn *Status* som säger vad som redan är hanterat. Finns ingen öppen tid visar knappen *Visa dem* den hanterade.
+- **Summering av tidigare hanterat** (hette *Hanterat före och med detta underlag* före 0.22.0) ger en tabell per projekt med det som redan är hanterat (fakturerat) – tid och kostnader –, det här underlaget och totalt, och mot budgeten när projektet har en (inte för medarbetare). Egna rader står på en egen rad. Belopp exkl. moms. Tabellen visas också när det inte finns någon öppen tid.
+
+### Historik (0.22.0)
+
+När ett underlag eller en projektdagbok markeras som hanterad, eller en faktura utfärdas, sparas rapporten under *Rapporter → Historik*: datum, projekt, period, timmar och belopp, med sökning och projektfilter. Därifrån går den att öppna, ladda ner som PDF (och CSV för underlag) och häva. Tidbokens panel visar för en låst ruta när den hanterades och i vilken rapport, och projektsidan listar rapporterna under *Hanterad tid*.
+
+- **Sparas som ett recept, inte som PDF.** Tiden är låst, så rapporten ritas om ur boken och tar ett par kilobyte. Kundens och företagets uppgifter, projektets och uppgifternas namn, momssatsen, loggan och de egna raderna är frysta och ändras inte om du byter namn eller adress. Innehållet blir detsamma; PDF:ens utseende följer appens version.
+- **Hävs hanteringen** sparas raderna i rapporten först. Den ligger kvar som den var, märkt *hävd* eller *delvis hävd*, även om tiden ändras efteråt.
+- **Varje dag hör till en rapport** – en ny rapport låser bara de dagar som inte redan var hanterade.
+- **Tid som hanterats före 0.22.0** har ingen sparad rapport. Den står som *ingen sparad rapport* och återskapas ur boken när man öppnar den. Egna rader från den tiden finns inte kvar.
+- Bara administratören ser historiken; medarbetarnas enheter får den inte.
 
 ### Kostnader (0.20.0)
 
@@ -331,6 +342,8 @@ Tidfull är en PWA och fungerar utan nät.
 
 Boken är en JSON-fil med versionsnummer (`format`). Varje ändring av formatet får en migrering, och **gamla böcker går alltid att öppna** i nyare versioner. En bok från en nyare version öppnas inte av en äldre – och skrivs aldrig över.
 
+Format 13 (0.22.0) lade till rapporthistoriken, `register.reports`: en lista med recept `{id, at, by, kind: 'invoice'|'diary', sel, from, to, spans, opt, head, vat, xr?, sum, chk, inv?, undone?, data?}`. `spans` är dagarna som rapporten låste, `head` de frysta uppgifterna, `chk` en kontrollsumma av raderna och `data` raderna själva när hanteringen hävts. Migreringen lägger in en tom lista – formatet höjs för att en äldre app inte ska tappa historiken när den sparar boken. En äldre flik i samma webbläsare laddas om när den nya versionen startar.
+
 Format 12 (0.20.0) lade till kostnader på dagboken: händelsetypen `cost` i personens logg (`{entryId, data: {date, projectId, taskId, text, amount, markup, qty?, unit?, price?}}` – postens hela innehåll, det senaste gäller; `data: {deleted: true}` tar bort den). `amount` är beloppet före påslaget (= `qty × price` när antal och à-pris finns), `markup` påslaget i procent. Formatet höjs för att en äldre app inte ska tappa kostnaderna när den sparar boken.
 
 Format 11 (0.17.0) lade till timpriser med datum: ett pris (`roles[].rate`, `projects[].roleRates`, `projects[].personRates`, och de nya `customers[].roleRates` och `tasks[].rate`) är ett tal som gäller alltid eller en prislista `[{from: 'ÅÅÅÅ-MM-DD', rate}]`, där `rate: null` betyder nästa nivå. Dessutom inställningen för signering (`book.signWeeks`). Inget räknas om i migreringen – formatet höjs för att en äldre app inte ska läsa en prislista som ett tal.
@@ -358,7 +371,7 @@ python3 test/oppna_gamla_bocker.py
 | `manifest.webmanifest`, `icon.svg`, `*.png` | Appikon och installation |
 | `feedback.php` | Tar emot synpunktsformuläret och skickar det som e-post. Sparar ingenting |
 | `api.php` | Servern för lagring på webben och organisationerna – tar bara emot krypterade böcker och delar |
-| `test/` | Gamla böcker och kontrollen att de öppnas (`oppna_gamla_bocker.py`), test av fakturorna (`faktura_test.py` och `faktura2_test.py` – betalningar, kunder utomlands och SIE), test av boken i delar och nycklarna (`delar_test.py`), av arbetet med flera (`flera_test.py` – vems tidbok, åt andra, omräkning för medarbetare, medarbetarens gränssnitt), av flödet utan avcheckning och veckouppställningen i rapporterna (`enkel_test.py`), av rapporterna utan belopp, egna rader och att dra tid till en annan dag (`rapport2_test.py`), av kostnaderna på dagboken (`kostnad_test.py`), av rättningarna ur granskningen av 0.20.0 (`rattning_test.py`) av synken med ett projekt som tas bort mot osynkad tid (`synk_test.py`, mot `php -S`) av startrutan, exemplet och guiden för konto (`konto_test.py`), av namnbytet och sparandet – menyn, statusraden, säkerhetskopian och en bok sparad av 0.20.7 (`spara_test.py`), av att slå ihop två bokfiler, raden om ny version och varningen när boken inte når kontot (`slaihop_test.py`), test av servern (`api_test.py`, också organisationerna), av en organisation med admin på två enheter och en medarbetare (`org_test.py`) och av synken mellan två enheter (`webb_test.py`, körs för hand). För hand vid omskrivningar: `stor_bok.py` bygger en testbok på tio år, `prestanda.py` mäter vanliga åtgärder med den och `jamfor_versioner.py` kontrollerar att skärmarna är lika med en tidigare version |
+| `test/` | Gamla böcker och kontrollen att de öppnas (`oppna_gamla_bocker.py`), test av fakturorna (`faktura_test.py` och `faktura2_test.py` – betalningar, kunder utomlands och SIE), test av boken i delar och nycklarna (`delar_test.py`), av arbetet med flera (`flera_test.py` – vems tidbok, åt andra, omräkning för medarbetare, medarbetarens gränssnitt), av flödet utan avcheckning och veckouppställningen i rapporterna (`enkel_test.py`), av rapporterna utan belopp, egna rader och att dra tid till en annan dag (`rapport2_test.py`), av kostnaderna på dagboken (`kostnad_test.py`), av rättningarna ur granskningen av 0.20.0 (`rattning_test.py`) av synken med ett projekt som tas bort mot osynkad tid (`synk_test.py`, mot `php -S`) av startrutan, exemplet och guiden för konto (`konto_test.py`), av namnbytet och sparandet – menyn, statusraden, säkerhetskopian och en bok sparad av 0.20.7 (`spara_test.py`), av att slå ihop två bokfiler, raden om ny version och varningen när boken inte når kontot (`slaihop_test.py`), av rapporthistoriken, hanterad tid och reglagen (`historik_test.py`), av uppgraderingen från äldre versioner med osynkad tid och av gamla enheter mot en bok i det nya formatet (`uppgradering_test.py`, hämtar de gamla versionerna ur git), test av servern (`api_test.py`, också organisationerna), av en organisation med admin på två enheter och en medarbetare (`org_test.py`) och av synken mellan två enheter (`webb_test.py`, körs för hand). För hand vid omskrivningar: `stor_bok.py` bygger en testbok på tio år, `prestanda.py` mäter vanliga åtgärder med den och `jamfor_versioner.py` kontrollerar att skärmarna är lika med en tidigare version |
 
 ## Publicera på ett webbhotell
 

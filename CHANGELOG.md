@@ -1,5 +1,32 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.22.0
+
+**Filformat 13.** Ladda om Tidfull på alla dina enheter. En enhet med en äldre version kan inte läsa boken i kontot förrän den har laddats om; det du skrivit där ligger kvar och synkas efteråt.
+
+**Historik över hanterade rapporter**
+- När du markerar ett underlag eller en projektdagbok som hanterad, eller utfärdar en faktura, sparas rapporten under *Rapporter → Historik*. Öppna den igen, ladda ner PDF eller CSV, eller häv den. Sökning och projektfilter.
+- **Rapporten ser ut som när den gjordes:** kundens och företagets uppgifter, namnen, momssatsen, loggan och dina egna rader är sparade med den. De egna raderna följer med och tas bort från underlaget.
+- **Häver du hanteringen** ligger rapporten kvar som den var, märkt *hävd* eller *delvis hävd*. Har tiden ändrats på något annat sätt säger rapporten till.
+- Tidbokens panel och projektsidan visar när tiden hanterades och i vilken rapport.
+- Tid som hanterats tidigare står som *ingen sparad rapport* och återskapas ur boken när du öppnar den.
+
+**Se hanterad tid i underlaget**
+- **Tid: Öppen · Hanterad · Båda** – hanterad tid visas rad för rad med anteckningar, grupperad per rapport. Bara öppen tid räknas i *Att fakturera*; PDF:en och CSV:en säger vad som redan är hanterat.
+- Är allt i perioden hanterat finns knappen *Visa dem*.
+- *Hanterat före och med detta underlag* heter nu *Summering av tidigare hanterat* och fungerar också utan öppen tid.
+
+**Enklare panel**
+- En rad: projekt, period och **Innehåll ▾** med alla val. *Fler val* är borta.
+- *+ Egen rad*, *PDF*, *CSV*, *Skapa faktura* och *Markera som hanterat* ligger precis ovanför förhandsvisningen och står kvar när du rullar. På telefon ligger de nertill och Innehåll öppnas nedifrån.
+- Snabbknapparna i fullt läge är en per projekt med öppen tid, som i enkelt läge. Hela kunden väljs i listan.
+
+**Rättat**
+- **En flik med en äldre version kan inte längre skriva över boken** när en ny version med nytt filformat har öppnats i en annan flik. Den gamla fliken laddas om.
+- **Ögonblicksbilden före en uppgradering** togs aldrig. Nu sparas boken som den var före uppgraderingen under *Inställningar → Spara boken → Avancerat*.
+
+Test: `test/historik_test.py` och `test/uppgradering_test.py` (nya, körs i GitHub). Uppgraderingen är provad direkt från 0.20.6, 0.21.2 och 0.21.3 med tre veckors osynkad tid. Beloppen i 5 360 rapporter är jämförda med 0.21.2 utan skillnad.
+
 ## 0.21.3
 
 Filformat 12, oförändrat.

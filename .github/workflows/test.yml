@@ -9,7 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-24.04  # fast version – Playwright känner till systempaketen här
     steps:
+      # Hela historiken: uppgraderingstestet kör riktiga gamla versioner ur git
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -68,6 +71,10 @@ jobs:
         run: python test/rattning2_test.py
       - name: Slå ihop två bokfiler, ny version, när boken inte når kontot
         run: python test/slaihop_test.py
+      - name: Rapporthistoriken, hanterad tid och reglagen
+        run: python test/historik_test.py
+      - name: Uppgraderingen från 0.20.6, 0.21.2 och 0.21.3 med osynkad tid, och gamla enheter mot format 13
+        run: python test/uppgradering_test.py
       - name: Startrutan, exemplet i eget fönster och Skapa konto som guide
         run: python test/konto_test.py
       - name: Namnbytet och sparandet – meny, statusrad, säkerhetskopia, bok från 0.20.7

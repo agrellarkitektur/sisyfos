@@ -5,7 +5,8 @@ Sisyfos 0.20.2 – rapporternas reglage (filformat 12 oförändrat).
 Kontrollerar i en riktig webbläsare att
   – fakturaunderlaget och projektdagboken har Från och Till synliga från början (ingen Egen period),
     och att pilarna går en hel månad i taget,
-  – Belopp, uppställning och tomma veckor ligger under Fler val, som är stängd från början och minns sitt läge,
+  – allt innehåll ligger i menyn Innehåll ▾ (0.22.0), som är stängd från början, står kvar medan man kryssar och stängs
+    med Esc eller klick utanför,
   – rapportförslagen ger all öppen tid till och med i dag – oavsett vad perioden ovanför står på –
     och att underlaget (skärm och PDF) säger dagen, inte månaden,
   – Hanterat före och med detta underlag: tidigare hanterad tid och kostnad + det här underlaget, totalt och mot budget
@@ -33,6 +34,9 @@ def nb(s): return s.replace('\xa0', ' ').replace(' ', ' ')
 def kr(x): return f"{int(round(x)):,}".replace(',', ' ')
 PDF = "() => { const v = rep().inv, [f, t] = v.custom ? [v.from, v.to] : [v.ym + '-01', v.ym + '-31']; return Array.from(invoicePdf(invoiceData(v.sel, f, t, v.old, v.rows), v.sel)); }"
 
+def meny(pg, oppen=True):
+    if pg.locator('#repPop').is_visible() != oppen: pg.click('#repInBtn'); pg.wait_for_timeout(200)
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block', accept_downloads=True)
@@ -48,10 +52,12 @@ with sync_playwright() as p:
     pg.click('.rail [data-page=rapporter]'); pg.wait_for_timeout(500)
     ok(pg.locator('#ivCustom').count() == 0 and pg.locator('#ivM').count() == 0, 'ingen Egen period och ingen månadsväljare')
     ok(pg.locator('#ivFrom').is_visible() and pg.locator('#ivTo').is_visible(), 'Från och Till syns från början')
-    ok(pg.locator('details.rep-adv').count() == 1 and not pg.locator('details.rep-adv').evaluate('d => d.open'), 'Fler val finns och är stängd')
-    ok(not pg.locator('#ivAmt').is_visible() and not pg.locator('#ivLay').is_visible(), 'Belopp och uppställning ligger under Fler val')
-    ok('Med belopp' in pg.inner_text('.rep-adv summary'), f"sammanfattningen säger läget ({pg.inner_text('.rep-adv summary')!r})")
-    ok(pg.locator('#ivOld').is_visible() and pg.locator('#ivRows').is_visible(), 'All öppen tid före perioden och Dagboksrader syns')
+    ok(pg.locator('#repInBtn').count() == 1 and pg.locator('#repPop').is_hidden() and pg.locator('details.rep-adv').count() == 0, 'Innehåll finns, menyn är stängd och Fler val är borta')
+    ok('belopp' in pg.inner_text('#repInBtn'), f"knappen säger läget ({pg.inner_text('#repInBtn')!r})")
+    y = pg.evaluate("() => ['#ivS', '#ivFrom', '#repInBtn'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))")
+    ok(max(y) - min(y) <= 2, f'projekt, period och innehåll på en rad ({y})')
+    meny(pg); ok(all(pg.locator('#' + i).is_visible() for i in ('ivShow', 'ivOld', 'ivRows', 'ivLay', 'ivEmpty', 'ivAmt', 'ivPrev')), 'allt innehåll ligger i menyn')
+    pg.keyboard.press('Escape'); ok(pg.locator('#repPop').is_hidden() and pg.evaluate("() => document.activeElement.id") == 'repInBtn', 'Esc stänger och fokus går tillbaka till knappen')
 
     pg.select_option('#ivS', 'p:proj1'); pg.wait_for_timeout(300)
     pg.fill('#ivFrom', '2026-10-01'); pg.locator('#ivFrom').dispatch_event('change'); pg.wait_for_timeout(300)
@@ -91,14 +97,13 @@ with sync_playwright() as p:
     ok(ev(pg, "() => periodLabel('2026-11-01', '2026-11-23')") == '1 nov 2026 – 23 nov 2026', 'etiketten mitt i månaden')
     ok(ev(pg, "() => periodLabel('2026-10-01', '2026-10-31')") == 'Oktober 2026', 'en hel månad i det förflutna heter månaden')
 
-    # ── Fler val och Hanterat före och med detta underlag
-    pg.click('.rep-adv summary'); pg.wait_for_timeout(300)
-    ok(pg.locator('#ivAmt').is_visible() and pg.locator('#ivPrev').is_visible(), 'Fler val öppnas')
-    ok(ev(pg, "() => rep().adv") is True, 'läget sparas')
+    # ── Innehåll och Summering av tidigare hanterat
+    meny(pg)
+    ok(pg.locator('#ivAmt').is_visible() and pg.locator('#ivPrev').is_visible(), 'menyn öppnas')
     ok(not pg.locator('#ivPrev').is_checked() and pg.locator('.paper .prev-t').count() == 0, 'Hanterat före är av från början')
-    pg.select_option('#ivS', 'p:proj1'); pg.wait_for_timeout(300)
-    ok(pg.locator('details.rep-adv').evaluate('d => d.open'), 'Fler val förblir öppen efter omritning')
+    pg.select_option('#ivS', 'p:proj1'); pg.wait_for_timeout(300); meny(pg)
     pg.check('#ivPrev'); pg.wait_for_timeout(400)
+    ok(pg.locator('#repPop').is_visible() and pg.evaluate("() => document.activeElement.id") == 'ivPrev', 'menyn står kvar öppen medan man kryssar, med fokus kvar')
     ok(pg.locator('.paper .prev-t').count() == 1, 'tabellen syns')
     exp = ev(pg, """() => { const P = proj('proj1'); let h = 0; for (const e of pEs('proj1')) if (!e.deleted && e.hours > 0 && billable(e) && handled('proj1', e.date)) h += amountOf(e);
       for (const c of pCosts('proj1')) if (handled('proj1', c.date)) h += cTot(c);
@@ -110,16 +115,18 @@ with sync_playwright() as p:
         ok(kr(exp[2]) in rad and f"{round((exp[0] + exp[1]) / exp[2] * 100)} %" in rad, 'budget och andel')
     txt = nb(pdftext(pg, PDF))
     ok('Hanterat före och med detta underlag' in txt and kr(exp[0] + exp[1]) in txt, 'tabellen i PDF:en')
-    ok('Med belopp · ' in pg.inner_text('.rep-adv summary') and 'Tidigare hanterat' in pg.inner_text('.rep-adv summary'), 'sammanfattningen tar med valet')
+    ok('belopp' in pg.inner_text('#repInBtn') and 'tidigare hanterat' in pg.inner_text('#repInBtn'), 'knappen tar med valet')
+    pg.locator('.paper .pp-title').click(); pg.wait_for_timeout(150); ok(pg.locator('#repPop').is_hidden(), 'klick utanför stänger')
     # egna rader står för sig
     pg.click('[data-act=xrAdd][data-k=inv]'); pg.wait_for_timeout(300)
     pg.fill('#xrT', 'Underkonsult el'); pg.fill('#xrA', '5000'); pg.click('#xrForm button[type=submit]'); pg.wait_for_timeout(400)
     rader = [nb(t) for t in pg.locator('.paper .prev-t tbody tr').all_inner_texts()]
     ok(len(rader) == 3 and 'Egna rader' in rader[1] and 'Summa' in rader[2] and kr(exp[0] + exp[1] + 5000) in rader[2], f'egna rader och summa ({rader})')
     # bara med belopp
+    meny(pg)
     pg.uncheck('#ivAmt'); pg.wait_for_timeout(300)
     ok(pg.locator('#ivPrev').is_disabled() and pg.locator('.paper .prev-t').count() == 0, 'utan belopp: ingen tabell, valet avstängt')
-    ok('Bara timmar' in pg.inner_text('.rep-adv summary'), 'sammanfattningen: Bara timmar')
+    ok('bara timmar' in pg.inner_text('#repInBtn'), 'knappen: bara timmar')
     pg.check('#ivAmt'); pg.wait_for_timeout(300)
     ok(pg.locator('.paper .prev-t').count() == 1, 'belopp på igen: tabellen tillbaka')
     # alla projekt: en rad per projekt + summa
@@ -130,9 +137,8 @@ with sync_playwright() as p:
     # ── Projektdagboken
     ev(pg, "() => { rep().tab = 'diary'; rep().pid = 'proj1'; render(); }"); pg.wait_for_timeout(400)
     ok(pg.locator('#rpCustom').count() == 0 and pg.locator('#rpFrom').is_visible() and pg.locator('#rpTo').is_visible(), 'dagboken: Från och Till, ingen Egen period')
-    ok(pg.locator('#rpAmt').is_visible(), 'dagboken: Fler val är öppen (läget delas)')
-    pg.click('.rep-adv summary'); pg.wait_for_timeout(300)
-    ok(not pg.locator('#rpAmt').is_visible() and not pg.locator('#rpLay').is_visible(), 'dagboken: Belopp och uppställning under Fler val')
+    meny(pg); ok(all(pg.locator('#' + i).is_visible() for i in ('rpAmt', 'rpBud', 'rpLay', 'rpEmpty')), 'dagboken: belopp, budget och uppställning i menyn')
+    meny(pg, False)
     pg.click('[data-act=rpMonth][data-d="-1"]'); pg.wait_for_timeout(300)
     f0, t0 = pg.input_value('#rpFrom'), pg.input_value('#rpTo')
     ok(t0.endswith(('-30', '-31', '-28', '-29')) and f0.endswith('-01'), f'dagboken: pilen ger en hel månad ({f0} – {t0})')
@@ -143,7 +149,7 @@ with sync_playwright() as p:
 
     # ── 390 px
     pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
-    ev(pg, "() => { rep().tab = 'invoice'; rep().adv = true; render(); }"); pg.wait_for_timeout(400)
+    ev(pg, "() => { rep().tab = 'invoice'; render(); }"); pg.wait_for_timeout(400)
     w = pg.locator('.rep-ctl').evaluate('e => [e.scrollWidth, e.clientWidth]')
     ok(w[0] <= w[1] + 1, f'reglagen ryms på 390 px ({w})')
     ok(not js, f'inga JavaScript-fel {js}')

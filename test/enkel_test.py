@@ -56,6 +56,10 @@ def pdftext(pg, js):
     with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as f: f.write(b); p = f.name
     return subprocess.run(['pdftotext', '-layout', p, '-'], capture_output=True, text=True).stdout
 
+def meny(pg):
+    """Öppna Innehåll ▾ (0.22.0) om menyn är stängd"""
+    if not pg.locator('#repPop').is_visible(): pg.click('#repInBtn'); pg.wait_for_timeout(200)
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx, pg, js = starta(b, BOK)
@@ -117,18 +121,18 @@ with sync_playwright() as p:
     akt(pg, 'unhandle', p='proj1', ym='2026-10')
     if pg.locator('#dlg:not([hidden]) [data-act=unhandleForce]').count(): pg.click('#dlg [data-act=unhandleForce]'); pg.wait_for_timeout(300)
     ev(pg, "() => { setCell('proj1~upg2', '2026-10-20', { hours: 1.5, note: 'skisser fasad' }); }")
-    ev(pg, f"() => {{ const r = rep(); r.tab = 'diary'; r.pid = 'proj1'; r.custom = true; r.from = '2026-10-01'; r.to = '2026-11-15'; r.lay = 'task'; r.empty = false; r.amount = 'ex'; r.adv = true; }}")
+    ev(pg, f"() => {{ const r = rep(); r.tab = 'diary'; r.pid = 'proj1'; r.custom = true; r.from = '2026-10-01'; r.to = '2026-11-15'; r.lay = 'task'; r.empty = false; r.amount = 'ex'; }}")
     pg.click('.rail [data-page=rapporter]'); pg.wait_for_timeout(500)
     tot_task = ev(pg, "() => { const d = diaryData('proj1', '2026-10-01', '2026-11-15', 'ex'); return [d.hours, d.amount, d.lay]; }")
     ok(tot_task[2] == 'task' and pg.locator('.paper tr.wk-s').count() == 0, 'Per uppgift som förut')
-    pg.select_option('#rpLay', 'week'); pg.wait_for_timeout(400)
+    meny(pg); pg.select_option('#rpLay', 'week'); pg.wait_for_timeout(400)
     ok(pg.locator('.paper tr.wk-s').count() >= 3, f'Per dag och vecka: summarad per vecka ({pg.locator(".paper tr.wk-s").count()})')
     rad = pg.locator('.paper tr:has-text("20 okt")').first.inner_text()
     ok('Bygglov' in rad and 'Skiss' in rad and '4,5' in rad.replace('.', ','), f'20 okt: båda uppgifterna på en rad ({rad!r})')
     v43 = pg.locator('.paper tr.wk-s:has-text("Vecka 43")').inner_text()
     ok('10' in v43, f'vecka 43 summeras ({v43!r})')
     ok(pg.locator('.paper tr.wk-e').count() == 0, 'utan valet syns inga tomma veckor')
-    pg.check('#rpEmpty'); pg.wait_for_timeout(400)
+    meny(pg); pg.check('#rpEmpty'); pg.wait_for_timeout(400)
     tom = pg.locator('.paper tr.wk-e').all_inner_texts()
     ok(len(tom) >= 2 and all('ingen rapporterad tid' in t for t in tom), f'veckor utan tid: {tom}')
     ok(any('Vecka 44' in t for t in tom) and any('Vecka 46' in t for t in tom), 'vecka 44–46 står som tomma')
@@ -143,6 +147,7 @@ with sync_playwright() as p:
     pg.click('.rail [data-page=tid]'); pg.wait_for_timeout(200)
     pg.click('.rail [data-page=rapporter]'); pg.wait_for_timeout(400)
     pg.select_option('#ivS', 'p:proj1'); pg.wait_for_timeout(300)
+    meny(pg)
     ok(pg.locator('#ivLay').is_disabled() if not pg.locator('#ivRows').is_checked() else True, 'Dagboksrader-valet är av utan dagboksrader')
     if not pg.locator('#ivRows').is_checked(): pg.check('#ivRows'); pg.wait_for_timeout(300)
     pg.select_option('#ivLay', 'week'); pg.wait_for_timeout(400)

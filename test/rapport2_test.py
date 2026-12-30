@@ -55,6 +55,10 @@ def kol(pg, d):
     b = pg.locator(f'.wkv .b-head .dh[data-dh="{d}"]').bounding_box()
     return b['x'] + b['width'] / 2
 
+def meny(pg):
+    """Öppna Innehåll ▾ (0.22.0) om menyn är stängd"""
+    if not pg.locator('#repPop').is_visible(): pg.click('#repInBtn'); pg.wait_for_timeout(200)
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block', accept_downloads=True)
@@ -65,7 +69,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(1200)
 
     # ── Projektdagboken: veckosumman och kolumnerna
-    ev(pg, "() => { const r = rep(); r.tab = 'diary'; r.pid = 'proj1'; r.custom = true; r.from = '2026-10-01'; r.to = '2026-11-15'; r.lay = 'week'; r.empty = true; r.amount = 'ex'; r.adv = true; }")
+    ev(pg, "() => { const r = rep(); r.tab = 'diary'; r.pid = 'proj1'; r.custom = true; r.from = '2026-10-01'; r.to = '2026-11-15'; r.lay = 'week'; r.empty = true; r.amount = 'ex'; }")
     pg.click('.rail [data-page=rapporter]'); pg.wait_for_timeout(500)
     ws = pg.locator('.paper tr.wk-s').first
     bt = ws.evaluate("tr => getComputedStyle(tr.cells[0]).borderTopWidth")
@@ -98,10 +102,10 @@ with sync_playwright() as p:
     ok('Egna rader' in txt and 'Underkonsult' in txt and '8 800' in txt, 'egna rader i PDF:en')
     ok('Underkonsult' not in json.dumps(ev(pg, "() => S")), 'egna rader sparas inte i boken')
     # utan belopp i dagboken: bara timmar
-    pg.select_option('#rpAmt', 'none'); pg.wait_for_timeout(300)
+    meny(pg); pg.select_option('#rpAmt', 'none'); pg.wait_for_timeout(300)
     pp = pg.inner_text('.paper')
     ok('Underkonsult' in pp and '8 800' not in pp.replace(' ', ' '), 'utan belopp: egna rader bara med timmar')
-    pg.select_option('#rpAmt', 'ex'); pg.wait_for_timeout(300)
+    meny(pg); pg.select_option('#rpAmt', 'ex'); pg.wait_for_timeout(300)
     # ändra och ta bort med Ångra
     pg.click('.xr-l [data-act=xrEdit]'); pg.wait_for_timeout(300)
     pg.fill('#xrM', '0'); pg.click('#xrForm button[type=submit]'); pg.wait_for_timeout(300)
@@ -116,18 +120,19 @@ with sync_playwright() as p:
     # ── Fakturaunderlaget: belopp av och egna rader
     ev(pg, "() => { const r = rep(); r.tab = 'invoice'; render(); }"); pg.wait_for_timeout(400)
     pg.select_option('#ivS', 'p:proj1'); pg.wait_for_timeout(300)
+    meny(pg)
     if not pg.locator('#ivRows').is_checked(): pg.check('#ivRows'); pg.wait_for_timeout(300)
     ok(pg.locator('#ivAmt').is_checked(), 'belopp är på som standard')
     ok(' kr' in pg.inner_text('.paper'), 'med belopp: kronor i underlaget')
-    pg.uncheck('#ivAmt'); pg.wait_for_timeout(400)
+    meny(pg); pg.uncheck('#ivAmt'); pg.wait_for_timeout(400)
     pp = pg.inner_text('.paper')
     ok(' kr' not in pp.replace(' ', ' ') and 'Öppen tid' in pp and 'Att fakturera' not in pp, 'utan belopp: bara timmar, rubriken Öppen tid')
     get = "() => { const v = rep().inv, f = v.custom ? v.from : v.ym + '-01', t = v.custom ? v.to : v.ym + '-31'; return Array.from(invoicePdf(invoiceData(v.sel, f, t, v.old, v.rows), v.sel)); }"
     txt = pdftext(pg, get)
     ok(' kr' not in txt.replace(' ', ' ') and 'Timmar' in txt and 'Öppen tid' in txt, 'PDF:en utan belopp')
-    pg.select_option('#ivLay', 'week'); pg.wait_for_timeout(300)
+    meny(pg); pg.select_option('#ivLay', 'week'); pg.wait_for_timeout(300)
     ok(pg.locator('.paper tr.wk-s td').first.evaluate("td => td.parentElement.cells.length") == 2, 'veckosumman utan beloppskolumn')
-    pg.check('#ivAmt'); pg.wait_for_timeout(300)
+    meny(pg); pg.check('#ivAmt'); pg.wait_for_timeout(300)
     pg.click('[data-act=xrAdd][data-k=inv]'); pg.wait_for_timeout(300)
     pg.fill('#xrT', 'Underkonsult el'); pg.fill('#xrA', '5000'); pg.fill('#xrM', '15'); pg.click('#xrForm button[type=submit]'); pg.wait_for_timeout(400)
     dd = ev(pg, "() => { const v = rep().inv, f = v.custom ? v.from : v.ym + '-01', t = v.custom ? v.to : v.ym + '-31', d = invoiceData(v.sel, f, t, v.old, v.rows); return [d.amount, d.xrA, d.vatA + d.vatX, d.vat]; }")
