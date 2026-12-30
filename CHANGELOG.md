@@ -1,5 +1,36 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.21.2
+
+Filformat 12, oförändrat. Rättningar efter granskningen av 0.21.1. Ladda om Tidfull på alla dina enheter.
+
+**Viktigast**
+- **En bokfil kan inte längre köra kod i appen.** Bokens id:n, datum och tal kontrolleras när en bok läses in – från en fil, kontot eller en medarbetares tidlogg – och skyddas där de skrivs ut. En vanlig bok ändras inte.
+- **Full disk på servern ger ett fel i stället för en halv bok.** Boken och kontofilen skrivs färdigt och kontrolleras innan de byts ut. Går det inte säger appen till, och förra versionen är hel.
+- **Tid i samma ruta från två enheter backas eller tappas inte.** Hopslagna timmar räknas alltid fram ur posterna. En ändring på en enhet som inte sett allt läggs på rätt summa.
+
+**Konto och sparande**
+- **Importera bok, Återställ från fil och Ny bok på en inloggad enhet frågar först:** rutan säger att boken ersätts också i kontot och på andra enheter, jämför böckerna (namn, tidposter, senaste tid, projekt) och har *Ångra* efteråt.
+- **Loggar du in på ett konto utan bok** frågar Tidfull innan boken på enheten läggs in där. Det går också att börja med en tom bok.
+- **Skapa konto klarar ett tappat svar:** försvann svaret på vägen blir nästa försök klart i stället för att säga att koden inte gäller.
+- **Bara ett riktigt kvitto räknas som sparat.** Svarar servern utan ny version skickas boken igen. Har servern återställts från en äldre kopia slås böckerna ihop utan att det som bara finns här tas bort.
+- En **ögonblicksbild** tas också när en hämtning från kontot tar bort projekt, kunder eller tid.
+- **Inställningar → Spara boken** visar samma läge som statusraden, även när sparandet i kontot inte går igenom.
+- Statusraden säger *Öppnar boken …* tills boken är inläst, och klick innan dess gör ingenting.
+
+**Fakturor**
+- **Samma fakturanummer från två enheter:** fakturan som redan finns i kontot behåller numret, den andra får nästa lediga. Beskedet ligger kvar tills det kvitteras.
+- **Öret:** 1,5 × 99,99 blir 149,99 kr. Utfärdade fakturor ändras inte.
+
+**Servern**
+- Misslyckade försök räknas per konto och avsändare, med ett högre gemensamt tak, så att ingen utomstående enkelt kan låsa ute någon. Samtidiga försök kan inte smita förbi gränsen. Inloggade enheter påverkas inte.
+- Svaret för glömt lösenord avslöjar inte om en adress har konto.
+- `feedback.php` lägger sin räknare i datamappen och skickar inget om den inte går att skriva. Öppna `feedback.php` i webbläsaren för att se läget (`rate`).
+
+**Data och integritet** (appen och README): sedan den 30 december 2026 sparas varje natt en krypterad säkerhetskopia hos Hetzner Online GmbH i Falkenstein, Tyskland, som är nytt underbiträde bredvid one.com. I appen syns det bara på tidfull.se.
+
+Test: `test/rattning2_test.py` (nytt, körs i GitHub), också en bok från 0.20.6 med tre veckors osynkad tid.
+
 ## 0.21.1
 
 Filformat 12, oförändrat. Bara text.

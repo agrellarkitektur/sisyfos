@@ -23,6 +23,7 @@ BAS = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/'
 URL = BAS + 'index.html?test'
 BOK = json.loads((ROT / 'test' / 'bocker' / 'format-12.json').read_text(encoding='utf-8'))
 BILDER = ROT / 'test' / '_bilder'; BILDER.mkdir(exist_ok=True)
+VER = re.search(r"APP_VERSION = '([\d.]+)'", (ROT / 'index.html').read_text(encoding='utf-8')).group(1)
 GAMMAL = ROT / '_v0207'  # ignoreras av git (.gitignore: /_v*/)
 fel = 0
 def ev(page, fn, arg=None):
@@ -55,7 +56,7 @@ try:
             ok(fore[0] == '0.20.7' and idb, f'1: 0.20.7 har sparat boken i IndexedDB ({fore[0]}, {fore[1]})')
             pg.goto(URL); pg.wait_for_selector('#saveState'); pg.wait_for_timeout(800)
             efter = ev(pg, "() => [document.querySelector('#alfaBtn .v-num').textContent, R().book.name, log().length, !!document.querySelector('.wel-v')]")
-            ok(efter[0] == '0.21.0' and efter[1] == fore[1] and efter[2] == fore[2] and not efter[3], f'1: 0.21.0 öppnar samma bok, ingen startruta ({efter})')
+            ok(efter[0] == VER and efter[1] == fore[1] and efter[2] == fore[2] and not efter[3], f'1: {VER} öppnar samma bok, ingen startruta ({efter})')
         else:
             pg.add_init_script(f"if (!sessionStorage.getItem('lagd')) {{ localStorage.setItem('sisyfos.bok', {json.dumps(json.dumps(BOK))}); sessionStorage.setItem('lagd', '1'); }}")
             pg.goto(URL); pg.wait_for_selector('#saveState'); pg.wait_for_timeout(800)

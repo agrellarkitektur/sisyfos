@@ -58,9 +58,21 @@ function ren(string $s, int $max, bool $rader = false): string {
   return mb_substr(trim($s), 0, $max, 'UTF-8');
 }
 
+// Räknarens fil, öppnad och låst (0.21.2): i datamappen som står i api-config.php, annars i serverns mapp för tillfälliga filer
+function rakna() {
+  $c = __DIR__ . '/api-config.php'; $c = is_file($c) ? @include $c : null;
+  $data = is_array($c) ? rtrim(trim((string)($c['data'] ?? '')), '/') : '';
+  foreach (array_filter([$data, sys_get_temp_dir()]) as $dir) {
+    if ($dir === $data && !@is_dir($dir)) continue;
+    $fp = @fopen($dir . '/sisyfos-feedback-rate.json', 'c+');
+    if ($fp && flock($fp, LOCK_EX)) return $fp;
+  }
+  return null;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 // Kontroll: öppna feedback.php i webbläsaren (0.20.4). Visar bara varifrån inställningen kommer, inga adresser.
-if ($_SERVER['REQUEST_METHOD'] === 'GET') svar(200, ['ok' => true, 'config' => konfig()['var'], 'mail' => function_exists('mail') ? 'finns' : 'saknas']);
+if ($_SERVER['REQUEST_METHOD'] === 'GET') svar(200, ['ok' => true, 'config' => konfig()['var'], 'mail' => function_exists('mail') ? 'finns' : 'saknas', 'rate' => rakna() ? 'ok' : 'går inte att skriva – inget skickas']);
 $K = konfig();
 $TO = $K['to']; $ENVELOPE = $K['from'];
 $DOMAIN = substr(strrchr($ENVELOPE, '@'), 1);
@@ -91,17 +103,18 @@ if (is_array($in['info'] ?? null)) {
   $info = "Tidfull $v (format $f), skärm $sc";
 }
 
-// Gemensam räknare utan något om avsändaren
-$fil = sys_get_temp_dir() . '/sisyfos-feedback-rate.json';
-$fp = @fopen($fil, 'c+');
-if ($fp && flock($fp, LOCK_EX)) {
-  $tider = json_decode(stream_get_contents($fp) ?: '[]', true) ?: [];
-  $tider = array_values(array_filter($tider, fn($t) => $t > time() - 3600));
-  if (count($tider) >= MAX_HOUR) { flock($fp, LOCK_UN); fclose($fp); svar(429, ['ok' => false, 'error' => 'Många synpunkter just nu – försök igen om en stund.']); }
-  $tider[] = time();
-  ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($tider));
-  flock($fp, LOCK_UN); fclose($fp);
-}
+// Gemensam räknare utan något om avsändaren. Går den inte att läsa och skriva skickas inget (0.21.2) – annars
+// skulle spärren mot massutskick falla bort utan att någon märkte det.
+$fp = rakna();
+if (!$fp) svar(503, ['ok' => false, 'error' => 'Servern kan inte ta emot synpunkter just nu – skicka e-post i stället.']);
+$tider = json_decode(stream_get_contents($fp) ?: '[]', true) ?: [];
+$tider = array_values(array_filter($tider, fn($t) => $t > time() - 3600));
+if (count($tider) >= MAX_HOUR) { flock($fp, LOCK_UN); fclose($fp); svar(429, ['ok' => false, 'error' => 'Många synpunkter just nu – försök igen om en stund.']); }
+$tider[] = time(); $ny = json_encode($tider);
+// Skriv över från början och korta sedan filen: är disken full blir det fel här, innan något skickas
+rewind($fp); $skrivet = @fwrite($fp, $ny); $klar = $skrivet === strlen($ny) && fflush($fp) && ftruncate($fp, strlen($ny));
+flock($fp, LOCK_UN); fclose($fp);
+if (!$klar) svar(503, ['ok' => false, 'error' => 'Servern kan inte ta emot synpunkter just nu – skicka e-post i stället.']);
 
 $amne = 'Tidfull – ' . $kind . ($subject !== '' ? ': ' . $subject : '');
 $text = $message . "\n\n—\n"

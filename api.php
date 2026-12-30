@@ -34,7 +34,8 @@ const KEEP_HISTORY  = 10;                  // tidigare versioner som sparas
 const TOKEN_DAYS    = 90;                  // enhetens inloggning gäller så länge sedan senaste användning
 const MAX_TOKENS    = 20;                  // inloggade enheter per konto
 const FAIL_WINDOW   = 900;                 // sekunder
-const FAIL_ACCOUNT  = 8;                   // misslyckade inloggningar per konto och fönster
+const FAIL_ACCOUNT  = 8;                   // misslyckade inloggningar per konto från samma avsändare och fönster
+const FAIL_TOTAL    = 60;                  // … per konto från alla avsändare tillsammans (0.21.2)
 const FAIL_IP       = 30;                  // misslyckade försök per IP och fönster
 const KDF_NAME      = 'PBKDF2-SHA-256';
 const KDF_ITER      = 600000;
@@ -133,17 +134,48 @@ function secret(): string {
 function acc_id(string $email): string { return substr(hash_hmac('sha256', 'acc|' . $email, secret()), 0, 40); }
 function acc_dir(string $id): string { return dpath('acc/' . $id); }
 
-/* Läs-ändra-skriv en JSON-fil under lås. $fn får datan (eller null) och returnerar ny data eller null för oförändrat. */
-function locked_json(string $file, callable $fn): mixed {
-  $fp = fopen($file, 'c+');
-  if (!$fp || !flock($fp, LOCK_EX)) fel(500, 'storage', 'Servern kunde inte låsa en fil.');
+/* Skriv en fil så att den är hel eller inte ändrad alls (0.21.2): först till en tillfällig fil, där antalet byte
+   kontrolleras (full disk ger en halv fil utan fel), sedan byts namnet. Svarar 507 om det inte gick – eller false med $soft. */
+function write_tmp(string $tmp, string $raw): bool {
+  clearstatcache(true, $tmp);
+  $n = @file_put_contents($tmp, $raw);
+  if ($n === strlen($raw)) return true;
+  @unlink($tmp); return false;
+}
+function write_atomic(string $f, string $raw, bool $soft = false): bool {
+  $tmp = $f . '.tmp';
+  if (write_tmp($tmp, $raw)) { if (@rename($tmp, $f)) return true; @unlink($tmp); }
+  if ($soft) return false;
+  full();
+}
+function full(): never { fel(507, 'disk', 'Servern kunde inte spara – utrymmet på servern kan vara slut. Inget har ändrats i kontot, och boken finns kvar på din enhet.'); }
+
+/* Läs-ändra-skriv en JSON-fil under lås. $fn får datan (eller null) och returnerar [ny data eller null för oförändrat, svar]
+   och ev. en tredje: en funktion som körs när den nya filen är färdigskriven men innan den gäller (0.21.2, boken i 'put').
+   Filen byts ut i stället för att skrivas på plats, så att full disk aldrig ger en halv fil. Eftersom låset sitter på
+   filen kontrolleras efter låsningen att den inte hann bytas ut under väntan. $soft: strunta i en ändring som inte går att spara. */
+function locked_json(string $file, callable $fn, bool $soft = false): mixed {
+  for ($i = 0; ; $i++) {
+    $fp = @fopen($file, 'c+');
+    if (!$fp || !flock($fp, LOCK_EX)) fel(500, 'storage', 'Servern kunde inte låsa en fil.');
+    clearstatcache(true, $file);
+    $nu = @stat($file);
+    if ($nu && $nu['ino'] === fstat($fp)['ino']) break;
+    flock($fp, LOCK_UN); fclose($fp);
+    if ($i > 200) fel(503, 'busy', 'Servern är upptagen. Försök igen om en stund.');
+  }
   $raw = stream_get_contents($fp);
   $data = $raw ? json_decode($raw, true) : null;
-  try { [$ny, $ret] = $fn($data); }
-  finally {
-    if (isset($ny) && $ny !== null) { ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($ny, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); fflush($fp); }
-    flock($fp, LOCK_UN); fclose($fp);
-  }
+  try {
+    $res = $fn($data); [$ny, $ret] = $res;
+    if ($ny !== null) {
+      $tmp = $file . '.tmp';
+      if (write_tmp($tmp, json_encode($ny, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))) {
+        if (isset($res[2])) $res[2]();
+        if (!rename($tmp, $file)) full();
+      } elseif (!$soft) full();
+    }
+  } finally { flock($fp, LOCK_UN); fclose($fp); }
   return $ret;
 }
 function read_json(string $file): ?array {
@@ -154,21 +186,45 @@ function read_json(string $file): ?array {
 }
 
 /* ---------- begränsning av försök ---------- */
-function client_key(): string { return 'ip|' . substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', secret()), 0, 24); }
-function fails(array $keys, bool $add = false): array {
-  return locked_json(dpath('rate.json'), function ($d) use ($keys, $add) {
-    $d = is_array($d) ? $d : []; $nu = time(); $ut = [];
-    foreach ($d as $k => $tider) { $tider = array_values(array_filter($tider, fn($t) => $t > $nu - FAIL_WINDOW)); if ($tider) $d[$k] = $tider; else unset($d[$k]); }
-    foreach ($keys as $k) { if ($add) $d[$k][] = $nu; $ut[$k] = count($d[$k] ?? []); }
-    return [$d, $ut];
+/* Ett försök räknas innan det prövas och räknas bort om det lyckas (0.21.2) – så kan många samtidiga försök inte
+   smita förbi gränsen. För ett konto räknas försöken per avsändare (FAIL_ACCOUNT), med ett högre gemensamt tak
+   (FAIL_TOTAL): den som gissar från en annan adress låser inte ute kontots ägare. En inloggad enhet (giltig token)
+   har en egen räknare i stället för kontots. IPv6 räknas per nät (/64). */
+function client_key(): string {
+  $ip = (string)($_SERVER['REMOTE_ADDR'] ?? ''); $b = @inet_pton($ip);
+  if ($b !== false && strlen($b) === 16 && !str_starts_with($b, str_repeat("\0", 10) . "\xff\xff")) $ip = bin2hex(substr($b, 0, 8));
+  return 'ip|' . substr(hash_hmac('sha256', $ip, secret()), 0, 24);
+}
+function acc_limits(string $id): array { return ['acc|' . $id . '|' . client_key() => FAIL_ACCOUNT, 'acc|' . $id => FAIL_TOTAL]; }
+function tok_limits(string $id, string $th): array { return ['tok|' . $id . '|' . substr($th, 0, 24) => FAIL_ACCOUNT]; }
+function rate_clean(mixed $d): array {
+  $d = is_array($d) ? $d : []; $nu = time();
+  foreach ($d as $k => $tider) { $tider = array_values(array_filter((array)$tider, fn($t) => $t > $nu - FAIL_WINDOW)); if ($tider) $d[$k] = $tider; else unset($d[$k]); }
+  return $d;
+}
+function guard(): void {
+  if (count(rate_clean(read_json(dpath('rate.json')))[client_key()] ?? []) >= FAIL_IP) slow_down();
+}
+function slow_down(): never { fel(429, 'slow_down', 'För många misslyckade försök. Vänta en kvart och försök igen.'); }
+/* Räkna ett försök, eller svara 429 om någon gräns är nådd */
+function attempt(array $limits = []): array {
+  $limits += [client_key() => FAIL_IP];
+  $ok = locked_json(dpath('rate.json'), function ($d) use ($limits) {
+    $d = rate_clean($d);
+    foreach ($limits as $k => $max) if (count($d[$k] ?? []) >= $max) return [null, false];
+    foreach ($limits as $k => $_) $d[$k][] = time();
+    return [$d, true];
   });
+  if (!$ok) slow_down();
+  return array_keys($limits);
 }
-function guard(?string $accKey = null): void {
-  $keys = [client_key()]; if ($accKey) $keys[] = $accKey;
-  $n = fails($keys);
-  if ($n[client_key()] >= FAIL_IP || ($accKey && $n[$accKey] >= FAIL_ACCOUNT)) fel(429, 'slow_down', 'För många misslyckade försök. Vänta en kvart och försök igen.');
+function passed(array $keys): void {
+  locked_json(dpath('rate.json'), function ($d) use ($keys) {
+    $d = rate_clean($d);
+    foreach ($keys as $k) if (isset($d[$k])) { array_pop($d[$k]); if (!$d[$k]) unset($d[$k]); }
+    return [$d, null];
+  }, true);
 }
-function failed(?string $accKey = null): void { $keys = [client_key()]; if ($accKey) $keys[] = $accKey; fails($keys, true); }
 
 /* ---------- konton och inloggning ---------- */
 function acc_file(string $id): string { return acc_dir($id) . '/account.json'; }
@@ -201,7 +257,7 @@ function auth(): array {
       }
     }
     return [null, null];
-  });
+  }, true);
   if (!$acc) fel(401, 'auth', 'Inloggningen gäller inte längre.');
   $acc['_token'] = $th;
   return [$id, $acc];
@@ -225,7 +281,7 @@ function is_admin(): bool {
 }
 function require_admin(): void {
   if (is_admin()) return;
-  guard(); failed();
+  attempt();
   fel(403, 'admin', (config()['admin'] ?? '') === '' ? 'Ingen adminnyckel är satt på servern.' : 'Fel adminnyckel.');
 }
 function rmtree(string $dir): void {
@@ -349,7 +405,6 @@ function check_pubkeys(mixed $k): array {
   $j = fn($x) => ['kty' => (string)($x['kty'] ?? 'EC'), 'crv' => (string)($x['crv'] ?? 'P-256'), 'x' => (string)$x['x'], 'y' => (string)$x['y']];
   return ['enc' => $j($k['enc']), 'sig' => $j($k['sig']), 'at' => (string)$k['at'], 'fp' => (string)$k['fp']];
 }
-function write_atomic(string $f, string $raw): void { $tmp = $f . '.tmp'; file_put_contents($tmp, $raw); rename($tmp, $f); }
 
 /* ---------- åtgärder ---------- */
 $metod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -386,7 +441,14 @@ case 'register': {
   // skapar kontot och lägger in det i organisationen. Koden prövas innan något sägs om adressen (0.20.1, B5) –
   // utan giltig kod går det inte att ta reda på om en adress har konto.
   $okKod = use_code($kod, ['account', 'member'], $email);
-  if (!$okKod) { failed(); fel(403, 'invite', 'Inbjudningskoden gäller inte.'); }
+  if (!$okKod) {
+    attempt();
+    // Svaret på en lyckad registrering kom aldrig fram (0.21.2, B7): koden är förbrukad av just den här adressen – säg att
+    // kontot finns, så att appen kan logga in med de nycklar den redan har. Den som inte har koden får inte veta något.
+    $by = read_json(invites_file())[$kod]['by'] ?? [];
+    if (is_file(acc_file($id)) && in_array(substr(hash('sha256', $email), 0, 8), array_column($by, 'acc'), true)) fel(409, 'exists', 'Det finns redan ett konto med den e-postadressen. Logga in i stället.');
+    fel(403, 'invite', 'Inbjudningskoden gäller inte.');
+  }
   $dir = acc_dir($id);
   if (is_dir($dir) && is_file(acc_file($id))) {
     give_back($kod);
@@ -416,10 +478,9 @@ case 'login': {
   $need(); $in = json_in();
   $email = email_norm($in['email'] ?? '');
   $login = b64ok($in['login'] ?? '', 32);
-  $id = acc_id($email); $ak = 'acc|' . $id;
-  guard($ak);
+  $id = acc_id($email); $try = attempt(acc_limits($id));
   $f = acc_file($id);
-  if (!is_file($f)) { password_verify($login, dummy_hash()); failed($ak); fel(401, 'login', 'Fel e-postadress eller lösenord.'); }
+  if (!is_file($f)) { password_verify($login, dummy_hash()); fel(401, 'login', 'Fel e-postadress eller lösenord.'); }
   $device = (string)($in['device'] ?? '');
   $proof = isset($in['proof']) ? b64ok($in['proof'], 32) : null;
   $res = locked_json($f, function ($acc) use ($login, $device, $proof) {
@@ -430,7 +491,8 @@ case 'login': {
     $t = new_token($acc, $device);
     return [$acc, [$t, $acc]];
   });
-  if (!$res) { failed($ak); fel(401, 'login', 'Fel e-postadress eller lösenord.'); }
+  if (!$res) fel(401, 'login', 'Fel e-postadress eller lösenord.');
+  passed($try);
   svar(200, ['token' => "{$res[0]}.$id"] + public_acc($res[1]));
 }
 
@@ -534,19 +596,26 @@ case 'put': {
   $res = locked_json(acc_file($id), function ($acc) use ($match, $raw, $size, $dir, $fil) {
     if ((int)$match !== (int)$acc['rev']) return [null, ['conflict', $acc]];
     if ($fil['vault']['id'] !== $acc['vault']['id']) return [null, ['vault', $acc]];
-    // Flytta nuvarande bok till historiken, rensa så att kvoten räcker.
+    // Skriv boken först, till en tillfällig fil (0.21.2, A2). Går det inte ändras ingenting. Bytet sker när kontofilen också
+    // är färdigskriven: nuvarande bok till historiken, den nya på plats, och gamla versioner bort så att kvoten räcker.
+    $tmp = "$dir/book.tmp"; if (!write_tmp($tmp, $raw)) return [null, ['disk', $acc]];
+    $flytt = null; $bort = [];
     if ($acc['rev'] > 0 && is_file("$dir/book.sisyfos")) {
-      rename("$dir/book.sisyfos", "$dir/hist-{$acc['rev']}.sisyfos");
+      $flytt = "$dir/hist-{$acc['rev']}.sisyfos";
       $acc['history'][] = ['rev' => $acc['rev'], 'saved' => $acc['saved'], 'size' => $acc['size']];
     }
     while ($acc['history'] && (count($acc['history']) > KEEP_HISTORY || $size + array_sum(array_column($acc['history'], 'size')) > QUOTA)) {
-      $old = array_shift($acc['history']); @unlink("$dir/hist-{$old['rev']}.sisyfos");
+      $old = array_shift($acc['history']); $bort[] = "$dir/hist-{$old['rev']}.sisyfos";
     }
-    $tmp = "$dir/book.tmp"; file_put_contents($tmp, $raw); rename($tmp, "$dir/book.sisyfos");
     $acc['rev']++; $acc['saved'] = time(); $acc['size'] = $size;
-    return [$acc, ['ok', $acc]];
+    return [$acc, ['ok', $acc], function () use ($dir, $tmp, $flytt, $bort) {
+      if ($flytt && !rename("$dir/book.sisyfos", $flytt)) full();
+      if (!rename($tmp, "$dir/book.sisyfos")) { if ($flytt) @rename($flytt, "$dir/book.sisyfos"); full(); }
+      foreach ($bort as $b) @unlink($b);
+    }];
   });
   [$utfall, $acc] = $res;
+  if ($utfall === 'disk') full();
   if ($utfall === 'conflict') fel(409, 'conflict', 'Boken har ändrats från en annan enhet.', ['rev' => $acc['rev'], 'saved' => $acc['saved']]);
   if ($utfall === 'vault') fel(409, 'vault', 'Boken är krypterad med en annan nyckel än kontots. Logga in igen.', ['rev' => $acc['rev']]);
   svar(200, ['rev' => $acc['rev'], 'saved' => $acc['saved'], 'size' => $acc['size'], 'used' => usage($acc), 'quota' => QUOTA]);
@@ -557,19 +626,21 @@ case 'put': {
    inloggningshemligheten (old) eller beviset på boknyckeln (proof, sparat vid registrering eller inloggning) – den som
    bara kommit över en inloggad enhet ska inte kunna byta inloggning och låsa ute de andra. */
 case 'vault': {
-  $need(); [$id, $acc0] = auth(); $me = $acc0['_token']; $in = json_in(); $ak = 'acc|' . $id;
-  guard($ak);
+  $need(); [$id, $acc0] = auth(); $me = $acc0['_token']; $in = json_in();
   $vault = check_vault($in['vault'] ?? null);
   $login = isset($in['login']) ? b64ok($in['login'], 32) : null;
   $old = isset($in['old']) ? b64ok($in['old'], 32) : null;
   $proof = isset($in['proof']) ? b64ok($in['proof'], 32) : null;
   $others = !empty($in['logoutOthers']);
+  $try = attempt(tok_limits($id, $me));
   $byOld = $old !== null && password_verify($old, $acc0['login']);
   $byProof = $proof !== null && !empty($acc0['proof']) && password_verify($proof, $acc0['proof']);
   if (!$byOld && !$byProof) {
-    if ($old !== null || ($proof !== null && !empty($acc0['proof']))) { failed($ak); fel(401, 'login', 'Fel lösenord.'); }
+    if ($old !== null || ($proof !== null && !empty($acc0['proof']))) fel(401, 'login', 'Fel lösenord.');
+    passed($try);
     fel(403, 'reauth', 'Servern behöver lösenordet för att byta. Logga ut och in på webben på den här enheten och försök igen.');
   }
+  passed($try);
   $ok = locked_json(acc_file($id), function ($acc) use ($vault, $login, $others, $me, $proof, $byOld) {
     if ($vault['id'] !== $acc['vault']['id']) return [null, false];
     if ($byOld && $proof !== null && empty($acc['proof'])) $acc['proof'] = password_hash($proof, PASSWORD_DEFAULT);
@@ -588,10 +659,11 @@ case 'vault': {
 /* Beviset på boknyckeln (0.20.1, B4) för ett konto som saknar det: kräver token och inloggningshemligheten. Sparas bara
    första gången – ett bevis som redan finns ändras inte. */
 case 'proof': {
-  $need(); [$id, $acc0] = auth(); $in = json_in(); $ak = 'acc|' . $id;
-  guard($ak);
+  $need(); [$id, $acc0] = auth(); $in = json_in();
   $login = b64ok($in['login'] ?? '', 32); $proof = b64ok($in['proof'] ?? '', 32);
-  if (!password_verify($login, $acc0['login'])) { failed($ak); fel(401, 'login', 'Fel lösenord.'); }
+  $try = attempt(tok_limits($id, $acc0['_token']));
+  if (!password_verify($login, $acc0['login'])) fel(401, 'login', 'Fel lösenord.');
+  passed($try);
   locked_json(acc_file($id), function ($acc) use ($proof) { if (!is_array($acc) || !empty($acc['proof'])) return [null, null]; $acc['proof'] = password_hash($proof, PASSWORD_DEFAULT); return [$acc, null]; });
   svar(200);
 }
@@ -604,10 +676,10 @@ case 'rkbox': {
   $acc = read_json(acc_file(acc_id($email)));
   if ($acc && isset($acc['vault']['rk']['salt'], $acc['vault']['rk']['iv'], $acc['vault']['rk']['ct'])) {
     $v = $acc['vault'];
-    svar(200, ['vault' => ['v' => $v['v'] ?? 1, 'id' => $v['id'], 'created' => $v['created'] ?? null, 'rk' => $v['rk'], 'rkAt' => $v['rkAt'] ?? null]]);
+    svar(200, ['vault' => ['v' => $v['v'] ?? 1, 'id' => $v['id'], 'created' => null, 'rk' => $v['rk'], 'rkAt' => null]]);
   }
   $f = fn(string $vad, int $n) => base64_encode(substr(hash_hmac('sha512', "rk|$vad|" . $email, secret(), true), 0, $n));
-  svar(200, ['vault' => ['v' => 1, 'id' => rtrim(strtr($f('id', 9), '+/', 'AB'), '='), 'created' => null, 'rk' => ['salt' => $f('salt', 16), 'iv' => $f('iv', 12), 'ct' => $f('ct', 48)], 'rkAt' => null]]);
+  svar(200, ['vault' => ['v' => 1, 'id' => preg_replace('/[^A-Za-z0-9]/', '', $f('id', 9)), 'created' => null, 'rk' => ['salt' => $f('salt', 16), 'iv' => $f('iv', 12), 'ct' => $f('ct', 48)], 'rkAt' => null]]);
 }
 
 /* Steg 2: beviset på boknyckeln (räknat ur nyckeln som låstes upp med återställningsnyckeln) + ett nytt valv med nytt
@@ -616,27 +688,30 @@ case 'rkbox': {
 case 'recover': {
   $need(); $in = json_in();
   $email = email_norm($in['email'] ?? '');
-  $id = acc_id($email); $ak = 'acc|' . $id;
-  guard($ak);
+  $id = acc_id($email);
   $proof = b64ok($in['proof'] ?? '', 32);
   $login = b64ok($in['login'] ?? '', 32);
   $vault = check_vault($in['vault'] ?? null);
   $f = acc_file($id);
-  if (!is_file($f)) { password_verify($proof, dummy_hash()); failed($ak); fel(401, 'recover', 'Återställningsnyckeln stämmer inte för det kontot.'); }
+  $try = attempt(acc_limits($id));
+  if (!is_file($f)) { password_verify($proof, dummy_hash()); fel(401, 'recover', 'Återställningsnyckeln stämmer inte för det kontot.'); }
   $device = (string)($in['device'] ?? '');
   $res = locked_json($f, function ($acc) use ($proof, $login, $vault, $device) {
     if (!is_array($acc)) return [null, ['nej']];
     // Utan sparat bevis går kontot inte att återställa – samma svar som fel bevis, så att svaret inte avslöjar något
     if (!password_verify($proof, empty($acc['proof']) ? dummy_hash() : $acc['proof']) || empty($acc['proof'])) return [null, ['nej']];
     if ($vault['id'] !== $acc['vault']['id'] || ($vault['rk'] ?? null) != ($acc['vault']['rk'] ?? null)) return [null, ['valv']];
+    // rkbox lämnar inte ut valvets tidpunkter (0.21.2, B2 – de avslöjade att adressen har konto), så de tas härifrån
+    foreach (['created', 'rkAt'] as $k) $vault[$k] = $acc['vault'][$k] ?? null;
     $acc['vault'] = $vault;
     $acc['login'] = password_hash($login, PASSWORD_DEFAULT);
     $acc['tokens'] = [];
     $t = new_token($acc, $device);
     return [$acc, ['ok', $t, $acc]];
   });
+  if ($res[0] !== 'nej') passed($try);
   if ($res[0] === 'valv') fel(400, 'vault', 'Valvet hör inte till kontot.');
-  if ($res[0] !== 'ok') { failed($ak); fel(401, 'recover', 'Återställningsnyckeln stämmer inte för det kontot.'); }
+  if ($res[0] !== 'ok') fel(401, 'recover', 'Återställningsnyckeln stämmer inte för det kontot.');
   [, $tok, $acc] = $res;
   foreach ($acc['orgs'] ?? [] as $o) { $of = org_dir($o['id']) . "/env-$id.json"; if (is_file($of)) locked_json($of, fn($e) => [is_array($e) ? ['vault' => $vault] + $e : null, null]); }
   svar(200, ['token' => "$tok.$id"] + public_acc($acc));
@@ -650,11 +725,11 @@ case 'logout': {
 
 /* Radera kontot och allt på servern. Kräver inloggningshemligheten igen. */
 case 'delete': {
-  $need(); [$id, ] = auth(); $in = json_in();
-  $login = b64ok($in['login'] ?? '', 32); $ak = 'acc|' . $id;
-  guard($ak);
-  $acc = read_json(acc_file($id));
-  if (!$acc || !password_verify($login, $acc['login'])) { failed($ak); fel(401, 'login', 'Fel lösenord.'); }
+  $need(); [$id, $acc] = auth(); $in = json_in();
+  $login = b64ok($in['login'] ?? '', 32);
+  $try = attempt(tok_limits($id, $acc['_token']));
+  if (!password_verify($login, $acc['login'])) fel(401, 'login', 'Fel lösenord.');
+  passed($try);
   // Organisationer: en medarbetare går ur, en admin tar bort organisationen (med allt) – 0.16.1
   foreach ($acc['orgs'] ?? [] as $o) { if (($o['role'] ?? '') === 'admin') org_remove_all($o['id']); else org_drop($o['id'], $o['pid']); }
   rmtree(acc_dir($id));
@@ -670,9 +745,9 @@ case 'orgCreate': {
   if (!preg_match('/^o[0-9A-Za-z_-]{1,40}$/', $book) || !pid_ok($pid) || $name === '') fel(400, 'format', 'Boken saknar organisation, namn eller person.');
   foreach ($acc['orgs'] ?? [] as $o) { $x = read_json(org_file($o['id'])); if ($x && $x['book'] === $book) fel(409, 'org_exists', 'Boken är redan en organisation.'); }
   $kod = code_norm($in['code'] ?? '');
-  if (!use_code($kod, ['org'], $acc['email'])) { failed(); fel(403, 'invite', 'Koden för en organisation gäller inte.'); }
+  if (!use_code($kod, ['org'], $acc['email'])) { attempt(); fel(403, 'invite', 'Koden för en organisation gäller inte.'); }
   $oid = bin2hex(random_bytes(10)); mkdir(org_dir($oid), 0700, true);
-  file_put_contents(org_file($oid), json_encode(['v' => 1, 'id' => $oid, 'book' => $book, 'name' => $name, 'created' => time(), 'rev' => 0, 'saved' => null, 'size' => 0, 'members' => (object)[], 'parts' => (object)[]]), LOCK_EX);
+  if (!write_atomic(org_file($oid), json_encode(['v' => 1, 'id' => $oid, 'book' => $book, 'name' => $name, 'created' => time(), 'rev' => 0, 'saved' => null, 'size' => 0, 'members' => (object)[], 'parts' => (object)[]]), true)) { give_back($kod); rmtree(org_dir($oid)); full(); }
   $why = org_join($oid, $pid, $id, $acc['email'], 'admin');
   if ($why) { rmtree(org_dir($oid)); org_join_fail($kod, $why); }
   $dir = acc_dir($id);
@@ -688,7 +763,7 @@ case 'orgJoin': {
   $need(); [$id, $acc] = auth(); $in = json_in(); guard();
   $kod = code_norm($in['code'] ?? '');
   $k = use_code($kod, ['member'], $acc['email']);
-  if (!$k) { failed(); fel(403, 'invite', 'Inbjudningskoden gäller inte.'); }
+  if (!$k) { attempt(); fel(403, 'invite', 'Inbjudningskoden gäller inte.'); }
   $why = org_join($k['org'], $k['pid'], $id, $acc['email'], 'member');
   if ($why) org_join_fail($kod, $why);
   svar(200, ['org' => org_brief($k['org'], $k['pid'])]);
