@@ -1,5 +1,15 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.25.0
+
+**Inget ska se annorlunda ut.** Versionen förbereder för att kunna välja mellan två utseenden, *Klassisk* och *Glas*. Själva valet kommer i nästa version. Filformatet är oförändrat (15).
+
+**Under huven**
+- Ytor, kanter, linjer, rundningar, skuggor, hovring, markering och bakgrund styrs av gemensamma variabler (`--panel`, `--edge`, `--sep`, `--divider`, `--r`, `--r-ctl`, `--card-border`, `--panel-border`, `--shadow-card`, `--hover`, `--sel`, `--backdrop`) i stället för värden i varje regel. De äldre variablerna finns kvar.
+- Rapporternas papper använder inte de nya variablerna och förblir klassiskt, oavsett tema.
+
+Test: `test/tema_test.py` (ny, körs för hand) jämför 24 vyer med 0.24.0 i dator- och telefonbredd, ljust och mörkt: skärmbilderna och varje elements uträknade kant, rundning, skugga och färg.
+
 ## 0.24.0
 
 **Filformat 15.** Ladda om Tidfull på alla dina enheter. En enhet med en äldre version kan inte läsa boken i kontot förrän den har laddats om; det du skrivit där ligger kvar och synkas efteråt. Projekt utan betalplan räknas som förut.
