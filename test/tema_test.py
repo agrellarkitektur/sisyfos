@@ -67,7 +67,8 @@ VYER = [
     ('projektdagboken', dagbok),
     ('historik', lambda p: rapport(p, 'history')),
     ('fakturor', lambda p: rapport(p, 'invoices')),
-    ('inställningar', lambda p: sida(p, 'installningar')),
+    # avsnittet Utseende är nytt i 0.26.0 och räknas inte
+    ('inställningar', lambda p: (sida(p, 'installningar'), p.evaluate("() => document.querySelectorAll('#set-look, [data-to=set-look], .toc li:has([data-id=set-look])').forEach(e => e.remove())"))),
     ('kostnad', lambda p: (tid(p, 'week'), akt(p, 'costAdd', key='proj1~upg1|2026-10-20'))),
     ('kompakt vecka', lambda p: (ev(p, "() => { closeDlg(); S.prefs.compact = true; S.prefs.expanded = []; }"), tid(p, 'week'))),
     ('kompakt dag', lambda p: tid(p, 'day')),
@@ -84,6 +85,7 @@ def oppna(b, html, bredd, tema, bok=True):
     pg = ctx.new_page(); pg.js = []
     pg.on('pageerror', lambda e: pg.js.append(str(e)))
     pg.clock.install(time=datetime.datetime(2026, 11, 18, 10, 0)); pg.goto(URL); pg.wait_for_function('() => window.SISYFOS?.S'); pg.wait_for_timeout(900)
+    pg.evaluate("() => window.SISYFOS.lookSet?.('klassisk', false)")  # Glas är standard från 0.26.0
     pg.evaluate('() => document.fonts.ready'); return pg
 
 def skillnad(a, c, namn):

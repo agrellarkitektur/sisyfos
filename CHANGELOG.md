@@ -1,5 +1,18 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.26.0
+
+**Nytt utseende: Glas**, som blir standard. Vill du ha tillbaka det gamla väljer du **Klassisk** under *Inställningar → Utseende*, eller skriver `klassisk` i smartshell. Det ser ut som förut. Filformatet är oförändrat (15).
+
+- Ytorna är genomskinliga över en mjuk bakgrund som tar färg av **dina projekt**: de aktiva projekt du har mest tid i de senaste fyra veckorna.
+- **Toningens styrka** går att låsa upp och ändra i procent under *Utseende*. Det är en testfunktion: Tidfull testas bara med förvalet 30 %.
+- Ljust och mörkt väljs som förut och är oberoende av utseendet.
+- Valet gäller den här enheten. Det sparas inte i boken och synkas inte.
+- **Rapporter, PDF och utskrift** ser likadana ut i båda utseendena.
+- Har du bett enheten om mindre genomskinlighet blir ytorna nästan täta.
+
+Test: `test/glas_test.py` (ny) kontrollerar valet, att boken inte ändras, utskriften och kontrasten för varje text i 13 vyer, också med svart, vit och gul projektfärg. `test/tema_test.py` visar att Klassisk är oförändrad från 0.25.1.
+
 ## 0.25.1
 
 Synpunkter från en testare med fast pris. Filformatet är oförändrat (15).

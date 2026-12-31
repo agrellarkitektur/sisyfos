@@ -219,7 +219,8 @@ Kommer senare: påminnelsefaktura, flera momssatser på samma faktura, andra val
 
 - **Dagsanteckning** – en kort text för hela dagen (”studieresa Sthlm”, ”kurs”, ”mässa”) utöver anteckningarna per projekt. Skrivs i dagvyn, i panelen för en dag eller med `dag tor studieresa Sthlm`. Syns i veckans dagrubriker, i månadsvyn och i personsammanställningen. Låses med veckan.
 - **Egna kommandon** i smartshell – ett eget ord som betyder ett kommando, med eller utan mer efter: `förk dbn = db ner` gör att `dbn okt strand` laddar ner dagboken. Listas och ändras under *Smartshell och förkortningar …* i Tidfull-menyn (eller `förk`). Följer med boken till dina andra enheter.
-- **Inställningar per enhet** – tema, panelens bredd, kompakt läge, utfällda rader, helgen och listornas filter sparas på varje enhet för sig och synkas inte. Telefonen kan alltså ha mörkt tema och datorn ljust.
+- **Utseende** (0.26.0): *Glas* (standard) eller *Klassisk*, under Inställningar → Utseende eller med `glas` och `klassisk` i smartshell. Glas har genomskinliga ytor och en bakgrund som tar färg av de projekt du har mest tid i. Styrkan går att låsa upp (testfunktion; bara 30 % testas). Rapporter, PDF och utskrift är desamma i båda.
+- **Inställningar per enhet** – tema och utseende, panelens bredd, kompakt läge, utfällda rader, helgen och listornas filter sparas på varje enhet för sig och synkas inte. Telefonen kan alltså ha mörkt tema och datorn ljust.
 
 Varför ingen riktig faktura? En faktura behöver löpnummer i obruten serie som aldrig återanvänds, kan inte ändras eller tas bort när den är utfärdad (bara krediteras) och ska arkiveras oförändrad. Det kräver ett eget, låst fakturaregister – det kan komma i en senare version.
 
