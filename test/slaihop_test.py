@@ -141,7 +141,7 @@ def konto(br, S):
     satt(B, A1, D[0], 2, 'från B'); ev(B, "() => { R().projects.push({ ...JSON.parse(JSON.stringify(R().projects[0])), id: 'projB', name: 'Bara B', number: '26901', handled: undefined }); save(); return 1; }"); synka(B); synka(A)
     # filen är äldre än senaste synken: inget av det som tillkommit sedan dess får läsas som borttaget
     f = bok(post(A1, D[1], 8, 'jobbdatorn'), fran=fil0); p = plan(A, f); ok(not p['base'] and p['P'][2] == 0 and p['del'] == 0 and p['add'] == 1, f'3: en äldre fil tar inte bort något ({p})')
-    ny = bok(handelse('delete', ev(A, f"() => cell('{A1}', '{D[0]}').id"), at='2026-12-31T10:00:00.000Z'), fran=ev(A, "() => JSON.parse(JSON.stringify(S))")); p = plan(A, ny); ok(p['base'] and p['del'] == 1, '3: en fil som utgår från senaste synken slås ihop med den som bas')
+    ny = bok(handelse('delete', ev(A, f"() => cell('{A1}', '{D[0]}').id"), at=ev(A, '() => new Date(Date.now() + 60000).toISOString()')), fran=ev(A, "() => JSON.parse(JSON.stringify(S))")); p = plan(A, ny); ok(p['base'] and p['del'] == 1, '3: en fil som utgår från senaste synken slås ihop med den som bas')
     oppna(A, f, S); ihop(A); synka(A); synka(B)
     ok([cell(x, A1, D[1]) for x in (A, B)] == [[8, 'jobbdatorn']] * 2 and [cell(x, A1, D[0]) for x in (A, B)] == [[2, 'från B']] * 2, '3: tiden från filen når den andra enheten')
     ok(all(ev(x, "() => R().projects.some(p => p.id === 'projB')") for x in (A, B)) and not A.evaluate(WEB_JS).get('replace'), '3: projektet från B finns kvar, ingen ersättning i kontot')

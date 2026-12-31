@@ -57,8 +57,9 @@ Perioder: `idag`, `tor`, `mån-fre`, `15/10-22/10`, `v40-43`, `fv` (förra vecka
 För dig som fakturerar din egen tid – till exempel konsult med eget bolag. Väljs i guiden för ny bok eller under *Inställningar → Läge*, och kan bytas när som helst utan att något försvinner.
 
 - **Projekt med timpris och budget.** Timpriset anges direkt på projektet; tomt = ditt vanliga pris. Interna projekt (administration och liknande) finns kvar.
-- **Inga kunder, ingen normtid, inget kompsaldo, ingen semester eller frånvaro.** Det som döljs ligger kvar i boken och syns igen i fullständigt läge.
-- **En rapport: Öppen tid** – timmar och belopp som inte är hanterade, för alla projekt eller ett projekt, till och med vald månad. Med eller utan dagboksrader, som PDF eller CSV, och med *Markera som hanterat* när fakturan är skickad. Det som markerats finns under **Historik**.
+- **Kunden är fri text** (0.25.1): fältet *Kund* i Nytt projekt och Redigera projekt är frivilligt och står på underlaget. Texten sparas som en kund i boken, så att den finns kvar i fullständigt läge.
+- **Inga kundsidor, ingen normtid, inget kompsaldo, ingen semester eller frånvaro.** Det som döljs ligger kvar i boken och syns igen i fullständigt läge.
+- **En rapport: Fakturaunderlag** (hette *Öppen tid* före 0.25.1) – timmar och belopp som inte är hanterade, för alla projekt eller ett projekt, till och med vald månad. Med eller utan dagboksrader, som PDF eller CSV, och med *Markera som hanterat* när fakturan är skickad. Det som markerats finns under **Historik**.
 
 ## Timpriser
 
@@ -80,6 +81,7 @@ Varje projekt har en **prisform**: *Löpande*, *Löpande mot budget* eller *Fast
 
 - **Fast pris:** beloppet anges exkl. moms och projektets vanliga uppgifter ingår. Timpriset är måttstocken: projektsidan visar nedlagt mot fastpriset och det faktiska timpriset (fastpriset delat med nedlagda timmar), och varningarna vid 90 och 100 % gäller fastpriset. *Öppet* räknar aldrig med tid inom fastpriset.
 - **Betalplan** (0.24.0) på projektsidan delar upp fastpriset i skeden, i procent eller kronor. Procent avrundas till hela kronor, och ett skede med tom andel (annars det sista som inte är fakturerat) tar resten, så att summan alltid är exakt fastpriset. Ett skede som markeras **Klart** är öppet tills det står i en hanterad rapport eller utfärdad faktura. Ändras fastpriset räknas bara det som inte är fakturerat om.
+- **Delbetalning, slutbetalning eller fast pris** (0.25.1): en del där mer återstår kallas *delbetalning*, det sista efter tidigare delar *slutbetalning*, och hela beloppet på en gång bara *Fast pris* – i underlaget, projektdagboken, CSV:en, fakturan och historiken.
 - **ÄTA** (ändringar, tillägg och avgående arbeten) läggs till med **+ ÄTA** på projektsidan eller i projektväljaren, och fungerar i alla kundprojekt. Varje ÄTA är en egen uppgift med löpnummer; numret återanvänds aldrig.
 
 | Ersättning | Så räknas den |
@@ -114,7 +116,7 @@ När veckans tid är klar **checkar du av veckan** – rutorna låses tills du �
 
 ## Fakturaunderlag
 
-Tidfull gör alltid ett **underlag** att föra in i bokföringsprogrammet: *Rapporter → Fakturaunderlag*, eller knappen *Fakturaunderlag* på kund- och projektsidan. Riktiga fakturor är ett tillägg som slås på särskilt – se *Fakturor* nedan.
+Tidfull gör alltid ett **underlag** att föra in i bokföringsprogrammet: *Rapporter → Fakturaunderlag*, knappen *Fakturaunderlag* på kundsidan eller *Rapporter* på projektsidan. Riktiga fakturor är ett tillägg som slås på särskilt – se *Fakturor* nedan.
 
 - Underlaget tar med **öppen debiterbar tid** för en kund (alla projekt) eller ett projekt i perioden **Från – Till** (pilarna går en hel månad i taget) – som standard även äldre öppen tid. Hanterad tid ingår inte, men kan visas – se *Innehåll* nedan.
 - **Rapportförslagen** under reglagen (0.20.2) har en knapp per projekt med öppen tid i båda lägena (0.22.0; hela kunden väljs i listan) och ger all öppen tid **till och med i dag**, oavsett vad perioden står på, och underlaget säger dagen (*10 aug 2026 – 23 nov 2026*), inte månaden.
@@ -131,7 +133,7 @@ Projektdagboken (*Uppställning*) och fakturaunderlagets dagboksrader kan visas 
 
 ### Utan belopp och egna rader (0.19.1)
 
-- **Visa belopp** under *Innehåll* i fakturaunderlaget (i enkelt läge *Öppen tid*): av ger ett underlag med bara timmar – inga belopp, à-priser eller moms, och rubriken *Öppen tid*. Projektdagboken har samma val under *Belopp → Visa inte belopp*. CSV:en har alltid beloppen.
+- **Visa belopp** under *Innehåll* i fakturaunderlaget: av ger ett underlag med bara timmar – inga belopp, à-priser eller moms, och rubriken *Öppen tid*. Projektdagboken har samma val under *Belopp → Visa inte belopp*. CSV:en har alltid beloppen.
 - **Egna rader** – t.ex. *Underkonsult, se separat dagbok* – läggs till med *+ Egen rad* ovanför förhandsvisningen: beskrivning, timmar och timpris (självkostnad) eller ett belopp direkt, och påslag i procent (0 % går bra). Totalt = belopp × (1 + påslag). Raderna står i en egen tabell och ingår i summan (och momsen) i projektdagboken och fakturaunderlaget, på skärmen, i PDF:en och i CSV:en. De gäller projektet (projektdagboken) eller urvalet (fakturaunderlaget), och påverkar inte budget eller fakturor. De finns kvar tills appen laddas om, eller tills rapporten markeras som hanterad – då **sparas de med rapporten i historiken** (0.22.0) och tas bort från underlaget, så att de inte kommer med på nästa.
 
 ### Innehåll och hanterad tid i underlaget (0.22.0)
@@ -140,6 +142,14 @@ Reglagen är en rad: projekt, period och **Innehåll ▾**, som visar läget kor
 
 - **Tid: Öppen · Hanterad · Båda.** *Hanterad* visar samma rader som för öppen tid – datum, uppgift, anteckning, timmar och belopp – grupperade per rapport, med länk till rapporten. Med *Båda* står den hanterade tiden för sig och dämpad. **Bara öppen tid räknas i *Att fakturera*.** PDF:en har en rubrik och CSV:en en kolumn *Status* som säger vad som redan är hanterat. Finns ingen öppen tid visar knappen *Visa dem* den hanterade.
 - **Summering av tidigare hanterat** (hette *Hanterat före och med detta underlag* före 0.22.0) ger en tabell per projekt med det som redan är hanterat (fakturerat) – tid och kostnader –, det här underlaget och totalt, och mot budgeten när projektet har en (inte för medarbetare). Egna rader står på en egen rad. Belopp exkl. moms. Tabellen visas också när det inte finns någon öppen tid.
+
+### Timmar, andel, period och tomma rader (0.25.1)
+
+- **Timmar** under *Innehåll*: *Visa timmar* (förval), *Andel av beloppet, %* eller *Visa inte*. **Andelen är radens del av det här underlagets belopp exkl. moms**, inte av fastpriset, och visar hur fakturan fördelar sig, till exempel material 30 % och arbete 70 %. Det är hela procent som tillsammans alltid blir 100; de rader som har störst rest avrundas uppåt. Avgående ÄTA får en negativ andel. Med *Andel* och *Visa inte* döljs också à-priset på löpande rader och dagboksradernas timmar, annars går timmarna att räkna ut. CSV:en har alltid timmarna.
+- **Avser period** under *Innehåll*: egen text i stället för datumen, till exempel *hösten 2026*. Ändrar bara texten på papperet och på fakturan, aldrig vilken tid som räknas eller låses.
+- **Tomma rader skrivs inte ut**: kund när ingen är vald, timmar när det inte finns några, en tom kolumn *Roll* och *Kvar av fastpriset* när det är 0 kr. I fullständigt läge påminner en rad ovanför papperet om att kund saknas, med *Välj kund*.
+- **Utanför perioden:** ett klart skede eller en godkänd ÄTA vars dag ligger utanför Från – Till nämns ovanför papperet, med *Ta med*. Perioden och tiden som låses ändras inte.
+- **Projektets rapporter:** knappen *Rapporter* på projektsidan öppnar projektets underlag med all öppen tid till och med i dag, och flikarna *Projektdagbok* och *Historik* gäller samma projekt. *Alla projekt* går till den vanliga vyn.
 
 ### Historik (0.22.0)
 
@@ -365,6 +375,8 @@ Tidfull är en PWA och fungerar utan nät.
 Boken är en JSON-fil med versionsnummer (`format`). Varje ändring av formatet får en migrering, och **gamla böcker går alltid att öppna** i nyare versioner. En bok från en nyare version öppnas inte av en äldre – och skrivs aldrig över.
 
 Format 15 (0.24.0) lade till betalplanen: `projects[].fix.plan = [{id, name, pct?|kr?, rest?, ready?}]` (utan andel, eller `rest` = tar resten, `ready` = dagen skedet blev klart). Rapporternas och fakturornas `parts` kan ha `planId`, `name` och `pct` i stället för `taskId`. Migreringen ändrar inget i boken – formatet höjs för att 0.23.0 annars tappar `planId` när ett utkast utfärdas, så att skedet kunde faktureras två gånger.
+
+0.25.1 ändrar inte formatet. Rapporternas `opt` kan ha `hrs` (`share`, `none`; saknas = timmar) och `lv: 2` (tomma rader skrivs inte ut), `head.P[projekt].pt` är `del`, `slut` eller `hel`, och en faktura kan ha `perTxt`. Rapporter utan dem ritas som förut. En enhet med 0.24.0 eller 0.25.0 räknar likadant men ritar en sådan rapport med timmar.
 
 Format 14 (0.23.0) lade till fast pris och ÄTA: `projects[].fix` (projektet har fast pris, beloppet står i `budgetKr`), `projects[].ataSeq` (högsta utdelade ÄTA-numret) och `tasks[].ata = {no, created, pay: 'hourly'|'fixed'|'incl', cap?, amount?, state: 'new'|'ok'|'no', okAt?, okBy?, okHow?}`. En hanterad period (`handled[projekt][]`), och perioderna i rapporter och fakturor, kan gälla en del av projektet: `skip` = alla uppgifter utom de här, `only` = bara de här. Rapporterna fick `parts` (fasta belopp som fakturerats) och `wait` (det som väntade på godkännande). Migreringen ändrar inget i boken – formatet höjs för att en äldre app inte ska räkna fastpristid som öppna kronor eller låsa ÄTA som inte är godkända.
 

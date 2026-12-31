@@ -1,5 +1,29 @@
 # Ändringar i Tidfull (hette Sisyfos till 0.21.0)
 
+## 0.25.1
+
+Synpunkter från en testare med fast pris. Filformatet är oförändrat (15).
+
+**Underlaget**
+- **Tomma rader skrivs inte ut.** Kunden när ingen är vald, timmar när det inte finns några, en tom kolumn *Roll* och *Kvar av fastpriset* när det är 0 kr. Gäller också projektdagboken.
+- **Timmar** under *Innehåll* kan visas som timmar, som **andel av beloppet** eller inte alls. Andelen är radens del av just det här underlaget och blir alltid 100 % tillsammans, till exempel material 30 % och arbete 70 %. À-priset och dagboksradernas timmar döljs samtidigt. CSV-filen är oförändrad.
+- **Avser period** under *Innehåll*: skriv en egen text i stället för datumen. Den följer med till fakturan och ändrar inte vilken tid som räknas eller låses.
+- **Delbetalning, slutbetalning eller fast pris.** Hela fastpriset på en gång heter inte längre delbetalning, och det sista efter tidigare delar heter slutbetalning. Fakturans rad säger samma sak.
+- Ett klart skede eller en godkänd ÄTA utanför perioden försvann ur underlaget utan besked. Nu står det ovanför papperet, med **Ta med**.
+
+**Kund**
+- Enkelt läge har ett frivilligt fält *Kund* på projektet, i fritext.
+- **Koppla befintligt projekt** på kundsidan, och **Välj kund** på projektsidan och ovanför papperet när kund saknas. Fast pris, betalplan och tid följer med.
+
+**Projektets rapporter**
+- Knappen på projektsidan heter **Rapporter** i båda lägena och öppnar projektets underlag med all öppen tid till och med i dag. Projektdagbok och Historik är flikar för samma projekt.
+- Rättat: från ett projekts dagbok till *Fakturaunderlag* visades den första kunden i stället för projektet.
+- Fliken *Öppen tid* i enkelt läge heter *Fakturaunderlag*.
+
+Rapporter som redan är sparade ser ut som de gjorde.
+
+Test: `test/underlag_test.py` (ny) går testarens väg från början till slut, räknar andelarna mot en egen uträkning och jämför sparade rapporter från 0.24.0 och 0.25.0 på skärmen, i CSV och PDF.
+
 ## 0.25.0
 
 **Inget ska se annorlunda ut.** Versionen förbereder för att kunna välja mellan två utseenden, *Klassisk* och *Glas*. Själva valet kommer i nästa version. Filformatet är oförändrat (15).

@@ -77,6 +77,8 @@ jobs:
         run: python test/fastpris_test.py
       - name: Betalplan, delfakturering och ÄTA-lista – belopp mot en egen uträkning, rapporter från 0.23.0, två enheter
         run: python test/betalplan_test.py
+      - name: Underlaget och projektets rapporter – andelar mot en egen uträkning, sparade rapporter från 0.24.0 och 0.25.0
+        run: python test/underlag_test.py
       - name: Uppgraderingen från 0.20.6, 0.21.2, 0.21.3, 0.22.0 och 0.23.0 med osynkad tid, och gamla enheter mot det nya formatet
         run: python test/uppgradering_test.py
       - name: Startrutan, exemplet i eget fönster och Skapa konto som guide

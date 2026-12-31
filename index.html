@@ -878,6 +878,12 @@ details.arch summary{cursor:pointer;color:var(--muted);font-weight:560;padding:6
 .rep-ctl .two{display:flex;gap:6px}
 .mnav{display:flex;align-items:center;gap:4px}
 .rep-ctl .per-f input[type=date]{width:148px;padding:0 6px}
+.rep-pop input:not([type=checkbox]){height:36px;width:100%;padding:0 10px;border:1px solid var(--edge);border-radius:var(--r-ctl);background:var(--paper)}
+.rep-fp{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-width:0}.rep-fp .lnk{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.out-p .txt>div+div{margin-top:6px}
+/* Plats för kundförslagen, så att de inte täcker knapparna */
+.cp-f{min-height:210px}
+#clForm .chk{min-height:0;padding:4px 0}#clForm .chk input{min-height:0;height:auto}
 .rep-ctl .rep-in{min-width:0;flex:1 1 108px;align-items:flex-start}
 .rep-pb{height:36px;max-width:100%;font-weight:500;min-width:0}.rep-pb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rep-pb .ic{flex:none}
 .rep .wk-head{min-width:0}.rep .wk-head .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.rep .wk-head .seg button{flex:none}
@@ -1372,7 +1378,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 /* ───────────── Hjälpfunktioner ───────────── */
 const FORMAT = 'sisyfos', FORMAT_VERSION = 15, KEY = 'sisyfos.bok';
-const APP_VERSION = '0.25.0', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
+const APP_VERSION = '0.25.1', FEEDBACK_MAIL = ['ca', 'agrellarkitektur.se'].join('@');
 /* Exemplet (0.20.7) körs i ett eget fönster (en iframe med ?exempel): exempelboken i minnet, ingen lagring, ingen
    synk, inga konton – så att man aldrig blandar ihop exemplet med sin egen bok. */
 const DEMO = /[?&]exempel\b/.test(location.search);
@@ -1710,8 +1716,8 @@ for (const [t, ks] of Object.entries({
   sel: 'sel',
   date: 'date from to week issued due creditsDate balanceStart until runUntil runOff ready okAt',
   iso: 'at created updated notices',
-  num: 'hours amount rate qty price markup budgetKr idleDays backupDays terms vat vatRate rounding pct balanceIn roleRates personRates items perYear savePerYear years keep net vatA total round pay no start n w h saved carried calendar norm sum bud before dh pct kr cap ataSeq pa',
-  tok: 'type status kind absence employment defaultEmployment mode vatMode ocrMode ocr zone view yearStart team lay amt chk state kl',
+  num: 'lv hours amount rate qty price markup budgetKr idleDays backupDays terms vat vatRate rounding pct balanceIn roleRates personRates items perYear savePerYear years keep net vatA total round pay no start n w h saved carried calendar norm sum bud before dh pct kr cap ataSeq pa',
+  tok: 'type status kind absence employment defaultEmployment mode vatMode ocrMode ocr zone view yearStart team lay amt chk state kl hrs pt',
   color: 'color', src: 'src png'
 })) for (const k of ks.split(' ')) TIDY[k] = t;
 function tidyBook(d) {
@@ -4520,7 +4526,7 @@ function ring(P, size = 28, withText = false) {
 
 /* Medarbetarens gränssnitt (0.18.0): det personen inte skriver – projekt, kunder, priser, budget, hantering,
    bokens inställningar – syns men går inte att ändra. Knapparna för det döljs (body.ro) och spärras här. */
-const ADM_ACTS = new Set(['newProject', 'newProjectFor', 'projEdit', 'pjAddTask', 'pjTaskX', 'projDelete', 'custEdit', 'custArchive', 'custDelete', 'addNote', 'delNote',
+const ADM_ACTS = new Set(['newProject', 'newProjectFor', 'projEdit', 'pjAddTask', 'pjTaskX', 'projDelete', 'custEdit', 'custArchive', 'custDelete', 'custPick', 'custLink', 'addNote', 'delNote',
   'handle', 'forceHandle', 'unhandle', 'unhandleForce', 'handlePer', 'handlePerGo', 'handlePerOff', 'invHandle', 'invHandleDo', 'repHav', 'repHavF', 'addRole', 'delRole', 'calDay', 'calSet', 'calSave', 'calUndo', 'calReset',
   'logoRemove', 'modeToggle', 'numbering', 'ataNew', 'ataEdit', 'ataDel', 'ataPdf', 'planEdit', 'planReady', 'planPart', 'snoozeMenu', 'snooze', 'notify', 'runSnoozeMenu', 'runSnooze', 'runOff', 'runOn', 'saveAbbr', 'orgCreate', 'orgInvite', 'orgInviteAgain']);
 document.head.insertAdjacentHTML('beforeend', `<style>${[...ADM_ACTS].map(a => `body.ro [data-act="${esc(a)}"]`).join(',')},body.ro #modeBtn,body.ro .bbar,body.ro .r-bud,body.ro .f-bud{display:none!important}</style>`);
@@ -5395,7 +5401,7 @@ function custListPanelHtml() {
 function custPanelHtml(C) {
   const l = openProjects(p => p.customerId === C.id), tot = l.reduce((s, x) => s + x.o.all.a, 0);
   let h = pHead(esc(C.name), 'Kund') + `<div class="p-body"><section class="psec"><h3>Att fakturera</h3>${l.length ? openListHtml(l) + pkv('Öppet totalt', fkr(tot), 'tot') + `<div class="p-acts"><button class="btn sm" data-act="showInvoice" data-s="c:${esc(C.id)}">${ic('export')}Fakturaunderlag</button></div>` : '<p class="p-note">Ingen öppen tid – allt är hanterat.</p>'}</section>`;
-  return h + helpSec(['<b>Kontaktuppgifter</b> och fakturaadress ändras under Redigera.', '<b>Nytt projekt</b> skapar ett projekt med kunden ifylld.', '<b>Anteckningar</b> är en enkel kundlogg – till exempel samtal och överenskommelser.']) + `</div>`;
+  return h + helpSec(['<b>Kontaktuppgifter</b> och fakturaadress ändras under Redigera.', '<b>Nytt projekt</b> skapar ett projekt med kunden ifylld. <b>Koppla befintligt projekt</b> flyttar hit ett som redan finns.', '<b>Anteckningar</b> är en enkel kundlogg – till exempel samtal och överenskommelser.']) + `</div>`;
 }
 function repPanelHtml() {
   const r = rep();
@@ -5656,6 +5662,37 @@ function numDupCheck(inp) {
 function custAcHtml(id, val) {
   return `<div class="ac"><input id="${esc(id)}" class="ac-in" data-ac="cust" value="${esc(val)}" placeholder="Ny eller befintlig kund" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="both" aria-expanded="false" aria-controls="acList"><span class="fld-hint" id="${esc(id)}Note"></span></div>`;
 }
+/* Enkelt läge (0.25.1): kunden är fri text som står på underlaget. Den sparas som en kund i registret, så att den följer med till fullt läge. */
+const custFld = (id, val) => simple() ? `<input id="${esc(id)}" value="${esc(val)}" autocomplete="off"><span class="fld-hint">Står på underlaget. Kan lämnas tomt.</span>` : custAcHtml(id, val);
+// Kunden används bara av det här projektet och har inget mer än ett namn
+const bareCust = (c, pid) => !!c && !R().projects.some(p => p.customerId === c.id && p.id !== pid) && !['orgNr', 'ref', 'contact', 'email', 'phone', 'address', 'invoiceAddress', 'vatNo', 'terms'].some(k => c[k] != null && c[k] !== '') && !c.notes?.length && !Object.keys(c.roleRates || {}).length && (c.zone || 'se') === 'se';
+const custByName = n => R().customers.find(x => x.name.toLowerCase() === n.toLowerCase());
+function custNew(name) { const c = { id: 'k' + uid(), name, archived: false, notes: [], created: new Date().toISOString() }; R().customers.push(c); return c; }
+/* Välj kund till ett projekt, och koppla befintliga projekt till en kund (fullt läge) */
+function custPickDlg(pid) {
+  const P = proj(pid); if (!P) return; st.custPick = pid;
+  openDlg(`<h2 id="dlgTitle">Välj kund</h2><p>Till ${esc(P.name)}. Skriv ett nytt namn för att skapa kunden.</p><form class="form" id="cpForm" novalidate><div class="fld full cp-f"><label for="cpCust">Kund</label>${custAcHtml('cpCust', cust(P.customerId)?.name || '')}</div><div class="err fld full" id="cpErr"></div><div class="dlg-foot fld full"><button type="button" class="btn ghost" data-act="closeDlg">Avbryt</button><button class="btn primary" type="submit">${ic('check')}Spara</button></div></form>`);
+  setTimeout(() => $('#cpCust')?.focus(), 30);
+}
+// Byter kund på projekten med Ångra. En kund som skapades samtidigt tas bort igen om inget annat använder den.
+function custSet(ids, c, made) {
+  const old = ids.map(id => [id, proj(id)?.customerId || null]); for (const id of ids) proj(id).customerId = c.id; save(); closeDlg(); render();
+  toast(ids.length === 1 ? `${proj(ids[0]).name} hör till ${c.name}` : `${ids.length} projekt hör till ${c.name}`, { label: 'Ångra', fn: () => { for (const [id, k] of old) { const P = proj(id); if (P) P.customerId = k; } if (made && bareCust(cust(c.id)) && !R().projects.some(p => p.customerId === c.id)) R().customers = R().customers.filter(x => x.id !== c.id); save(); render(); } });
+}
+function custPickSave() {
+  const P = proj(st.custPick), n = $('#cpCust').value.trim(); if (!P) return closeDlg(); if (!n) { $('#cpErr').textContent = 'Skriv kundens namn.'; $('#cpCust').focus(); return; }
+  const c = custByName(n); custSet([P.id], c || custNew(n), !c);
+}
+function custLinkDlg(cid) {
+  const C = cust(cid); if (!C) return; st.custLink = cid;
+  const l = R().projects.filter(p => !p.internal && p.kind !== 'absence' && p.customerId !== cid).sort((a, b) => (pRank(a) - pRank(b)) || String(b.number).localeCompare(String(a.number))), no = l.filter(p => !cust(p.customerId)), other = l.filter(p => cust(p.customerId));
+  const row = p => `<label class="chk"><input type="checkbox" class="cl-p" value="${esc(p.id)}"> <span><span class="r-num">${esc(p.number)}</span>${esc(p.name)}${cust(p.customerId) ? ` <span class="muted small">· ${esc(cust(p.customerId).name)}</span>` : ''}</span></label>`;
+  openDlg(`<h2 id="dlgTitle">Koppla befintligt projekt</h2><p>Till ${esc(C.name)}. Tid, priser, fast pris och betalplan följer med som de är.</p><form class="form" id="clForm" novalidate>${no.length ? `<div class="fld full"><span class="lbl">Projekt utan kund</span>${no.map(row).join('')}</div>` : ''}${other.length ? `<div class="fld full"><span class="lbl">Projekt hos en annan kund</span>${other.map(row).join('')}</div>` : ''}${l.length ? '' : '<p class="fld full muted">Det finns inga andra projekt att koppla.</p>'}<div class="err fld full" id="clErr"></div><div class="dlg-foot fld full"><button type="button" class="btn ghost" data-act="closeDlg">Avbryt</button>${l.length ? `<button class="btn primary" type="submit">${ic('check')}Koppla</button>` : ''}</div></form>`);
+}
+document.addEventListener('submit', ev => {
+  if (ev.target.id === 'cpForm') { ev.preventDefault(); custPickSave(); }
+  if (ev.target.id === 'clForm') { ev.preventDefault(); const ids = $$('#clForm .cl-p').filter(x => x.checked && proj(x.value)).map(x => x.value); if (ids.length) custSet(ids, cust(st.custLink)); else $('#clErr').textContent = 'Välj minst ett projekt.'; }
+});
 function acMatches(q) {
   q = q.trim().toLowerCase();
   const cs = R().customers.slice().sort((a, b) => (a.archived - b.archived) || a.name.localeCompare(b.name, 'sv'));
@@ -5707,7 +5744,8 @@ function newProjectDlg(pre) {
    <div class="fld full"><label for="npName">Projektnamn${REQ}</label><input id="npName" required aria-required="true" placeholder="Kv. Exempel"></div>
    <div class="fld"><label for="npNum">Projektnummer</label><input id="npNum" class="mono" value="${esc(numFmt(fmt).next)}" data-numdup="" autocomplete="off"><span class="fld-msg" id="npNumMsg" aria-live="polite"></span><button type="button" class="linkish fmt-tog" data-act="npFmtTog" aria-expanded="false">Format <span class="mono">${esc(fmt)}</span> · Ändra</button></div>
    <div class="fld"><label for="npProp">Fastighetsbeteckning</label><input id="npProp" placeholder="Exempel 1:23"></div>
-   ${simple() ? `<div class="fld"><label for="npRate">Timpris, kr exkl. moms</label><input id="npRate" class="mono" inputmode="numeric" placeholder="${nfKr.format(rNow(role(person().defaultRoleId)?.rate) || 0)}"><span class="fld-hint">Tomt = ditt vanliga pris</span></div>` : `<div class="fld"><label for="npCust">Kund</label>${custAcHtml('npCust', pre?.customer || '')}</div>`}
+   ${simple() ? `<div class="fld"><label for="npRate">Timpris, kr exkl. moms</label><input id="npRate" class="mono" inputmode="numeric" placeholder="${nfKr.format(rNow(role(person().defaultRoleId)?.rate) || 0)}"><span class="fld-hint">Tomt = ditt vanliga pris</span></div>` : ''}
+   <div class="fld" data-ext><label for="npCust">Kund</label>${custFld('npCust', pre?.customer || '')}</div>
    ${payHtml('np', null)}
    <div class="fld"><label for="npTasks">Uppgifter, kommaseparerade</label><input id="npTasks" value="${esc(defTasks().join(', '))}"></div>
    <div class="fld" data-ext><label for="npIdle">Blir inaktivt efter</label>${idleSel('npIdle', R().book.idleDays ?? 90)}<span class="fld-hint">utan registrerad tid</span></div>
@@ -5727,8 +5765,7 @@ function createProject() {
   if (!internal && !(budget >= 0)) { $('#npErr').textContent = 'Ange budgeten i kronor, till exempel 120000 – eller 0 för löpande räkning.'; return; }
   const fix = !internal && $('#npPay').value === 'fix'; if (fix && !(budget > 0)) { $('#npErr').textContent = 'Ange det fasta priset i kronor, till exempel 200000.'; $('#npBud').focus(); return; }
   const sRate = simple() ? parseKr($('#npRate').value) : null; if (sRate != null && !(sRate >= 0)) { $('#npErr').textContent = 'Timpriset ska vara ett tal i kronor.'; return; }
-  let cn = $('#npCust')?.value.trim() || '', c = cn && R().customers.find(x => x.name.toLowerCase() === cn.toLowerCase());
-  if (cn && !c) { c = { id: 'k' + uid(), name: cn, archived: false, notes: [], created: new Date().toISOString() }; R().customers.push(c); }
+  const internalP = $('#npInt').checked, cn = internalP ? '' : $('#npCust')?.value.trim() || '', c = cn && (custByName(cn) || custNew(cn));
   const tasks = ($('#npTasks').value || defTasks().join(',')).split(',').map(s => s.trim()).filter(Boolean).map(n => ({ id: 'u' + uid(), name: n, billable: !internal }));
   const cv = $('input[name=pjColor]:checked')?.value;
   const color = internal ? -1 : cv === 'free' ? $('#pjColorFree').value.toLowerCase() : cv != null ? +cv : nextColor();
@@ -6285,7 +6322,7 @@ const A = {
   backupDlg: () => { closeFloating(); backupDlg(); },
   backupGo: () => { const prot = $('#bkProt')?.checked; closeDlg(); if (!prot) { A.backupFile(); return; } if (st.enc) encSaveFile(); else encSetupDlg(); },
   exportMenu: () => { closeFloating(); exportMenuDlg(); },
-  exportGo: el => { closeDlg(); closeFloating(); st.page = 'rapporter'; st.pid = null; st.cid = null; rep().tab = el.dataset.tab; render(); },
+  exportGo: el => { closeDlg(); closeFloating(); repUnfocus(); st.page = 'rapporter'; st.pid = null; st.cid = null; rep().tab = el.dataset.tab; render(); },
   exportSie: () => { closeDlg(); invSieDlg(); },
   snapDl: async el => { const x = await snapGet(el.dataset.id); if (x) offerFile(fileSafe(`${x.name || 'Tidfull'} ${x.at.slice(0, 16).replace('T', ' ').replace(':', '.')}.sisyfos.json`), new TextEncoder().encode(x.raw), 'application/json'); },
   snapAsk: async el => { const x = await snapGet(el.dataset.id); if (!x) return; confirmPlain('Återställa ögonblicksbilden?', `Boken återställs till läget ${fwhen(x.at)} (${esc(x.reason.toLowerCase())})${webOn() ? ' – här, i kontot och på dina andra enheter' : ''}. Det nuvarande läget sparas först som en ny ögonblicksbild, så du kan ångra.`, 'Återställ', 'snapDo'); $('#dlg [data-act="snapDo"]').dataset.id = x.id; },
@@ -6293,7 +6330,7 @@ const A = {
   badRawDl: () => { if (st.badRaw) offerFile(fileSafe(`Tidfull – boken som inte kunde öppnas ${today()}.json`), new TextEncoder().encode(st.badRaw), 'application/json'); },
   reloadApp: () => location.reload(),
   installApp: () => { closeFloating(); installApp(); },
-  page: el => { st.page = el.dataset.page; st.pid = null; st.cid = null; $('#org').hidden = true; if (st.page !== 'tid') { st.sel = null; st.selDay = null; } render(); $('#main').scrollTop = 0; },
+  page: el => { repUnfocus(); st.page = el.dataset.page; st.pid = null; st.cid = null; $('#org').hidden = true; if (st.page !== 'tid') { st.sel = null; st.selDay = null; } render(); $('#main').scrollTop = 0; },
   view: el => {
     const to = el.dataset.view, from = st.view; if (to === from) return;
     // Datumet man står på i nuvarande vy
@@ -6443,7 +6480,7 @@ const A = {
   closePanel: () => deselect(),
   toSec: el => document.getElementById(el.dataset.id)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }),
   rpRange: el => { Object.assign(rep(), { custom: true, from: el.dataset.from, to: el.dataset.to }); renderMain(); },
-  rpOpen: el => { const o = openSplit(el.dataset.p), t = today(); if (!o.first) return; Object.assign(rep(), { tab: 'diary', pid: el.dataset.p, custom: true, from: o.first < t ? o.first : t, to: o.last > t ? o.last : t }); st.page = 'rapporter'; st.pid = null; st.cid = null; render(); $('#main').scrollTop = 0; },
+  rpOpen: el => { const o = openSplit(el.dataset.p), t = today(); if (!o.first) return; if (st.page !== 'rapporter') repFocusFrom(); Object.assign(rep(), { tab: 'diary', pid: el.dataset.p, custom: true, from: o.first < t ? o.first : t, to: o.last > t ? o.last : t }); st.page = 'rapporter'; st.pid = null; st.cid = null; render(); $('#main').scrollTop = 0; },
   step: el => { const [rk, d] = splitKey(el.dataset.key), e = cell(rk, d); setCell(rk, d, { hours: Math.max(0, (e?.hours || 0) + +el.dataset.d) }); if (st.view === 'day') st.day = d; patch(); },
   setH: el => { const [rk, d] = splitKey(el.dataset.key); setCell(rk, d, { hours: +el.dataset.h }); patch(); },
   fillDay: el => {
@@ -7267,7 +7304,7 @@ const nk = n => nfKr.format(Math.round(n));
 function intHours(pId, year) { let h = 0; for (const e of pEs(pId)) if (!e.deleted && !billable(e) && (!year || e.date.startsWith(year))) h += e.hours; return h; }
 function pcardHtml({ p, m, s }) {
   const c = cust(p.customerId), lab = stateLabel(p, s), last = m.last, note = p.notes?.[p.notes.length - 1];
-  const sub = p.kind === 'absence' ? 'Semester och ledighet' : p.internal ? 'Intern tid' : simple() ? `${fkr(rateFor(p.id, roleFor(p.id), me()))}/h` : c ? `<button class="lnk" data-act="openCustomer" data-c="${esc(c.id)}">${esc(c.name)}</button>` : 'Ingen kund';
+  const sub = p.kind === 'absence' ? 'Semester och ledighet' : p.internal ? 'Intern tid' : simple() ? `${c ? esc(c.name) + ' · ' : ''}${fkr(rateFor(p.id, roleFor(p.id), me()))}/h` : c ? `<button class="lnk" data-act="openCustomer" data-c="${esc(c.id)}">${esc(c.name)}</button>` : 'Ingen kund';
   return `<article class="pcard click${st.focus === p.id ? ' hl' : ''}${s !== 'active' ? ' inact' : ''}" data-act="openProject" data-p="${esc(p.id)}" data-focus="${esc(p.id)}" tabindex="0" style="--pc:${pc(p)}" aria-label="Öppna ${esc(p.name)}">
   <div class="dc-head"><span class="dot"></span><span class="r-text"><span class="r-name"><span class="r-num">${esc(p.number)}</span>${esc(p.name)}</span><span class="r-sub">${sub}${p.property ? ' · ' + esc(p.property) : ''}</span></span>${p.internal ? '' : ring(p, 40, true)}<button class="icon-btn" data-act="projEdit" data-p="${esc(p.id)}" title="Redigera projektet" aria-label="Redigera ${esc(p.name)}">${ic('note')}</button></div>
   ${lab || running(p) || isFix(p) ? `<div class="tags">${lab ? `<span class="ptag">${esc(lab)}</span>` : ''}${running(p) ? '<span class="ptag run">löpande</span>' : isFix(p) ? '<span class="ptag run">fast pris</span>' : ''}</div>` : ''}
@@ -7280,8 +7317,8 @@ function projPageHtml(P) {
   const m = pMoney(P.id), c = cust(P.customerId), s = pState(P, m), lab = stateLabel(P, s), abs = P.kind === 'absence';
   const es = pEs(P.id).filter(e => !e.deleted && e.hours > 0);
   let h = `<div class="view dpage" style="--pc:${pc(P)}"><div class="dp-top"><button class="btn ghost sm" data-act="backList" data-page="projekt">${ic('left')}Projekt</button></div>
-  <div class="dp-head"><span class="dot big"></span><div class="r-text"><h1><span class="r-num">${esc(P.number)}</span>${esc(P.name)}</h1><div class="dp-sub">${abs ? 'Semester och ledighet' : P.internal ? 'Intern tid' : simple() ? `${fkr(rateFor(P.id, roleFor(P.id), me()))}/h` : c ? `<button class="lnk" data-act="openCustomer" data-c="${esc(c.id)}">${esc(c.name)}</button>` : 'Ingen kund'}${P.property ? ` · ${esc(P.property)}` : ''}${lab ? ` · <span class="ptag">${esc(lab)}</span>` : ''}${running(P) ? ' <span class="ptag run">löpande</span>' : isFix(P) ? ' <span class="ptag run">fast pris</span>' : ''}</div></div>
-  <span class="spacer"></span><div class="dp-acts">${!abs && P.status !== 'closed' ? `<button class="btn" data-act="reportTime" data-p="${esc(P.id)}">${ic('clock')}Rapportera tid</button>` : ''}${abs ? '' : `<button class="btn" data-act="showDiary" data-p="${esc(P.id)}" data-ym="${esc(ymOf(today()))}">${ic('report')}${simple() ? 'Öppen tid' : 'Projektdagbok'}</button>`}<button class="btn" data-act="projEdit" data-p="${esc(P.id)}">${ic('note')}Redigera</button></div></div>`;
+  <div class="dp-head"><span class="dot big"></span><div class="r-text"><h1><span class="r-num">${esc(P.number)}</span>${esc(P.name)}</h1><div class="dp-sub">${abs ? 'Semester och ledighet' : P.internal ? 'Intern tid' : simple() ? `${c ? esc(c.name) + ' · ' : ''}${fkr(rateFor(P.id, roleFor(P.id), me()))}/h` : c ? `<button class="lnk" data-act="openCustomer" data-c="${esc(c.id)}">${esc(c.name)}</button>` : `Ingen kund <button class="linkish" data-act="custPick" data-p="${esc(P.id)}">Välj kund</button>`}${P.property ? ` · ${esc(P.property)}` : ''}${lab ? ` · <span class="ptag">${esc(lab)}</span>` : ''}${running(P) ? ' <span class="ptag run">löpande</span>' : isFix(P) ? ' <span class="ptag run">fast pris</span>' : ''}</div></div>
+  <span class="spacer"></span><div class="dp-acts">${!abs && P.status !== 'closed' ? `<button class="btn" data-act="reportTime" data-p="${esc(P.id)}">${ic('clock')}Rapportera tid</button>` : ''}${abs || (simple() && P.internal) ? '' : `<button class="btn" data-act="projReps" data-p="${esc(P.id)}">${ic('report')}Rapporter</button>`}<button class="btn" data-act="projEdit" data-p="${esc(P.id)}">${ic('note')}Redigera</button></div></div>`;
   if (!abs) {
     h += `<div class="dp-kpi">${P.internal ? `<div><span class="k">Timmar totalt</span><b>${fh(es.reduce((x, e) => x + e.hours, 0))} h</b></div>` : `<div class="k-open${openCls(m)}" title="${openTip(m)}"><span class="k">Öppet – inte hanterat</span><b>${fkr(m.oa)}</b><small>${fh(m.oh)} h</small></div><div class="k-done"><span class="k">Hanterat</span><b>${fkr(m.ha)}</b><small>${fh(m.hh)} h</small></div><div><span class="k">Upparbetat totalt</span><b>${fkr(m.a)}</b><small>${fh(m.h)} h debiterbart</small></div>${running(P) ? '' : `<div><span class="k">Kvar av ${isFix(P) ? 'fastpriset' : 'budget'}</span><b class="${used(P.id) > P.budgetKr ? 'neg' : ''}">${fkr(P.budgetKr - used(P.id))}</b><small>av ${fkr(P.budgetKr)} · ${fpct(budgetPct(P))}</small></div>`}`}<div><span class="k">Senast tid</span><b>${m.last ? sdate(m.last) : '–'}</b><small>${m.last ? m.last.slice(0, 4) : 'ingen tid än'}</small></div></div>`;
     if (running(P)) h += runningHtml(P, true);
@@ -7516,7 +7553,7 @@ function savePart() {
     if (!all) Object.assign(s, $('#ptUnit').value === 'kr' ? { kr: r2(v) } : { pct: v });
     plan = [...plan.slice(0, i), s, ...(all ? [] : [t ? plan[i] : { id: 'b' + uid(), name: 'Resten' }]), ...plan.slice(i + 1)];
   } else if (jeq(plan, P.fix.plan || [])) return $('#ptVal') ? fail('Välj ett skede eller skriv en andel.') : closeDlg();
-  closeDlg(); planSet(P, plan, 'Delbetalningen ligger i underlaget');
+  closeDlg(); planSet(P, plan, 'Beloppet ligger i underlaget');
 }
 A.planPart = el => { closeFloating(); planPartDlg(el.dataset.p); };
 document.addEventListener('input', ev => {
@@ -7597,7 +7634,7 @@ function custPageHtml(C) {
   const rows = ps.map(p => { const pm = pMoney(p.id); return { p, m: pm, s: pState(p, pm) }; }).sort(pSorter('recent')), act = rows.filter(x => x.s === 'active'), rest = rows.filter(x => x.s !== 'active');
   const facts = [['Org.- eller personnummer', C.orgNr], ['Kundens referens', C.ref], ['Kontaktperson', C.contact], ['E-post', C.email && `<a class="lnk" href="mailto:${esc(C.email)}">${esc(C.email)}</a>`, true], ['Telefon', C.phone], ['Adress', C.address], ['Fakturaadress', C.invoiceAddress]].filter(x => x[1]);
   let h = `<div class="view dpage"><div class="dp-top"><button class="btn ghost sm" data-act="backList" data-page="kunder">${ic('left')}Kunder</button></div>
-  <div class="dp-head"><span class="av big">${esc(C.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><div class="r-text"><h1>${esc(C.name)}</h1><div class="dp-sub">${ps.length} projekt · ${act.length} aktiva${s !== 'active' ? ` · <span class="ptag">${C.archived ? 'inaktiv' : 'inaktiv – ingen aktiv tid'}</span>` : ''}</div></div><span class="spacer"></span><div class="dp-acts"><button class="btn" data-act="newProjectFor" data-c="${esc(C.id)}">${ic('plus')}Nytt projekt</button><button class="btn" data-act="custEdit" data-c="${esc(C.id)}">${ic('note')}Redigera</button></div></div>
+  <div class="dp-head"><span class="av big">${esc(C.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><div class="r-text"><h1>${esc(C.name)}</h1><div class="dp-sub">${ps.length} projekt · ${act.length} aktiva${s !== 'active' ? ` · <span class="ptag">${C.archived ? 'inaktiv' : 'inaktiv – ingen aktiv tid'}</span>` : ''}</div></div><span class="spacer"></span><div class="dp-acts"><button class="btn" data-act="newProjectFor" data-c="${esc(C.id)}">${ic('plus')}Nytt projekt</button><button class="btn" data-act="custLink" data-c="${esc(C.id)}">${ic('folder')}Koppla befintligt projekt</button><button class="btn" data-act="custEdit" data-c="${esc(C.id)}">${ic('note')}Redigera</button></div></div>
   <div class="dp-kpi"><div class="k-open${openCls(m)}" title="${openTip(m)}"><span class="k">Öppet – inte hanterat</span><b>${fkr(m.oa)}</b><small>${fh(m.oh)} h</small></div><div class="k-done"><span class="k">Hanterat</span><b>${fkr(m.ha)}</b><small>${fh(m.hh)} h</small></div><div><span class="k">Upparbetat totalt</span><b>${fkr(m.a)}</b><small>${fh(m.h)} h debiterbart</small></div><div><span class="k">Senast tid</span><b>${m.last ? sdate(m.last) : '–'}</b><small>${m.last ? m.last.slice(0, 4) : 'ingen tid än'}</small></div></div>
   <div class="dp-cols"><div class="dp-col"><section class="dsec"><h2>Aktiva projekt</h2>${act.length ? `<div class="pgrid one">${act.map(pcardHtml).join('')}</div>` : '<p class="muted small">Inga aktiva projekt.</p>'}</section>
   ${rest.length ? `<section class="dsec"><h2>Inaktiva och avslutade</h2><div class="pgrid one">${rest.map(pcardHtml).join('')}</div></section>` : ''}</div>
@@ -7627,7 +7664,7 @@ function projDlg(id) {
    <div class="fld"><label for="pjNum">Projektnummer</label><input id="pjNum" class="mono" value="${esc(P.number)}" data-numdup="${esc(P.id)}" autocomplete="off"><span class="fld-msg" id="pjNumMsg" aria-live="polite"></span></div>
    <div class="fld"><label for="pjStatus">Status</label><select id="pjStatus">${Object.entries(STATUS1).map(([k, l]) => `<option value="${esc(k)}" ${P.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${pState(P) === 'idle' ? `<span class="fld-hint">Inaktivt just nu – ingen tid på ${idleLabel(idleOf(P))}</span>` : ''}</div>
    <div class="fld" data-ext><label for="pjIdle">Blir inaktivt efter</label>${idleSel('pjIdle', idleOf(P))}<span class="fld-hint">utan registrerad tid</span></div>
-   <div class="fld" data-ext data-full><label for="pjCust">Kund</label>${custAcHtml('pjCust', c?.name || '')}</div>
+   <div class="fld" data-ext><label for="pjCust">Kund</label>${custFld('pjCust', c?.name || '')}</div>
    <div class="fld" data-ext data-simple><label for="pjSRate">Timpris, kr exkl. moms</label><input id="pjSRate" class="mono" inputmode="numeric" value="${esc(rNow(P.personRates?.[me()]?.[roleFor(P.id, me())]) ?? rNow(P.roleRates?.[roleFor(P.id)]) ?? '')}" placeholder="${nfKr.format(rNow(role(roleFor(P.id))?.rate) || 0)}"><span class="fld-hint">Tomt = ditt vanliga pris, ${fkr(rNow(role(roleFor(P.id))?.rate) || 0)}/h${Array.isArray(P.personRates?.[me()]?.[roleFor(P.id)]) ? ' · prislista: ' + esc(rHist(P.personRates[me()][roleFor(P.id)], 'ditt vanliga pris')) : ''}</span></div>
    <div class="fld"><label for="pjProp">Fastighetsbeteckning</label><input id="pjProp" value="${esc(P.property)}"></div>
    ${payHtml('pj', P)}
@@ -7658,7 +7695,7 @@ function saveProj() {
   const P = proj(st.editProj), abs = P.kind === 'absence', err = $('#pjErr'), fail = (m, el) => { err.textContent = m; if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } else err.scrollIntoView({ block: 'nearest' }); };
   const seen = new Map();
   for (const p of R().projects) if (p.id !== P.id) { toks(p.abbr).forEach(a => seen.set(a, p.name)); p.tasks.forEach(t => toks(t.abbr).forEach(a => seen.set(a, `${p.name}, ${t.name}`))); }
-  const upd = {}, snap = rateSnap(), prevReg = JSON.stringify(R()), prevP = JSON.parse(JSON.stringify(P)), rfrom = rfVal('pjRF'), keys = new Set(), dt = rfTouched('pjRF'); let rch = false;
+  const upd = {}, snap = rateSnap(), prevReg = JSON.stringify(R()), prevP = JSON.parse(JSON.stringify(P)), rfrom = rfVal('pjRF'), keys = new Set(), dt = rfTouched('pjRF'); let rch = false, renamed = null;
   if (!abs) {
     const name = $('#pjName').value.trim(); if (!name) return fail('Ge projektet ett namn.', $('#pjName'));
     const num = $('#pjNum').value.trim(), dup = num && R().projects.find(p => p.id !== P.id && String(p.number).toLowerCase() === num.toLowerCase());
@@ -7702,8 +7739,10 @@ function saveProj() {
   if (!tasks.some(t => !t.archived && !t.ata)) return fail('Projektet behöver minst en aktiv uppgift.');
   if (!abs) {
     const cn = upd.cn; delete upd.cn;
-    let c = cn ? R().customers.find(x => x.name.toLowerCase() === cn.toLowerCase()) : null;
-    if (cn && !c) { c = { id: 'k' + uid(), name: cn, archived: false, notes: [], created: new Date().toISOString() }; R().customers.push(c); }
+    // Enkelt läge: en ändrad text byter namn på kunden när bara det här projektet använder den, i stället för att lämna en oanvänd efter sig
+    const own = cust(P.customerId); let c = cn ? custByName(cn) : null;
+    if (simple() && cn && (!c || c === own) && own && own.name !== cn && bareCust(own, P.id)) { renamed = [own.id, own.name]; own.name = cn; c = own; }
+    if (cn && !c) c = custNew(cn);
     upd.customerId = upd.internal ? null : c?.id || null;
   }
   if (!abs && (!!upd.fix !== isFix(P) || upd.internal !== !!P.internal)) repKeep(P.id);
@@ -7711,7 +7750,7 @@ function saveProj() {
   Object.assign(P, upd, { tasks }); if (!P.fix) delete P.fix;
   const finish = ch => {
     closeDlg(); st.focus = P.id; if (st.page === 'projekt' && P.status !== (st.pf || 'active')) st.pf = P.status; render();
-    if (rch || planGone) toast(`${P.name} är sparad${planGone ? ' och betalplanen borttagen' : ''}${rChTxt(ch)}`, { label: 'Ångra', fn: () => { repriceUndo(ch); for (const k of Object.keys(P)) delete P[k]; Object.assign(P, prevP); save(); render(); } });
+    if (rch || planGone) toast(`${P.name} är sparad${planGone ? ' och betalplanen borttagen' : ''}${rChTxt(ch)}`, { label: 'Ångra', fn: () => { repriceUndo(ch); for (const k of Object.keys(P)) delete P[k]; Object.assign(P, prevP); if (renamed && cust(renamed[0])) cust(renamed[0]).name = renamed[1]; save(); render(); } });
     else toast(`${P.kind === 'absence' ? 'Frånvaron' : P.name} är sparad`); };
   if (rch) priceGate({ snap, keys, from: rfrom, prevReg, finish }); else { save(); finish([]); }
 }
@@ -7880,13 +7919,43 @@ function rep() {
   if (!proj(st.rep.pid)) st.rep.pid = R().projects.find(p => p.kind !== 'absence')?.id;
   return st.rep;
 }
+/* Ett projekts rapporter (0.25.1): rep().fp = projektet man kom från. Då visas bara det projektets underlag, dagbok och historik,
+   utan projektväljare och förslag. Väljs något annat (panelen, smartshell) följer fokuset med eller släpps. */
+function repFocus() {
+  const r = rep(); if (!r.fp) return null;
+  if (r.tab === 'invoice') { const s = invSel().sel; r.fp = s.startsWith('p:') ? s.slice(2) : null; }
+  else if (r.tab === 'diary') r.fp = r.pid;
+  else if (r.tab === 'history') { const x = r.hist ? repGet(r.hist) : null; if (x && !repPids(x).includes(r.fp)) r.fp = null; else r.hp = r.fp; }
+  else r.fp = null;
+  if (!proj(r.fp)) r.fp = null;
+  return r.fp ? proj(r.fp) : null;
+}
+function repUnfocus() { const r = st.rep; if (!r?.fp) return; if (r.hp === r.fp) r.hp = ''; r.fp = null; }
+// Från en projektsida öppnas rapporten i projektets fokus, annars inte
+function repFocusFrom(pid = st.page === 'projekt' ? st.pid : null) { repUnfocus(); if (pid && proj(pid)) rep().fp = pid; }
+A.projReps = el => {
+  const P = proj(el.dataset.p); if (!P) return; closeFloating(); repFocusFrom(P.id);
+  const r = rep(), t = today(), o = openSplit(P.id), from = o.first && o.first < cm1() ? o.first : cm1();
+  Object.assign(r, { tab: P.internal ? 'diary' : 'invoice', hist: null, pop: false, pid: P.id, custom: !P.internal, ym: ymOf(t), from, to: t });
+  if (!P.internal) Object.assign(invSel(), { sel: 'p:' + P.id, custom: true, from, to: t, old: true, show: 'open', inc: {} });
+  st.page = 'rapporter'; st.pid = null; st.cid = null; render(); $('#main').scrollTop = 0;
+};
+A.repAllP = () => { const r = rep(); repUnfocus(); r.hist = null; if (r.tab === 'invoice') Object.assign(invSel(), { sel: 'all', show: 'open' }); renderMain(); renderPanel(); $('#main').scrollTop = 0; };
+function repFocusHtml(P) {
+  const r = rep(), l = [...(P.internal ? [] : [['invoice', 'Fakturaunderlag', 'Faktura']]), ...(simple() ? [] : [['diary', 'Projektdagbok', 'Dagbok']]), ...(orgMember() ? [] : [['history', 'Historik', 'Historik']])];
+  return `<div class="wk-head"><h1>Rapporter</h1><div class="seg" role="group" aria-label="Rapport">${l.map(([k, a, b]) => `<button data-act="repTab" data-tab="${k}" aria-pressed="${r.tab === k}"><span class="lg">${a}</span><span class="sm">${b}</span></button>`).join('')}</div></div>
+  <div class="rep-fp" style="--pc:${pc(P)}"><span class="dot"></span><button class="lnk" data-act="openProject" data-p="${esc(P.id)}" title="Gå till projektet"><span class="r-num">${esc(P.number)}</span>${esc(P.name)}</button><span class="spacer"></span><button class="btn sm ghost" data-act="repAllP">${ic('folder')}Alla projekt</button></div>`;
+}
 function reportsHtml() {
   const r = rep(), tabs = [['month', '<span class="lg">Månadsöversikt</span><span class="sm">Månader</span>'], ['diary', '<span class="lg">Projektdagbok</span><span class="sm">Dagbok</span>'], ['person', '<span class="lg">Personsammanställning</span><span class="sm">Person</span>'], ['invoice', '<span class="lg">Fakturaunderlag</span><span class="sm">Faktura</span>']];
   if (invTab()) tabs.push(['invoices', '<span class="lg">Fakturor</span><span class="sm">Fakturor</span>']);
   if (!orgMember()) tabs.push(['history', 'Historik']); else if (r.tab === 'history') r.tab = 'diary';
+  const F = !(simple() && r.fp && proj(r.fp)?.internal) && repFocus();
+  if (F && !(simple() && r.tab === 'diary')) return `<div class="view rep">${repFocusHtml(F)}${r.tab === 'invoice' ? invoiceTabHtml() : r.tab === 'history' ? histTabHtml() : diaryTabHtml()}</div>`;
+  repUnfocus();
   if (simple()) {
     if (r.tab !== 'history' && (r.tab !== 'invoices' || !invTab())) r.tab = 'invoice';
-    const seg = `<div class="seg" role="group" aria-label="Rapport">${[['invoice', 'Öppen tid'], ...(invTab() ? [['invoices', 'Fakturor']] : []), ['history', 'Historik']].map(([k, l]) => `<button data-act="repTab" data-tab="${esc(k)}" aria-pressed="${r.tab === k}">${l}</button>`).join('')}</div>`;
+    const seg = `<div class="seg" role="group" aria-label="Rapport">${[['invoice', 'Fakturaunderlag'], ...(invTab() ? [['invoices', 'Fakturor']] : []), ['history', 'Historik']].map(([k, l]) => `<button data-act="repTab" data-tab="${esc(k)}" aria-pressed="${r.tab === k}">${l}</button>`).join('')}</div>`;
     return `<div class="view rep"><div class="wk-head"><h1>Rapporter</h1>${seg}</div>${r.tab === 'history' ? histTabHtml() : r.tab === 'invoices' ? invListHtml() : invoiceTabHtml()}</div>`;
   }
   if (r.tab === 'invoices' && !invTab()) r.tab = 'invoice';
@@ -8001,17 +8070,19 @@ const partsHtml = ps => ps.map(p => `${p.task ? `<b class="wk-t">${esc(p.task)}:
 const partsTxt = ps => ps.map(p => (p.task ? p.task + ': ' : '') + (p.miss ? '(anteckning saknas)' : p.note)).join(' · ');
 const WK_EMPTY = 'ingen rapporterad tid';
 // Raderna i HTML-tabellen: dag, veckans summa och tomma veckor (kolumner: datum, anteckning, timmar, ev. belopp)
-function weekRowsHtml(items, am, money) {
-  const gap = (x, i) => x.k !== 'd' && i < items.length - 1 ? `<tr class="wk-g" aria-hidden="true"><td colspan="${am ? 4 : 3}"></td></tr>` : '';
-  return items.map((x, i) => (x.k === 'd' ? `<tr class="${x.hd ? 'hd' : ''}"><td class="nw">${sdate(x.date)}</td><td class="w">${partsHtml(x.parts)}</td><td class="r mono">${fh(x.hours)}</td>${am ? `<td class="r mono">${money(x.amount)}</td>` : ''}</tr>`
-    : x.k === 'w' ? `<tr class="wk-s"><td colspan="2">${esc(wkLabel(x))}</td><td class="r mono">${fh(x.hours)}</td>${am ? `<td class="r mono">${money(x.amount)}</td>` : ''}</tr>`
-    : `<tr class="wk-e"><td colspan="2">${esc(wkLabel(x))} – ${WK_EMPTY}</td><td class="r mono">–</td>${am ? '<td class="r mono">–</td>' : ''}</tr>`) + gap(x, i)).join('');
+function weekRowsHtml(items, am, money, hh = true) {
+  const td = v => hh ? `<td class="r mono">${v}</td>` : '';
+  const gap = (x, i) => x.k !== 'd' && i < items.length - 1 ? `<tr class="wk-g" aria-hidden="true"><td colspan="${2 + !!hh + !!am}"></td></tr>` : '';
+  return items.map((x, i) => (x.k === 'd' ? `<tr class="${x.hd ? 'hd' : ''}"><td class="nw">${sdate(x.date)}</td><td class="w">${partsHtml(x.parts)}</td>${td(fh(x.hours))}${am ? `<td class="r mono">${money(x.amount)}</td>` : ''}</tr>`
+    : x.k === 'w' ? `<tr class="wk-s"><td colspan="2">${esc(wkLabel(x))}</td>${td(fh(x.hours))}${am ? `<td class="r mono">${money(x.amount)}</td>` : ''}</tr>`
+    : `<tr class="wk-e"><td colspan="2">${esc(wkLabel(x))} – ${WK_EMPTY}</td>${td('–')}${am ? '<td class="r mono">–</td>' : ''}</tr>`) + gap(x, i)).join('');
 }
 // Samma rader till pdfTable (kolumnerna datum, anteckning, timmar, ev. belopp)
-function weekRowsPdf(items, am, money) {
-  return items.flatMap((x, i) => [x.k === 'd' ? (c => x.hd ? { cells: c, muted: true } : c)([sdate(x.date), partsTxt(x.parts), fh(x.hours), ...(am ? [money(x.amount)] : [])])
-    : x.k === 'w' ? { cells: [wkLabel(x), fh(x.hours), ...(am ? [money(x.amount)] : [])], span: 2, bold: true, fill: SOFT, top: true }
-    : { cells: [`${wkLabel(x)} – ${WK_EMPTY}`, '–', ...(am ? ['–'] : [])], span: 2, muted: true }, ...(x.k !== 'd' && i < items.length - 1 ? [{ gap: 10 }] : [])]);
+function weekRowsPdf(items, am, money, hh = true) {
+  const td = v => hh ? [v] : [];
+  return items.flatMap((x, i) => [x.k === 'd' ? (c => x.hd ? { cells: c, muted: true } : c)([sdate(x.date), partsTxt(x.parts), ...td(fh(x.hours)), ...(am ? [money(x.amount)] : [])])
+    : x.k === 'w' ? { cells: [wkLabel(x), ...td(fh(x.hours)), ...(am ? [money(x.amount)] : [])], span: 2, bold: true, fill: SOFT, top: true }
+    : { cells: [`${wkLabel(x)} – ${WK_EMPTY}`, ...td('–'), ...(am ? ['–'] : [])], span: 2, muted: true }, ...(x.k !== 'd' && i < items.length - 1 ? [{ gap: 10 }] : [])]);
 }
 
 /* Egna rader (0.19.1): rader som bara står på rapporten – t.ex. "Underkonsult, se separat dagbok" med självkostnad
@@ -8073,16 +8144,16 @@ function xrDel(kind, id) {
   toast(`Tog bort ${x.text || 'den egna raden'}`, { label: 'Ångra', fn: () => { l.splice(i, 0, x); renderMain(); } });
 }
 // Tabellen med egna rader i förhandsvisningen (am = med belopp)
-function xrTableHtml(rows, am) {
-  if (!rows.length) return '';
-  return `<h3 class="pp-h">Egna rader</h3><table class="pp-t xr-t"><thead><tr><th class="w">Beskrivning</th><th class="r">Timmar</th>${am ? '<th class="r">À-pris</th><th class="r">Belopp</th><th class="r">Påslag</th><th class="r">Totalt</th>' : ''}</tr></thead><tbody>${rows.map(x => `<tr><td class="w">${esc(x.text)}</td><td class="r mono">${x.hours ? fh(x.hours) : '–'}</td>${am ? `<td class="r mono">${x.rate != null ? fkr(x.rate) : '–'}</td><td class="r mono">${fkr(x.amount)}</td><td class="r mono">${xrPct(x.markup)}</td><td class="r mono">${fkr(x.total)}</td>` : ''}</tr>`).join('')}${am && rows.length > 1 ? `<tr class="tot"><td class="w">Summa egna rader</td><td class="r mono">${fh(rows.reduce((s, x) => s + x.hours, 0))}</td><td></td><td class="r mono">${fkr(rows.reduce((s, x) => s + x.amount, 0))}</td><td></td><td class="r mono">${fkr(rows.reduce((s, x) => s + x.total, 0))}</td></tr>` : ''}</tbody></table>`;
+function xrTableHtml(rows, am, H = 'h') {
+  if (!rows.length) return ''; const h = H === 'h', mid = v => H === 'none' ? '' : `<td class="r mono">${v}</td>`;
+  return `<h3 class="pp-h">Egna rader</h3><table class="pp-t xr-t"><thead><tr><th class="w">Beskrivning</th>${H === 'none' ? '' : `<th class="r">${h ? 'Timmar' : 'Andel'}</th>`}${am ? `${h ? '<th class="r">À-pris</th>' : ''}<th class="r">Belopp</th><th class="r">Påslag</th><th class="r">Totalt</th>` : ''}</tr></thead><tbody>${rows.map(x => `<tr><td class="w">${esc(x.text)}</td>${mid(h ? x.hours ? fh(x.hours) : '–' : pctTxt(x.sh))}${am ? `${h ? `<td class="r mono">${x.rate != null ? fkr(x.rate) : '–'}</td>` : ''}<td class="r mono">${fkr(x.amount)}</td><td class="r mono">${xrPct(x.markup)}</td><td class="r mono">${fkr(x.total)}</td>` : ''}</tr>`).join('')}${am && rows.length > 1 ? `<tr class="tot"><td class="w">Summa egna rader</td>${mid(h ? fh(rows.reduce((s, x) => s + x.hours, 0)) : pctTxt(shSum(rows)))}${h ? '<td></td>' : ''}<td class="r mono">${fkr(rows.reduce((s, x) => s + x.amount, 0))}</td><td></td><td class="r mono">${fkr(rows.reduce((s, x) => s + x.total, 0))}</td></tr>` : ''}</tbody></table>`;
 }
-function xrTablePdf(doc, rows, am) {
-  if (!rows.length) return;
+function xrTablePdf(doc, rows, am, H = 'h') {
+  if (!rows.length) return; const h = H === 'h', mid = v => H === 'none' ? [] : [v];
   pdfH2(doc, 'Egna rader');
-  const cols = [{ h: 'Beskrivning', wrap: true }, { h: 'Timmar', w: 52, align: 'right' }, ...(am ? [{ h: 'À-pris', w: 70, align: 'right' }, { h: 'Belopp', w: 80, align: 'right' }, { h: 'Påslag', w: 52, align: 'right' }, { h: 'Totalt', w: 84, align: 'right' }] : [])];
-  const body = rows.map(x => [x.text, x.hours ? fh(x.hours) : '–', ...(am ? [x.rate != null ? fkr(x.rate) : '–', fkr(x.amount), xrPct(x.markup), fkr(x.total)] : [])]);
-  if (am && rows.length > 1) body.push({ cells: ['Summa egna rader', fh(rows.reduce((s, x) => s + x.hours, 0)), '', fkr(rows.reduce((s, x) => s + x.amount, 0)), '', fkr(rows.reduce((s, x) => s + x.total, 0))], bold: true });
+  const cols = [{ h: 'Beskrivning', wrap: true }, ...mid({ h: h ? 'Timmar' : 'Andel', w: 52, align: 'right' }), ...(am ? [...(h ? [{ h: 'À-pris', w: 70, align: 'right' }] : []), { h: 'Belopp', w: 80, align: 'right' }, { h: 'Påslag', w: 52, align: 'right' }, { h: 'Totalt', w: 84, align: 'right' }] : [])];
+  const body = rows.map(x => [x.text, ...mid(h ? x.hours ? fh(x.hours) : '–' : pctTxt(x.sh)), ...(am ? [...(h ? [x.rate != null ? fkr(x.rate) : '–'] : []), fkr(x.amount), xrPct(x.markup), fkr(x.total)] : [])]);
+  if (am && rows.length > 1) body.push({ cells: ['Summa egna rader', ...mid(h ? fh(rows.reduce((s, x) => s + x.hours, 0)) : pctTxt(shSum(rows))), ...(h ? [''] : []), fkr(rows.reduce((s, x) => s + x.amount, 0)), '', fkr(rows.reduce((s, x) => s + x.total, 0))], bold: true });
   pdfTable(doc, cols, body);
 }
 
@@ -8114,9 +8185,9 @@ function diaryData(pid, from, to, amt, o) {
   // Kostnader i perioden (0.20.0) – med moms när beloppen visas inkl. moms
   const cs = (Q ? src.cs : pCosts(pid).filter(costOk)).filter(c => c.date >= from && c.date <= to).map(c => ({ ...costRow(P, c, k), hd: hdAt({ ...c, projectId: pid }) })), csA = cs.reduce((s, c) => s + c.total, 0);
   // ÄTA med fast belopp som godkänts i perioden och inte är fakturerade (0.23.0)
-  const parts = partRows(P, (Q ? repPartsAll(Q) : openParts(pid, to, from)).filter(x => x.pid === pid), k), pA = parts.reduce((s, x) => s + x.amount, 0);
+  const parts = partRows(P, (Q ? repPartsAll(Q) : openParts(pid, to, from)).filter(x => x.pid === pid), k, { pt: Q ? Q.head?.P?.[pid]?.pt : payT(P, openParts(pid, to, from)) }), pA = parts.reduce((s, x) => s + x.amount, 0);
   const ex = [...partEx(parts), ...(cs.length ? [['Kostnader', csA]] : []), ...(xr.length ? [['Egna rader', xrA]] : [])];
-  return { parts, pA, wH: es.reduce((s, e) => s + (eBill(e) && eKl(e) === 'wait' ? e.hours : 0), 0), P, C, from, to, amt, vat, rows, groups, xr, xrA, cs, csA, ex, exA: csA + xrA + pA, any: rows.length > 0 || cs.length > 0 || parts.length > 0, perTask: [...per.values()].sort((a, b) => a.i - b.i), hours: rows.reduce((s, r) => s + r.hours, 0), amount: rows.reduce((s, r) => s + r.amount, 0), hdH: rows.reduce((s, r) => s + (r.hd ? r.hours : 0), 0), hdA: rows.reduce((s, r) => s + (r.hd ? r.amount : 0), 0), multi: people.size > 1, showTask: P.tasks.length > 1, miss: rows.filter(r => r.miss).length, lay: o.lay === 'week' ? 'week' : 'task', empty: o.lay === 'week' && !!o.empty,
+  return { lv: Q ? +Q.opt?.lv || 1 : 2, parts, pA, wH: es.reduce((s, e) => s + (eBill(e) && eKl(e) === 'wait' ? e.hours : 0), 0), P, C, from, to, amt, vat, rows, groups, xr, xrA, cs, csA, ex, exA: csA + xrA + pA, any: rows.length > 0 || cs.length > 0 || parts.length > 0, perTask: [...per.values()].sort((a, b) => a.i - b.i), hours: rows.reduce((s, r) => s + r.hours, 0), amount: rows.reduce((s, r) => s + r.amount, 0), hdH: rows.reduce((s, r) => s + (r.hd ? r.hours : 0), 0), hdA: rows.reduce((s, r) => s + (r.hd ? r.amount : 0), 0), multi: people.size > 1, showTask: P.tasks.length > 1, miss: rows.filter(r => r.miss).length, lay: o.lay === 'week' ? 'week' : 'task', empty: o.lay === 'week' && !!o.empty,
     budget: Q?.sum ? Q.bud || null : !P.internal && P.budgetKr > 0 ? { budget: P.budgetKr, used: usedTo, pct: usedTo / P.budgetKr, to, ...(isFix(P) ? { fix: true } : {}) } : null };
 }
 const dLong = d => `${pd(d).getDate()} ${MON[pd(d).getMonth()]} ${d.slice(0, 4)}`;
@@ -8137,10 +8208,11 @@ function diaryTabHtml() {
   if (!ps.length || !r.pid) return `<p class="muted">Inga projekt än.</p>`;
   const d = diaryData(r.pid, from, to, r.amount), hd = hdCover(r.pid, from, to), pa = `data-p="${esc(r.pid)}" data-from="${esc(from)}" data-to="${esc(to)}"`;
   const og = s => { const l = ps.filter(p => p.status === s).sort((a, b) => (pRank(a) - pRank(b)) || String(b.number).localeCompare(String(a.number))); return l.length ? `<optgroup label="${STATUS[s]}">${l.map(p => `<option value="${esc(p.id)}" ${p.id === r.pid ? 'selected' : ''}>${esc(p.number)} ${esc(p.name)}</option>`).join('')}</optgroup>` : ''; };
-  let h = `<div class="rep-ctl"><div class="fld"><label for="rpP">Projekt</label><select id="rpP">${og('active')}${og('paused')}${og('closed')}</select></div>
+  let h = `<div class="rep-ctl">${r.fp ? '' : `<div class="fld"><label for="rpP">Projekt</label><select id="rpP">${og('active')}${og('paused')}${og('closed')}</select></div>`}
    ${perFld('rp', 'rpMonth', [from, to])}
-   ${repInBtn([r.lay === 'week' ? 'Per dag och vecka' : 'Per uppgift', { none: 'utan belopp', ex: 'exkl. moms', inc: 'inkl. moms' }[r.amount]].join(', '))}</div>` + repSuggestHtml('diary') + xrCtlHtml('diary');
+   ${repInBtn([r.lay === 'week' ? 'Per dag och vecka' : 'Per uppgift', { none: 'utan belopp', ex: 'exkl. moms', inc: 'inkl. moms' }[r.amount]].join(', '))}</div>` + (r.fp ? '' : repSuggestHtml('diary')) + xrCtlHtml('diary');
   if (d.miss) h += `<div class="alert soft">${ic('alert')}<div class="txt">${d.miss === 1 ? 'En tid saknar' : d.miss + ' tider saknar'} anteckning i perioden. Den står med som tom rad i dagboken.</div></div>`;
+  h += noCustHtml(proj(r.pid));
   h += repBar('diary', `<button class="btn primary" data-act="dlDiary" ${d.any ? '' : 'disabled'}>${ic('export')}<span class="rb-l">Ladda ner PDF</span><span class="rb-s">PDF</span></button>
    ${hd?.all && !d.parts.length ? `<button class="btn done" data-act="unhandle" ${pa} title="Häv hanterad och lås upp">${ic('lock')}Hanterad ${sdate(hd.at.slice(0, 10))}</button>` : d.any ? `<button class="btn" data-act="handle" ${pa}>${ic('lock')}<span class="rb-l">${hd ? 'Markera resten som hanterad' : 'Markera som hanterad'}</span><span class="rb-s">${hd ? 'Hanterad (resten)' : 'Hanterad'}</span></button>${hd ? `<button class="btn ghost" data-act="unhandle" ${pa} title="Häv det som är hanterat i perioden (${hdSpan(hd)}) och lås upp">${ic('unlock')}Häv ${hdSpan(hd)}</button>` : ''}` : ''}`);
   h += `<div class="paper">${diaryPreview(d)}</div>`;
@@ -8153,14 +8225,14 @@ function paperHead(title, sub, co) {
 function diaryFacts(d) {
   if (Array.isArray(d.facts)) return d.facts;
   const { P, C } = d;
-  return [['Projekt', `${P.number && P.number !== '–' ? P.number + ' ' : ''}${P.name}`], ['Period', periodLabel(d.from, d.to)], ...(P.internal ? [] : [['Kund', C ? C.name + (C.orgNr ? ` (${C.orgNr})` : '') : '–']]), ...(C?.ref ? [['Kundens referens', C.ref]] : []), ...(P.property ? [['Fastighet', P.property]] : [])];
+  return [['Projekt', `${P.number && P.number !== '–' ? P.number + ' ' : ''}${P.name}`], ['Period', periodLabel(d.from, d.to)], ...(P.internal || !C ? [] : [['Kund', C.name + (C.orgNr ? ` (${C.orgNr})` : '')]]), ...(C?.ref ? [['Kundens referens', C.ref]] : []), ...(P.property ? [['Fastighet', P.property]] : [])];
 }
 function diaryPreview(d) {
   const am = d.amt !== 'none', ftxt = d.amt === 'inc' ? `inkl. moms ${fhs(d.vat)} %` : 'exkl. moms';
   let h = paperHead('Projektdagbok', d.P.name, d.co) + `<dl class="pp-facts">${diaryFacts(d).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
   if (!d.any) return h + `<p class="muted">Ingen tid i perioden.</p>`;
-  const span = 2, money = v => v ? fkr(v) : '–';
-  h += `<table class="pp-t dgrp"><thead><tr><th>Datum</th><th class="w">Anteckning</th><th class="r">Timmar</th>${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>`;
+  const none = d.lv > 1 && !d.rows.length, noH = d.lv > 1 && !(d.hours > 0), span = 2, money = v => v ? fkr(v) : '–';
+  if (!none) h += `<table class="pp-t dgrp"><thead><tr><th>Datum</th><th class="w">Anteckning</th><th class="r">Timmar</th>${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>`;
   for (const g of d.groups) {
     if (d.multi) h += `<tr class="g1"><td colspan="${span}">${esc(g.name)}</td><td class="r mono">${fh(g.hours)}</td>${am ? `<td class="r mono">${money(g.amount)}</td>` : ''}</tr>`;
     if (d.lay === 'week') { h += weekRowsHtml(weekItems(g.rows, d.from, d.to, { empty: d.empty, task: d.showTask }), am, money); continue; }
@@ -8171,7 +8243,7 @@ function diaryPreview(d) {
     }
   }
   const sumL = d.multi ? d.groups.map(g => [g.name, g.hours, g.amount]) : d.groups.flatMap(g => g.tasks).map(t => [t.name + (am && t.rate != null && d.groups[0].tasks.filter(x => x.tid === t.tid).length > 1 ? ` (à ${fkr(t.rate)}/h)` : ''), t.hours, t.amount]);
-  h += `</tbody></table>${d.hdH && d.hdH < d.hours ? `<p class="pp-hd-note">Gråa rader ingår i en period som redan är hanterad.</p>` : ''}<h3 class="pp-h">Sammanställning${am ? ` <span class="muted">· belopp ${ftxt}</span>` : ''}</h3><table class="pp-t sum"><thead><tr><th class="w">${d.multi ? 'Medarbetare' : 'Uppgift'}</th><th class="r">Timmar</th>${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>${sumL.map(([n, hh, a]) => `<tr><td class="w">${esc(n)}</td><td class="r mono">${fh(hh)} h</td>${am ? `<td class="r mono">${fkr(a)}</td>` : ''}</tr>`).join('')}</tbody></table>${partsHtml2(d.parts, am)}${d.cs.length ? `<h3 class="pp-h">Kostnader</h3>${costTableHtml(d.cs, am, 'Beskrivning')}` : ''}${xrTableHtml(d.xr, am)}<table class="pp-t sum tot-t"><tbody>${d.ex.length && am ? `<tr><td class="w">Tid</td><td class="r mono">${fh(d.hours)} h</td><td class="r mono">${fkr(d.amount)}</td></tr>${d.ex.map(([n, a]) => `<tr><td class="w">${n}</td><td></td><td class="r mono">${fkc(a)}</td></tr>`).join('')}` : ''}<tr class="tot"><td class="w">Summa</td><td class="r mono">${fh(d.hours)} h</td>${am ? `<td class="r mono">${fkr(d.amount + d.exA)}</td>` : ''}</tr>${d.hdH ? `<tr><td class="w muted">varav redan hanterat</td><td class="r mono muted">${fh(d.hdH)} h</td>${am ? `<td class="r mono muted">${fkr(d.hdA)}</td>` : ''}</tr>` : ''}${d.wH ? `<tr><td class="w muted">varav väntar på godkännande</td><td class="r mono muted">${fh(d.wH)} h</td>${am ? '<td></td>' : ''}</tr>` : ''}${am && d.amt === 'inc' ? `<tr><td class="w muted">varav moms</td><td></td><td class="r mono muted">${fkr((d.amount + d.exA) * (1 - 1 / (1 + d.vat / 100)))}</td></tr>` : ''}</tbody></table>`;
+  h += `${none ? '' : '</tbody></table>'}${d.hdH && d.hdH < d.hours ? `<p class="pp-hd-note">Gråa rader ingår i en period som redan är hanterad.</p>` : ''}<h3 class="pp-h">Sammanställning${am ? ` <span class="muted">· belopp ${ftxt}</span>` : ''}</h3>${none ? '' : `<table class="pp-t sum"><thead><tr><th class="w">${d.multi ? 'Medarbetare' : 'Uppgift'}</th><th class="r">Timmar</th>${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>${sumL.map(([n, hh, a]) => `<tr><td class="w">${esc(n)}</td><td class="r mono">${fh(hh)} h</td>${am ? `<td class="r mono">${fkr(a)}</td>` : ''}</tr>`).join('')}</tbody></table>`}${partsHtml2(d.parts, am)}${d.cs.length ? `<h3 class="pp-h">Kostnader</h3>${costTableHtml(d.cs, am, 'Beskrivning')}` : ''}${xrTableHtml(d.xr, am)}<table class="pp-t sum tot-t"><tbody>${d.ex.length && am ? `${noH ? '' : `<tr><td class="w">Tid</td><td class="r mono">${fh(d.hours)} h</td><td class="r mono">${fkr(d.amount)}</td></tr>`}${d.ex.map(([n, a]) => `<tr><td class="w">${n}</td><td></td><td class="r mono">${fkc(a)}</td></tr>`).join('')}` : ''}<tr class="tot"><td class="w">Summa</td><td class="r mono">${noH ? '' : fh(d.hours) + ' h'}</td>${am ? `<td class="r mono">${fkr(d.amount + d.exA)}</td>` : ''}</tr>${d.hdH ? `<tr><td class="w muted">varav redan hanterat</td><td class="r mono muted">${fh(d.hdH)} h</td>${am ? `<td class="r mono muted">${fkr(d.hdA)}</td>` : ''}</tr>` : ''}${d.wH ? `<tr><td class="w muted">varav väntar på godkännande</td><td class="r mono muted">${fh(d.wH)} h</td>${am ? '<td></td>' : ''}</tr>` : ''}${am && d.amt === 'inc' ? `<tr><td class="w muted">varav moms</td><td></td><td class="r mono muted">${fkr((d.amount + d.exA) * (1 - 1 / (1 + d.vat / 100)))}</td></tr>` : ''}</tbody></table>`;
   if ((d.showBud ?? rep().budget) && d.budget) { const b = d.budget; h += `<div class="pp-bud"><span>${b.fix ? 'Fast pris' : 'Budget'} ${fkr(b.budget)} exkl. moms · ${b.fix ? 'nedlagt' : 'förbrukat'} till och med ${sdate(budTo(b.to))} <b>${fkr(b.used)}</b> (${fpct(b.pct)}) · kvar ${fkr(b.budget - b.used)}</span><div class="bbar lv${lvl(b.pct)}"><span class="track"><span class="val" style="width:${Math.min(b.pct, 1) * 100}%"></span></span></div></div>`; }
   return h;
 }
@@ -8189,19 +8261,19 @@ function diaryPdf(d, showBudget) {
       for (const r of t.rows) { const c = [r.date !== last ? sdate(r.date) : '', r.miss ? '(anteckning saknas)' : r.note, fh(r.hours), ...(am ? [money(r.amount)] : [])]; last = r.date; rows.push(r.hd ? { cells: c, muted: true } : c); }
     }
   }
-  if (rows.length) { pdfTable(doc, cols, rows); if (d.hdH && d.hdH < d.hours) { doc.ensure(16); doc.pdf.text(doc.x, doc.y, 'Gråa rader ingår i en period som redan är hanterad.', { size: 8, color: MUTED }); doc.y += 14; } } else { doc.pdf.text(doc.x, doc.y, 'Ingen tid i perioden.', { size: 9.5, color: MUTED }); doc.y += 20; }
+  if (rows.length) { pdfTable(doc, cols, rows); if (d.hdH && d.hdH < d.hours) { doc.ensure(16); doc.pdf.text(doc.x, doc.y, 'Gråa rader ingår i en period som redan är hanterad.', { size: 8, color: MUTED }); doc.y += 14; } } else if (!(d.lv > 1 && d.any)) { doc.pdf.text(doc.x, doc.y, 'Ingen tid i perioden.', { size: 9.5, color: MUTED }); doc.y += 20; }
   pdfH2(doc, 'Sammanställning' + (am ? (d.amt === 'inc' ? ` – belopp inkl. moms ${fhs(d.vat)} %` : ' – belopp exkl. moms') : ''));
   const one = d.groups[0]?.tasks || [], sl = d.multi ? d.groups.map(g => [g.name, g.hours, g.amount]) : one.map(t => [t.name + (am && t.rate != null && one.filter(x => x.tid === t.tid).length > 1 ? ` (à ${fkr(t.rate)}/h)` : ''), t.hours, t.amount]);
   const scol = [{ h: d.multi ? 'Medarbetare' : 'Uppgift', wrap: true }, { h: 'Timmar', w: 70, align: 'right' }, ...(am ? [{ h: 'Belopp', w: 90, align: 'right' }] : [])];
-  pdfTable(doc, scol, sl.map(([n, hh, a]) => [n, fh(hh) + ' h', ...(am ? [money(a)] : [])]));
+  if (rows.length || !(d.lv > 1 && d.any)) pdfTable(doc, scol, sl.map(([n, hh, a]) => [n, fh(hh) + ' h', ...(am ? [money(a)] : [])]));
   partsPdf(doc, d.parts, am);
   if (d.cs.length) { pdfH2(doc, 'Kostnader'); costTablePdf(doc, d.cs, am, 'Beskrivning'); }
   xrTablePdf(doc, d.xr, am);
-  const srows = [...(d.ex.length && am ? [['Tid', fh(d.hours) + ' h', money(d.amount)], ...d.ex.map(([n, a]) => [n, '', fkc(a)])] : []), { cells: ['Summa', fh(d.hours) + ' h', ...(am ? [money(d.amount + d.exA)] : [])], bold: true }];
+  const noH = d.lv > 1 && d.any && !(d.hours > 0), srows = [...(d.ex.length && am ? [...(noH ? [] : [['Tid', fh(d.hours) + ' h', money(d.amount)]]), ...d.ex.map(([n, a]) => [n, '', fkc(a)])] : []), { cells: ['Summa', noH ? '' : fh(d.hours) + ' h', ...(am ? [money(d.amount + d.exA)] : [])], bold: true }];
   if (d.hdH) srows.push({ cells: ['varav redan hanterat', fh(d.hdH) + ' h', ...(am ? [money(d.hdA)] : [])], muted: true });
   if (d.wH) srows.push({ cells: ['varav väntar på godkännande', fh(d.wH) + ' h', ...(am ? [''] : [])], muted: true });
   if (am && d.amt === 'inc') srows.push(['varav moms', '', fkr((d.amount + d.exA) * (1 - 1 / (1 + d.vat / 100)))]);
-  pdfTable(doc, [{ h: 'Totalt', wrap: true }, { h: 'Timmar', w: 70, align: 'right' }, ...(am ? [{ h: 'Belopp', w: 90, align: 'right' }] : [])], srows);
+  pdfTable(doc, [{ h: 'Totalt', wrap: true }, { h: noH ? '' : 'Timmar', w: 70, align: 'right' }, ...(am ? [{ h: 'Belopp', w: 90, align: 'right' }] : [])], srows);
   if (showBudget && d.budget) pdfBudget(doc, d.budget);
   return doc.finish();
 }
@@ -8215,38 +8287,66 @@ async function downloadDiary(pid, from, to, amt, budget, quiet) {
   else toast('Projektdagboken är nedladdad');
 }
 /* ÄTA i rapporterna (0.23.0): beloppen för godkända ÄTA med fast belopp, och det som väntar på godkännande */
-const PLAN_FX = 'Fast pris, delbetalning', ATA_FX = 'ÄTA, fast belopp', WAIT_H = 'Väntar på godkännande – ingår inte i summan';
-const partName = (P, x) => isPlan(x) ? planName(x) : taskOf(P, x.taskId)?.name || 'ÄTA';
-const partRows = (P, l, k = 1) => l.map(x => ({ ...x, name: partName(P, x), amount: x.amount * k }));
-const partSum = l => l.reduce((s, x) => s + x.amount, 0), partFx = x => isPlan(x) ? PLAN_FX : ATA_FX;
+/* En fakturerad del av fastpriset (0.25.1): hela på en gång (hel), en del där mer återstår (del) eller det sista efter tidigare delar
+   (slut). Räknas när rapporten görs och sparas i head.P[projekt].pt; rapporter från före 0.25.1 saknar det och behåller sin text. */
+const PLAN_FX = { del: 'Fast pris, delbetalning', slut: 'Fast pris, slutbetalning', hel: 'Fast pris' }, PLAN_K = { del: 'delbetalning', slut: 'slutbetalning', hel: 'fast pris' };
+const payT = (P, l) => { const q = l.filter(isPlan); if (!q.length || !isFix(P)) return undefined; const paid = planPaid(P.id); return P.budgetKr - paid - q.reduce((s, x) => s + x.amount, 0) > .004 ? 'del' : paid > .004 ? 'slut' : 'hel'; };
+const ATA_FX = 'ÄTA, fast belopp', WAIT_H = 'Väntar på godkännande – ingår inte i summan';
+// Namnet som appen satte själv (Delbetalning 1) stämmer inte när delen är hela fastpriset eller det sista av det
+const partName = (P, x, pt, one) => !isPlan(x) ? taskOf(P, x.taskId)?.name || 'ÄTA' : one && (pt === 'hel' || pt === 'slut') && /^(Delbetalning( \d+)?)?$/.test(x.name || '') ? (pt === 'hel' ? 'Hela fastpriset' : planName({ ...x, name: 'Slutbetalning' })) : planName(x);
+// o: { pt, hrs } – med Andel står skedet utan sin andel av fastpriset, annars står två olika procenttal på raden. full = namnet i CSV:en
+const partRows = (P, l, k = 1, o = {}) => { const one = l.filter(isPlan).length === 1; return l.map(x => { const full = partName(P, x, o.pt, one); return { ...x, name: o.hrs === 'share' && isPlan(x) ? partName(P, { ...x, pct: null }, o.pt, one) : full, full, amount: x.amount * k, ...(isPlan(x) && o.pt ? { pt: o.pt } : {}) }; }); };
+const partSum = l => l.reduce((s, x) => s + x.amount, 0), partFx = x => isPlan(x) ? PLAN_FX[x.pt] || PLAN_FX.del : ATA_FX;
+const shSum = l => l.reduce((s, x) => s + (x.sh || 0), 0), partGrp = l => [...new Set(l.map(partFx))].sort((a, b) => (a === ATA_FX) - (b === ATA_FX)).map(n => [n, l.filter(x => partFx(x) === n)]);
 // Raderna i summan: skeden av fastpriset och fasta ÄTA var för sig
-const partEx = l => [[PLAN_FX, l.filter(isPlan)], [ATA_FX, l.filter(x => !isPlan(x))]].filter(x => x[1].length).map(([n, q]) => [n, partSum(q)]);
+const partEx = l => partGrp(l).map(([n, q]) => [n, partSum(q), ...(q.some(x => x.sh != null) ? [shSum(q)] : [])]);
 // Sparas i rapporten och fakturan: skedets namn och andel följer med, så att de står kvar om planen ändras
 const partKeep = x => isPlan(x) ? { pid: x.pid, planId: x.planId, name: x.name || '', ...(x.pct != null ? { pct: x.pct } : {}), amount: x.amount } : { pid: x.pid, taskId: x.taskId, amount: x.amount };
-const partsHtml2 = (l, am) => partsHtml1(l.filter(isPlan), am, PLAN_FX, 'Skede') + partsHtml1(l.filter(x => !isPlan(x)), am, ATA_FX, 'ÄTA');
+const partsHtml2 = (l, am) => partGrp(l).map(([h, q]) => partsHtml1(q, am, h, isPlan(q[0]) ? 'Skede' : 'ÄTA')).join('');
 const partsHtml1 = (l, am, h, th) => !l.length ? '' : `<h3 class="pp-h">${h}</h3><table class="pp-t"><thead><tr><th class="w">${th}</th>${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>${l.map(x => `<tr><td class="w">${esc(x.name)}</td>${am ? `<td class="r mono">${fkc(x.amount)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
-function partsPdf(doc, l0, am) { for (const [h, th, l] of [[PLAN_FX, 'Skede', l0.filter(isPlan)], [ATA_FX, 'ÄTA', l0.filter(x => !isPlan(x))]]) if (l.length) { pdfH2(doc, h); pdfTable(doc, [{ h: th, wrap: true }, ...(am ? [{ h: 'Belopp', w: 96, align: 'right' }] : [])], l.map(x => [x.name, ...(am ? [fkc(x.amount)] : [])])); } }
+function partsPdf(doc, l0, am) { for (const [h, l] of partGrp(l0)) { pdfH2(doc, h); pdfTable(doc, [{ h: isPlan(l[0]) ? 'Skede' : 'ÄTA', wrap: true }, ...(am ? [{ h: 'Belopp', w: 96, align: 'right' }] : [])], l.map(x => [x.name, ...(am ? [fkc(x.amount)] : [])])); } }
 const waitName = (d, x) => (d.wait.some(y => y.pid !== d.wait[0].pid) || !d.projects.some(q => q.P.id === x.pid) ? invPHead(d, x.P) + ': ' : '') + x.name;
-const waitHtml = (d, am) => !d.wait?.length ? '' : `<h3 class="pp-h">${WAIT_H}</h3><table class="pp-t wait-t"><thead><tr><th class="w">ÄTA</th><th class="r">Timmar</th>${am ? '<th class="r">Skulle bli</th>' : ''}</tr></thead><tbody>${d.wait.map(x => `<tr><td class="w">${esc(waitName(d, x))}</td><td class="r mono">${x.hours ? fh(x.hours) : '–'}</td>${am ? `<td class="r mono">${fkr(x.amount)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
-function waitPdf(doc, d, am) { if (!d.wait?.length) return; pdfH2(doc, WAIT_H); pdfTable(doc, [{ h: 'ÄTA', wrap: true }, { h: 'Timmar', w: 70, align: 'right' }, ...(am ? [{ h: 'Skulle bli', w: 96, align: 'right' }] : [])], d.wait.map(x => ({ cells: [waitName(d, x), x.hours ? fh(x.hours) : '–', ...(am ? [fkr(x.amount)] : [])], muted: true }))); }
+const waitHtml = (d, am) => !d.wait?.length ? '' : `<h3 class="pp-h">${WAIT_H}</h3><table class="pp-t wait-t"><thead><tr><th class="w">ÄTA</th>${hTim(d) ? '<th class="r">Timmar</th>' : ''}${am ? '<th class="r">Skulle bli</th>' : ''}</tr></thead><tbody>${d.wait.map(x => `<tr><td class="w">${esc(waitName(d, x))}</td>${hTim(d) ? `<td class="r mono">${x.hours ? fh(x.hours) : '–'}</td>` : ''}${am ? `<td class="r mono">${fkr(x.amount)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+function waitPdf(doc, d, am) { if (!d.wait?.length) return; pdfH2(doc, WAIT_H); pdfTable(doc, [{ h: 'ÄTA', wrap: true }, ...(hTim(d) ? [{ h: 'Timmar', w: 70, align: 'right' }] : []), ...(am ? [{ h: 'Skulle bli', w: 96, align: 'right' }] : [])], d.wait.map(x => ({ cells: [waitName(d, x), ...(hTim(d) ? [x.hours ? fh(x.hours) : '–'] : []), ...(am ? [fkr(x.amount)] : [])], muted: true }))); }
 /* Projektets tabell när det har fast pris eller ÄTA: det som ingår i fastpriset utan belopp, och varje ÄTA för sig.
    [{ g: rubrik } | { c: [uppgift, roll, timmar, à-pris, belopp] }] – samma rader på skärmen och i PDF:en */
-function specRows(x) {
-  const isA = l => l.ata, price = l => l.kl === 'run' ? fkr(l.rate) : '–', out = [];
+function specRows(x, H = 'h') {
+  const isA = l => l.ata, price = l => l.kl === 'run' ? (H === 'h' ? fkr(l.rate) : 'löpande') : '–', out = [], hc = (h, sh) => hrsCell(H, h, sh);
   const amt = l => l.kl === 'run' ? fkr(l.amount) : l.kl === 'no' ? 'avböjd' : l.kl === 'part' ? '–' : 'fast pris';
   const base = x.lines.filter(l => !isA(l)), at = x.lines.filter(isA), left = x.parts.filter(q => !isPlan(q)), pl = x.parts.filter(isPlan);
   // Skeden av fastpriset som faktureras nu (0.24.0). Är timmarna dolda och inget skede klart sägs det.
-  if (pl.length || (isFix(x.P) && x.hidH && !base.length)) { out.push({ g: `Fast pris ${fkr(x.P.budgetKr)}` }); if (!pl.length) out.push({ c: ['Inget skede att fakturera', '', '', '', '–'] }); for (const q of pl) out.push({ c: [q.name, '', '', 'delbetalning', fkc(q.amount)] }); }
-  if (base.length) { if (isFix(x.P)) out.push({ g: `Inom fast pris ${fkr(x.P.budgetKr)}` }); for (const l of base) out.push({ c: [l.task, l.role, fh(l.hours), price(l), amt(l)] }); }
-  const fx = q => ({ c: [q.name, '', '', 'fast belopp', fkc(q.amount)] });
+  if (pl.length || (isFix(x.P) && x.hidH && !base.length)) { out.push({ g: `Fast pris ${fkr(x.P.budgetKr)}` }); if (!pl.length) out.push({ c: ['Inget skede att fakturera', '', '', '', '–'] }); for (const q of pl) out.push({ c: [q.name, '', hc(null, q.sh), PLAN_K[q.pt] || PLAN_K.del, fkc(q.amount)] }); }
+  if (base.length) { if (isFix(x.P)) out.push({ g: `Inom fast pris ${fkr(x.P.budgetKr)}` }); for (const l of base) out.push({ c: [l.task, l.role, hc(l.hours, l.sh), price(l), amt(l)] }); }
+  const fx = q => ({ c: [q.name, '', hc(null, q.sh), 'fast belopp', fkc(q.amount)] });
   if (at.length || left.length) out.push({ g: 'ÄTA' });
   const idx = id => x.P.tasks.findIndex(t => t.id === id), rows = [];
   for (const l of at) {
     const i = left.findIndex(q => q.taskId === l.taskId), q = i >= 0 ? left.splice(i, 1)[0] : null;
-    rows.push({ i: idx(l.taskId), c: q ? [l.task, l.role, fh(l.hours), 'fast belopp', fkc(q.amount)] : [l.task + (l.cut ? ` (tak ${fkr(l.cap)})` : ''), l.role, fh(l.hours), price(l), amt(l)] });
+    rows.push({ i: idx(l.taskId), c: q ? [l.task, l.role, hc(l.hours, q.sh), 'fast belopp', fkc(q.amount)] : [l.task + (l.cut ? ` (tak ${fkr(l.cap)})` : ''), l.role, hc(l.hours, l.sh), price(l), amt(l)] });
   }
   for (const q of left) rows.push({ i: idx(q.taskId), ...fx(q) });
   return [...out, ...rows.sort((a, b) => a.i - b.i)];
+}
+/* Timmar i underlaget (0.25.1): d.hrs = 'h' timmar, 'share' radens andel av underlagets belopp exkl. moms, 'none' visas inte.
+   Med Andel och Visa inte döljs också à-priset och dagboksradernas timmar, annars går timmarna att räkna ut.
+   d.lv = 2: tomma rader och kolumner skrivs inte ut. Rapporter från före 0.25.1 saknar båda och ritas som då. */
+const hTim = d => !d.hrs || d.hrs === 'h', pctTxt = v => v == null ? '–' : `${fhs(v)} %`;
+const hrsCell = (H, h, sh) => H === 'share' ? pctTxt(sh) : H === 'none' || h == null ? '' : fh(h);
+// Hela procent som tillsammans blir 100: alla avrundas nedåt, och de med störst rest får var sin procent till
+function shareOut(d) {
+  const l = [...d.projects.flatMap(x => [...x.lines.map(o => [o, o.amount]), ...x.parts.map(o => [o, o.amount]), ...x.costs.map(o => [o, o.total])]), ...d.xr.map(o => [o, o.total])].filter(x => Math.abs(x[1]) > .004), net = l.reduce((s, x) => s + x[1], 0);
+  if (!(net > .004)) return;
+  const q = l.map(([o, a]) => { const e = a / net * 100, f = Math.floor(e + 1e-9); return { o, f, r: e - f }; }); let left = 100 - q.reduce((s, x) => s + x.f, 0);
+  for (const x of q.slice().sort((a, b) => b.r - a.r)) if (left > 0) { x.f++; left--; }
+  for (const x of q) x.o.sh = x.f;
+}
+// Projektets tabell i underlaget: kolumner och rader, samma på skärmen och i PDF:en
+function lineTab(d, x, am) {
+  const H = d.hrs || 'h', spec = isSpec(x), rs = spec ? specRows(x, H) : x.lines.map(l => ({ c: [l.task, l.role, hrsCell(H, l.hours, l.sh), H === 'h' ? fkr(l.rate) : '', fkr(l.amount)] })); if (!rs.length) return null;
+  const any = i => rs.some(q => q.c?.[i]), on = d.lv > 1 ? [true, any(1), any(2), am && any(3), am] : [true, true, true, am, am], cut = c => c.filter((_, i) => on[i]);
+  const left = spec && am ? specLeft(x) : null, sh = [...x.lines, ...x.parts];
+  return { spec, cols: cut([{ h: 'Uppgift', wrap: true }, { h: 'Roll', w: 100, wrap: true }, { h: H === 'share' ? 'Andel' : 'Timmar', w: 56, align: 'right' }, { h: H === 'h' ? 'À-pris' : 'Ersättning', w: 76, align: 'right' }, { h: 'Belopp', w: 88, align: 'right' }]),
+    rows: rs.map(q => q.g ? q : { c: cut(q.c) }), tot: cut(['Summa projektet', '', hrsCell(H, x.hours - x.hidH, sh.some(o => o.sh != null) ? shSum(sh) : null), '', fkr(x.amount + x.pA)]), left: left == null || (d.lv > 1 && Math.abs(left) < .005) ? null : left };
 }
 const isSpec = x => isFix(x.P) || x.parts?.length || x.lines.some(l => l.ata);
 // Kvar av fastpriset efter underlaget; i en sparad rapport det som gällde då (rapporter före 0.24.0 saknar raden)
@@ -8254,14 +8354,13 @@ function specLeft(x) {
   if (!isFix(x.P)) return null; const paid = x.P.frz ? x.P.fixPaid : planPaid(x.P.id); return paid == null ? null : r2(x.P.budgetKr - paid - partSum(x.parts.filter(isPlan)));
 }
 const LEFT_T = 'Kvar av fastpriset efter detta';
-function specHtml(x, am) {
-  const n = am ? 5 : 3, rs = specRows(x); if (!rs.length) return '';
-  return `<table class="pp-t spec-t"><thead><tr><th class="w">Uppgift</th><th>Roll</th><th class="r">Timmar</th>${am ? '<th class="r">À-pris</th><th class="r">Belopp</th>' : ''}</tr></thead><tbody>${rs.map(q => q.g ? `<tr class="hd-g"><td colspan="${n}">${esc(q.g)}</td></tr>` : `<tr>${q.c.slice(0, n).map((v, i) => `<td class="${i ? i > 1 ? 'r mono' : '' : 'w'}">${esc(v)}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td class="w">Summa projektet</td><td></td><td class="r mono">${fh(x.hours - x.hidH)}</td>${am ? `<td></td><td class="r mono">${fkr(x.amount + x.pA)}</td>` : ''}</tr>${am && specLeft(x) != null ? `<tr><td class="w muted" colspan="4">${LEFT_T}</td><td class="r mono muted">${fkc(specLeft(x))}</td></tr>` : ''}</tbody></table>`;
+function lineHtml(d, x, am) {
+  const T = lineTab(d, x, am); if (!T) return ''; const n = T.cols.length, cl = i => T.cols[i].align ? ' class="r mono"' : i ? '' : ' class="w"';
+  return `<table class="pp-t${T.spec ? ' spec-t' : ''}"><thead><tr>${T.cols.map((c, i) => `<th${c.align ? ' class="r"' : i ? '' : ' class="w"'}>${c.h}</th>`).join('')}</tr></thead><tbody>${T.rows.map(q => q.g ? `<tr class="hd-g"><td colspan="${n}">${esc(q.g)}</td></tr>` : `<tr>${q.c.map((v, i) => `<td${cl(i)}>${esc(v)}</td>`).join('')}</tr>`).join('')}<tr class="tot">${T.tot.map((v, i) => `<td${cl(i)}>${esc(v)}</td>`).join('')}</tr>${T.left != null ? `<tr><td class="w muted" colspan="${n - 1}">${LEFT_T}</td><td class="r mono muted">${fkc(T.left)}</td></tr>` : ''}</tbody></table>`;
 }
-function specPdf(doc, x, am) {
-  const rs = specRows(x), n = am ? 5 : 3; if (!rs.length) return;
-  pdfTable(doc, [{ h: 'Uppgift', wrap: true }, { h: 'Roll', w: 100, wrap: true }, { h: 'Timmar', w: 56, align: 'right' }, ...(am ? [{ h: 'À-pris', w: 76, align: 'right' }, { h: 'Belopp', w: 88, align: 'right' }] : [])],
-    [...rs.map(q => q.g ? { cells: [q.g], span: n, bold: true, fill: SOFT } : q.c.slice(0, n)), { cells: ['Summa projektet', '', fh(x.hours - x.hidH), ...(am ? ['', fkr(x.amount + x.pA)] : [])], bold: true }, ...(am && specLeft(x) != null ? [{ cells: [LEFT_T, fkc(specLeft(x))], span: 4, muted: true }] : [])]);
+function linePdf(doc, d, x, am) {
+  const T = lineTab(d, x, am); if (!T) return; const n = T.cols.length;
+  pdfTable(doc, T.cols, [...T.rows.map(q => q.g ? { cells: [q.g], span: n, bold: true, fill: SOFT } : q.c), { cells: T.tot, bold: true }, ...(T.left != null ? [{ cells: [LEFT_T, fkc(T.left)], span: n - 1, muted: true }] : [])]);
 }
 /* ───────────── Fakturaunderlag (0.10.0) ─────────────
    Öppen (ej hanterad) debiterbar tid för en kund eller ett projekt, summerad per uppgift, roll och pris –
@@ -8270,7 +8369,7 @@ function invSel() {
   const r = rep();
   if (!r.inv) {
     const l = openProjects(), first = l.find(x => x.p.customerId) || l[0], t = today(), ym = ymAdd(ymOf(t), -1);
-    r.inv = { sel: simple() ? 'all' : first ? (first.p.customerId ? 'c:' + first.p.customerId : 'p:' + first.p.id) : 'all', ym, custom: false, from: `${ym}-01`, to: ymLast(ym), old: true, rows: simple(), lay: 'rows', empty: false, money: true, fixT: false };
+    r.inv = { sel: simple() ? 'all' : first ? (first.p.customerId ? 'c:' + first.p.customerId : 'p:' + first.p.id) : 'all', ym, custom: false, from: `${ym}-01`, to: ymLast(ym), old: true, rows: simple(), lay: 'rows', empty: false, money: true, fixT: false, hrs: 'h', per: {}, inc: {} };
   }
   const v = r.inv, ok = v.sel === 'all' || (v.sel.startsWith('c:') && simple()) ? v.sel === 'all' : v.sel.startsWith('c:') ? !!cust(v.sel.slice(2)) : !!proj(v.sel.slice(2));
   if (!ok) v.sel = 'all';
@@ -8285,8 +8384,8 @@ function invProjects(sel) {
 }
 // Poster och kostnader i ett projekt summerade som i underlaget: per uppgift, roll och pris, och rad för rad
 // hide: timmarna inom fastpriset räknas (hidH) men får inga rader (0.24.0)
-function invCollect(P, es, cs, withRows, roles, parts = [], hide = false) {
-  const lines = new Map(), rows = [], tIdx = id => P.tasks.findIndex(t => t.id === id), o = { P, hours: 0, amount: 0, miss: 0, first: null, last: null, fixH: 0, hidH: 0, parts: partRows(P, parts) };
+function invCollect(P, es, cs, withRows, roles, parts = [], hide = false, po = {}) {
+  const lines = new Map(), rows = [], tIdx = id => P.tasks.findIndex(t => t.id === id), o = { P, hours: 0, amount: 0, miss: 0, first: null, last: null, fixH: 0, hidH: 0, parts: partRows(P, parts, 1, po) };
   const seen = d => { if (!o.first || d < o.first) o.first = d; if (!o.last || d > o.last) o.last = d; };
   for (const e of es) {
     if (hide && eKl(e) === 'fix') { o.hours += e.hours; o.fixH += e.hours; o.hidH += e.hours; seen(e.date); continue; }
@@ -8311,7 +8410,9 @@ function invSum(out) {
   out.vatA = out.amount * out.vat / 100;
   out.label = out.label || periodLabel(out.first && out.first < out.from ? out.first : out.from, out.to);
   // Utöver tiden: kostnader (0.20.0) och egna rader – moms på allt
-  out.hidH = out.hidH || 0; out.visH = out.fixH - out.hidH; out.ex = [...partEx(out.projects.flatMap(x => x.parts)), ...(out.nc ? [['Kostnader', out.csA]] : []), ...(out.xr.length ? [['Egna rader', out.xrA]] : [])]; out.exA = out.csA + out.xrA + out.pA; out.vatX = out.exA * out.vat / 100;
+  if (out.hrs === 'share') shareOut(out);
+  const cs = out.projects.flatMap(x => x.costs), sh = l => out.hrs === 'share' ? [shSum(l)] : [];
+  out.hidH = out.hidH || 0; out.visH = out.fixH - out.hidH; out.ex = [...partEx(out.projects.flatMap(x => x.parts)), ...(out.nc ? [['Kostnader', out.csA, ...sh(cs)]] : []), ...(out.xr.length ? [['Egna rader', out.xrA, ...sh(out.xr)]] : [])]; out.exA = out.csA + out.xrA + out.pA; out.vatX = out.exA * out.vat / 100;
   out.any = out.hours > 0 || out.nc > 0 || out.np > 0;
   return out;
 }
@@ -8319,7 +8420,8 @@ function invSum(out) {
    rapport (0.22.0). Det hanterade ligger för sig i out.hd och räknas aldrig i summan att fakturera. */
 function invoiceData(sel, from, to, old, withRows, show = 'open') {
   const ps = invProjects(sel), C = sel === 'all' ? null : sel.startsWith('c:') ? cust(sel.slice(2)) : cust(proj(sel.slice(2))?.customerId), vat = +R().book.vatRate || 0, v = st.rep?.inv;
-  const out = { C, from, to, old, vat, show, projects: [], hd: [], hdH: 0, hdA: 0, hdC: 0, before: [], hours: 0, amount: 0, csA: 0, nc: 0, first: null, last: null, done: { h: 0, a: 0, c: 0 }, later: { h: 0, a: 0, c: 0 }, miss: 0, spans: [], pA: 0, np: 0, fixH: 0, wait: [] };
+  const out = { C, from, to, old, vat, show, projects: [], hd: [], hdH: 0, hdA: 0, hdC: 0, before: [], hours: 0, amount: 0, csA: 0, nc: 0, first: null, last: null, done: { h: 0, a: 0, c: 0 }, later: { h: 0, a: 0, c: 0 }, miss: 0, spans: [], pA: 0, np: 0, fixH: 0, wait: [],
+    lv: 2, hrs: show === 'hd' ? 'h' : v?.hrs || 'h', per: v?.per?.[sel] || '', outP: [], incP: [] };
   for (const P of ps) {
     const oe = [], oc = [], de = [], dc = []; let hdA = 0;
     for (const e of pEs(P.id)) {
@@ -8339,7 +8441,8 @@ function invoiceData(sel, from, to, old, withRows, show = 'open') {
       oc.push(c);
     }
     // ÄTA med fast belopp (0.23.0): godkända och inte fakturerade; de som redan står i en rapport räknas som hanterade
-    const parts = openParts(P.id, to, old ? '' : from), dp = [...P.tasks.map(t => t.ata && partRep(t.id)).filter(Boolean), ...planDone(P.id)];
+    // Det som blev klart eller godkändes utanför perioden sägs ovanför papperet och kan tas med ändå (0.25.1)
+    const inP = new Set(openParts(P.id, to, old ? '' : from).map(partKey)), parts = show === 'hd' ? [] : openParts(P.id).filter(x => { const k = partKey(x), i = inP.has(k), t = !!v?.inc?.[k]; if (!i) out[t ? 'incP' : 'outP'].push({ ...x, P }); return i || t; }), dp = [...P.tasks.map(t => t.ata && partRep(t.id)).filter(Boolean), ...planDone(P.id)];
     for (const x of dp) hdA += x.p.amount;
     if (show !== 'hd') out.wait.push(...waitList(P.id, to, old ? '' : from).map(x => ({ ...x, P, name: taskOf(P, x.taskId).name })));
     // Skeden i en rapport utan tid i perioden får en egen grupp på rapportens slutdag
@@ -8347,12 +8450,12 @@ function invoiceData(sel, from, to, old, withRows, show = 'open') {
     if (show !== 'open' && (de.length || dc.length || dq.length)) {
       const G = new Map(), at = ({ date: d, taskId: t }) => { const r = repFor(P.id, d, t), h = handled(P.id, d, t), k = r ? r.id : 'h' + h.id; if (!G.has(k)) G.set(k, { r, at: r ? r.at : h.at, d, es: [], cs: [] }); const g = G.get(k); if (d < g.d) g.d = d; return g; };
       for (const e of de) at(e).es.push(e); for (const c of dc) at(c).cs.push(c); for (const r of dq) if (!G.has(r.id)) G.set(r.id, { r, at: r.at, d: r.to, es: [], cs: [] });
-      const x = { P, hours: 0, amount: 0, csA: 0, groups: [...G.values()].sort((a, b) => a.d < b.d ? -1 : 1).map(g => ({ r: g.r, at: g.at, ...invCollect(P, g.es, g.cs, true, null, g.r ? repParts(g.r).filter(x => x.pid === P.id) : []) })) };
+      const x = { P, hours: 0, amount: 0, csA: 0, groups: [...G.values()].sort((a, b) => a.d < b.d ? -1 : 1).map(g => ({ r: g.r, at: g.at, ...invCollect(P, g.es, g.cs, true, null, g.r ? repParts(g.r).filter(x => x.pid === P.id) : [], false, { pt: g.r?.head?.P?.[P.id]?.pt }) })) };
       for (const g of x.groups) { x.hours += g.hours; x.amount += g.amount; x.csA += g.csA + g.pA; }
       out.hd.push(x); out.hdH += x.hours; out.hdA += x.amount; out.hdC += x.csA;
     }
     if (show !== 'hd' && (oe.length || oc.length || parts.length)) {
-      const x = { ...invCollect(P, oe, oc, withRows, null, parts, !orgMember() && !v?.fixT), hdA };
+      const x = { ...invCollect(P, oe, oc, withRows, null, parts, !orgMember() && !v?.fixT, { pt: payT(P, parts), hrs: out.hrs }), hdA };
       // Perioden som låses när underlaget markeras som hanterat: från projektets äldsta öppna tid (eller periodens början) till periodens slut
       const wt = waitIds(P); out.spans.push({ pid: P.id, from: x.first && x.first < from ? x.first : from, to, ...(wt.length ? { skip: wt } : {}) }); invAdd(out, x, from);
     } else if (hdA) out.before.push({ P, amount: 0, csA: 0, pA: 0, hdA });
@@ -8375,22 +8478,22 @@ function costRow(P, c, k = 1) {
 }
 const cRowQty = c => c.qty != null ? `${fhs(c.qty)}${c.unit ? ' ' + c.unit : ''}` : '–';
 // Tabellen med kostnader (am = med belopp): datum, beskrivning, antal, à-pris, belopp
-function costTableHtml(cs, am, title = 'Kostnader') {
+function costTableHtml(cs, am, title = 'Kostnader', share = false) {
   if (!cs.length) return '';
-  return `<table class="pp-t ko-t"><thead><tr><th>Datum</th><th class="w">${title}</th><th class="r">Antal</th>${am ? '<th class="r">À-pris</th><th class="r">Belopp</th>' : ''}</tr></thead><tbody>${cs.map(c => `<tr class="${c.hd ? 'hd' : ''}"><td class="nw">${sdate(c.date)}</td><td class="w">${esc(c.text)}</td><td class="r mono">${esc(cRowQty(c))}</td>${am ? `<td class="r mono">${c.price != null ? fkc(c.price) : '–'}</td><td class="r mono">${fkc(c.total)}</td>` : ''}</tr>`).join('')}${am && cs.length > 1 ? `<tr class="tot"><td></td><td class="w">Summa kostnader</td><td></td><td></td><td class="r mono">${fkc(cs.reduce((s, c) => s + c.total, 0))}</td></tr>` : ''}</tbody></table>`;
+  return `<table class="pp-t ko-t"><thead><tr><th>Datum</th><th class="w">${title}</th><th class="r">Antal</th>${am ? '<th class="r">À-pris</th>' : ''}${share ? '<th class="r">Andel</th>' : ''}${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>${cs.map(c => `<tr class="${c.hd ? 'hd' : ''}"><td class="nw">${sdate(c.date)}</td><td class="w">${esc(c.text)}</td><td class="r mono">${esc(cRowQty(c))}</td>${am ? `<td class="r mono">${c.price != null ? fkc(c.price) : '–'}</td>` : ''}${share ? `<td class="r mono">${pctTxt(c.sh)}</td>` : ''}${am ? `<td class="r mono">${fkc(c.total)}</td>` : ''}</tr>`).join('')}${am && cs.length > 1 ? `<tr class="tot"><td></td><td class="w">Summa kostnader</td><td></td><td></td>${share ? `<td class="r mono">${pctTxt(shSum(cs))}</td>` : ''}<td class="r mono">${fkc(cs.reduce((s, c) => s + c.total, 0))}</td></tr>` : ''}</tbody></table>`;
 }
-function costTablePdf(doc, cs, am, title = 'Kostnader') {
+function costTablePdf(doc, cs, am, title = 'Kostnader', share = false) {
   if (!cs.length) return;
-  const cols = [{ h: 'Datum', w: 58 }, { h: title, wrap: true }, { h: 'Antal', w: 64, align: 'right' }, ...(am ? [{ h: 'À-pris', w: 76, align: 'right' }, { h: 'Belopp', w: 88, align: 'right' }] : [])];
-  const body = cs.map(c => (x => c.hd ? { cells: x, muted: true } : x)([sdate(c.date), c.text, cRowQty(c), ...(am ? [c.price != null ? fkc(c.price) : '–', fkc(c.total)] : [])]));
-  if (am && cs.length > 1) body.push({ cells: ['', 'Summa kostnader', '', '', fkc(cs.reduce((s, c) => s + c.total, 0))], bold: true });
+  const cols = [{ h: 'Datum', w: 58 }, { h: title, wrap: true }, { h: 'Antal', w: 64, align: 'right' }, ...(am ? [{ h: 'À-pris', w: 76, align: 'right' }] : []), ...(share ? [{ h: 'Andel', w: 48, align: 'right' }] : []), ...(am ? [{ h: 'Belopp', w: 88, align: 'right' }] : [])];
+  const body = cs.map(c => (x => c.hd ? { cells: x, muted: true } : x)([sdate(c.date), c.text, cRowQty(c), ...(am ? [c.price != null ? fkc(c.price) : '–'] : []), ...(share ? [pctTxt(c.sh)] : []), ...(am ? [fkc(c.total)] : [])]));
+  if (am && cs.length > 1) body.push({ cells: ['', 'Summa kostnader', '', '', ...(share ? [pctTxt(shSum(cs))] : []), fkc(cs.reduce((s, c) => s + c.total, 0))], bold: true });
   pdfTable(doc, cols, body);
 }
 const invName = sel => sel === 'all' ? 'Alla projekt' : sel.startsWith('c:') ? cust(sel.slice(2))?.name || '' : (P => `${P.number && P.number !== '–' ? P.number + ' ' : ''}${P.name}`)(proj(sel.slice(2)));
 function invFacts(d) {
   if (Array.isArray(d.facts)) return d.facts;
   const C = d.C, addr = C ? (C.invoiceAddress || C.address || '') : '';
-  return [...(d.all ? [] : [['Kund', C ? C.name + (C.orgNr ? ` (${C.orgNr})` : '') : 'Ingen kund angiven']]), ['Period', d.label], ...(addr ? [['Fakturaadress', addr]] : []), ...(C?.ref ? [['Kundens referens', C.ref]] : []), ...(C?.contact ? [['Kontaktperson', C.contact]] : [])];
+  return [...(d.all ? [] : [['Kund', C ? C.name + (C.orgNr ? ` (${C.orgNr})` : '') : '']]).filter(x => x[1]), ['Period', d.per || d.label], ...(addr ? [['Fakturaadress', addr]] : []), ...(C?.ref ? [['Kundens referens', C.ref]] : []), ...(C?.contact ? [['Kontaktperson', C.contact]] : [])];
 }
 const INV_NOTE = 'Underlag för fakturering – inte en faktura. Fakturan upprättas i bokföringsprogrammet. Belopp exkl. moms om inget annat anges.';
 // Förslag på rapporter att ta fram: det som har öppen (ohanterad) tid, äldst först
@@ -8417,69 +8520,101 @@ function invoiceTabHtml() {
   const ps = R().projects.filter(p => !p.internal && p.kind !== 'absence').sort((a, b) => (pRank(a) - pRank(b)) || String(b.number).localeCompare(String(a.number)));
   if (!ps.length) return `<p class="muted">Inga debiterbara projekt än.</p>`;
   const d = invoiceData(v.sel, from, to, v.old, v.rows, v.show);
-  let h = `<div class="rep-ctl"><div class="fld"><label for="ivS">${simple() ? 'Projekt' : 'Underlag för'}</label><select id="ivS"><option value="all" ${v.sel === 'all' ? 'selected' : ''}>Alla projekt</option>${cs.length && !simple() ? `<optgroup label="Kund – alla projekt">${cs.map(c => `<option value="c:${esc(c.id)}" ${v.sel === 'c:' + c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>` : ''}<optgroup label="${simple() ? 'Projekt' : 'Ett projekt'}">${ps.map(p => `<option value="p:${esc(p.id)}" ${v.sel === 'p:' + p.id ? 'selected' : ''}>${esc(p.number)} ${esc(p.name)}</option>`).join('')}</optgroup></select></div>
+  const F = r.fp;
+  let h = `<div class="rep-ctl">${F ? '' : `<div class="fld"><label for="ivS">${simple() ? 'Projekt' : 'Underlag för'}</label><select id="ivS"><option value="all" ${v.sel === 'all' ? 'selected' : ''}>Alla projekt</option>${cs.length && !simple() ? `<optgroup label="Kund – alla projekt">${cs.map(c => `<option value="c:${esc(c.id)}" ${v.sel === 'c:' + c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>` : ''}<optgroup label="${simple() ? 'Projekt' : 'Ett projekt'}">${ps.map(p => `<option value="p:${esc(p.id)}" ${v.sel === 'p:' + p.id ? 'selected' : ''}>${esc(p.number)} ${esc(p.name)}</option>`).join('')}</optgroup></select></div>`}
    ${perFld('iv', 'ivMonth', [from, to])}
-   ${repInBtn([{ hd: 'Hanterad tid', both: 'Öppen och hanterad' }[v.show], v.show === 'hd' ? '' : v.rows ? (v.lay === 'week' ? 'dagbok per vecka' : 'dagbok') : 'summor', v.money !== false ? 'belopp' : 'bara timmar', v.show !== 'hd' && v.money !== false && v.prev ? 'tidigare hanterat' : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()))}</div>` + repSuggestHtml('invoice') + (v.show === 'hd' ? '' : xrCtlHtml('inv'));
+   ${repInBtn([{ hd: 'Hanterad tid', both: 'Öppen och hanterad' }[v.show], v.show === 'hd' ? '' : v.rows ? (v.lay === 'week' ? 'dagbok per vecka' : 'dagbok') : 'summor', v.money !== false ? 'belopp' : hTim(v) || v.show === 'hd' ? 'bara timmar' : '', v.show !== 'hd' && !hTim(v) ? (v.hrs === 'share' ? 'andel' : 'utan timmar') : '', v.show !== 'hd' && v.money !== false && v.prev ? 'tidigare hanterat' : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()))}</div>` + (F ? '' : repSuggestHtml('invoice')) + (v.show === 'hd' ? '' : xrCtlHtml('inv'));
   if (d.miss) h += `<div class="alert soft">${ic('alert')}<div class="txt">${d.miss === 1 ? 'En tid saknar' : d.miss + ' tider saknar'} anteckning. Fyll i dem i tidboken innan du skickar ${v.rows ? 'underlaget' : 'projektdagboken som bilaga'}.</div></div>`;
   const fx = v.show === 'hd' || orgMember() ? [] : v.sel.startsWith('p:') ? invProjects(v.sel).filter(isFix) : d.projects.map(x => x.P).filter(isFix);
   if (fx.length) h += `<div class="alert soft fx-a">${ic('info')}<div class="txt">${fx.map(P => { const l = planRows(P), pd = planPaid(P.id), w = planWarn(P), hid = d.projects.find(x => x.P.id === P.id)?.hidH; return `<div><b>${esc(P.name)}</b> har fast pris (${fkr(P.budgetKr)}). ${pd ? `Fakturerat ${fkc(pd)}. ` : ''}${hid ? `${fh(hid)} h inom fastpriset visas inte för kunden, men låses med underlaget. ` : ''}${w ? `<span class="warn-t">${esc(w)}</span> ` : ''}${!l.length || l.some(x => !x.b) ? `<button type="button" class="btn sm" data-act="planPart" data-p="${esc(P.id)}">${ic('plus')}Delbetalning</button>` : ''}</div>`; }).join('')}</div></div>`;
+  if (v.sel.startsWith('p:') && v.show !== 'hd') h += noCustHtml(proj(v.sel.slice(2)));
+  h += outPHtml(d);
   const dl = d.any || d.hd.length ? '' : 'disabled';
   h += repBar(v.show === 'hd' ? '' : 'inv', `<button class="btn${invOn() ? '' : ' primary'}" data-act="dlInvPdf" ${dl}>${ic('export')}PDF</button><button class="btn" data-act="dlInvCsv" ${dl}>${ic('export')}CSV</button>${invOn() && v.show !== 'hd' ? `<button class="btn primary" data-act="invNew" ${d.any && v.sel !== 'all' ? '' : `disabled title="${d.any ? 'Välj en kund eller ett projekt' : 'Ingen öppen tid'}"`}>${ic('report')}<span class="rb-l">Skapa faktura</span><span class="rb-s">Faktura</span></button>` : ''}${d.spans.length ? `<button class="btn" data-act="invHandle">${ic('lock')}<span class="rb-l">Markera som hanterat</span><span class="rb-s">Hanterat</span></button>` : ''}`);
   h += `<div class="paper">${invPreview(d, v.sel)}</div>`;
   return h;
 }
+// Avser period (0.25.1): egen text på papperet, per urval. Tomt = datumen i Period. Ändrar aldrig vilken tid som räknas eller låses.
+function perTxtHtml(v, hd) {
+  const [f, t] = invPeriod(), d = invoiceData(v.sel, f, t, v.old);
+  return `<div class="fld"><label for="ivPer">Avser period</label><input id="ivPer" value="${esc(hd ? '' : v.per?.[v.sel] || '')}" placeholder="${esc(d.label)}" ${hd ? 'disabled' : ''} autocomplete="off"><span class="fld-hint">Texten på underlaget. Tomt = datumen i Period.</span></div>`;
+}
+document.addEventListener('input', ev => {
+  // Bara papperet ritas om medan man skriver, så att fältet och knapparna står kvar
+  if (ev.target.id !== 'ivPer') return; const v = invSel(), t = ev.target.value.trim(); v.per = v.per || {}; if (t) v.per[v.sel] = t; else delete v.per[v.sel];
+  const [f, e] = invPeriod(), p = $('#main .paper'); if (p) p.innerHTML = invPreview(invoiceData(v.sel, f, e, v.old, v.rows, v.show), v.sel);
+});
+// Påminnelsen ovanför papperet i fullt läge: kundraden skrivs inte ut när kund saknas
+const noCustHtml = P => simple() || orgMember() || !P || P.internal || P.kind === 'absence' || cust(P.customerId) ? '' : `<div class="alert soft no-c">${ic('info')}<div class="txt"><b>${esc(P.name)}</b> har ingen kund, så rapporten skrivs utan kundrad. <button type="button" class="btn sm" data-act="custPick" data-p="${esc(P.id)}">Välj kund</button></div></div>`;
+// Klara skeden och godkända ÄTA vars dag ligger utanför perioden
+function outPHtml(d) {
+  const row = (x, on) => `<div><b>${esc(partName(x.P, x))}</b>${d.all || d.projects.length > 1 ? ` i ${esc(x.P.name)}` : ''}, ${fkc(x.amount)}, ${isPlan(x) ? 'blev klart' : 'godkändes'} ${x.at ? dYear(x.at) : ''} – utanför perioden${on ? ', men är med i underlaget' : ' och är inte med'}. <button type="button" class="btn sm${on ? ' ghost' : ''}" data-act="ivInc" data-k="${esc(partKey(x))}">${on ? 'Ta inte med' : ic('plus') + 'Ta med'}</button></div>`, l = d.outP.slice(0, 6), n = d.outP.length - l.length;
+  return l.length || d.incP.length ? `<div class="alert soft out-p">${ic('info')}<div class="txt">${l.map(x => row(x)).join('')}${n > 0 ? `<div class="small muted">och ${n} till</div>` : ''}${d.incP.map(x => row(x, true)).join('')}</div></div>` : '';
+}
+A.ivInc = el => { const v = invSel(), k = el.dataset.k; v.inc = { ...v.inc }; if (v.inc[k]) delete v.inc[k]; else v.inc[k] = true; renderMain(); renderPanel(); };
 const invCust = (d, P) => d.custs ? d.custs[P.customerId] : cust(P.customerId);
 const invPHead = (d, P) => `${P.number && P.number !== '–' ? P.number + ' ' : ''}${P.name}${d.all && !simple() && invCust(d, P) ? ' – ' + invCust(d, P).name : ''}`;
 const mz = v => v ? fkr(v) : '–';
-const invTitle = (sel, rows, money = true, show) => show === 'hd' ? 'Hanterad tid' : !money ? (sel === 'all' ? 'Öppen tid per projekt' : rows ? 'Öppen tid och dagbok' : 'Öppen tid') : rows ? 'Fakturaunderlag och dagbok' : sel === 'all' ? 'Öppen tid per projekt' : 'Fakturaunderlag';
+const invTitle = (sel, rows, money = true, show, hrs) => show === 'hd' ? 'Hanterad tid' : hrs && hrs !== 'h' ? (sel === 'all' ? 'Fakturaunderlag per projekt' : rows ? 'Fakturaunderlag och dagbok' : 'Fakturaunderlag') : !money ? (sel === 'all' ? 'Öppen tid per projekt' : rows ? 'Öppen tid och dagbok' : 'Öppen tid') : rows ? 'Fakturaunderlag och dagbok' : sel === 'all' ? 'Öppen tid per projekt' : 'Fakturaunderlag';
+// Dagboksraderna är påslagna och det finns några (före 0.25.1 räckte det att de var påslagna)
+const hasRows = d => d.withRows && !(d.lv > 1 && d.any && !d.projects.some(x => x.rows.length));
 function invPreview(d, sel) {
   const am = d.money, ac = am ? 4 : 3;
-  let h = paperHead(invTitle(sel, d.withRows, am, d.show), sel === 'all' ? '' : d.name ?? invName(sel), d.co) + `<dl class="pp-facts">${invFacts(d).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\n/g, '<br>')}</dd></div>`).join('')}</dl>`;
+  let h = paperHead(invTitle(sel, hasRows(d), am, d.show, d.hrs), sel === 'all' ? '' : d.name ?? invName(sel), d.co) + `<dl class="pp-facts">${invFacts(d).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\n/g, '<br>')}</dd></div>`).join('')}</dl>`;
   if (d.show === 'hd') return h + hdPreview(d);
   if (!d.any && d.show !== 'both') return h + `<p class="muted">Ingen öppen debiterbar tid${d.done.h ? ` – ${fh(d.done.h)} h i perioden är redan hanterade` : ''}.${d.done.h ? ' <button type="button" class="btn sm" data-act="ivShow" data-v="hd">Visa dem</button>' : ''}</p>` + waitHtml(d, am) + (d.prev ? prevHtml(d.prev) : '');
   if (!d.any) h += `<p class="muted">Ingen öppen debiterbar tid.</p>`;
-  const bTh = am ? '<th class="r">Belopp</th>' : '';
+  const hh = hTim(d), hTh = hh ? '<th class="r">Timmar</th>' : '', bTh = hTh + (am ? '<th class="r">Belopp</th>' : '');
   for (const x of d.projects) {
     const mt = x.P.tasks.length > 1;
     h += `<h3 class="pp-h">${esc(invPHead(d, x.P))}${x.P.property ? ` <span class="muted">· ${esc(x.P.property)}</span>` : ''}</h3>`;
-    if (x.rows.length && d.lay === 'week') h += `<table class="pp-t dgrp"><thead><tr><th>Datum</th><th class="w">Anteckning</th><th class="r">Timmar</th>${bTh}</tr></thead><tbody>${weekRowsHtml(weekItems(x.rows, x.from, d.to, { empty: d.empty, task: mt }), am, isSpec(x) ? mz : fkr)}</tbody></table>`;
-    else if (x.rows.length) h += `<table class="pp-t"><thead><tr><th>Datum</th>${mt ? '<th>Uppgift</th>' : ''}<th class="w">Anteckning</th><th class="r">Timmar</th>${bTh}</tr></thead><tbody>${x.rows.map(rw => `<tr><td class="nw">${sdate(rw.date)}</td>${mt ? `<td>${esc(rw.task)}</td>` : ''}<td class="w${rw.miss ? ' miss' : ''}">${rw.miss ? 'Anteckning saknas' : esc(rw.note)}</td><td class="r mono">${fh(rw.hours)}</td>${am ? `<td class="r mono">${rw.np ? '–' : fkr(rw.amount)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
-    if (isSpec(x)) h += specHtml(x, am);
-    else if (x.lines.length) h += `<table class="pp-t"><thead><tr><th class="w">Uppgift</th><th>Roll</th><th class="r">Timmar</th>${am ? '<th class="r">À-pris</th><th class="r">Belopp</th>' : ''}</tr></thead><tbody>${x.lines.map(l => `<tr><td class="w">${esc(l.task)}</td><td>${esc(l.role)}</td><td class="r mono">${fh(l.hours)}</td>${am ? `<td class="r mono">${fkr(l.rate)}</td><td class="r mono">${fkr(l.amount)}</td>` : ''}</tr>`).join('')}<tr class="tot"><td class="w">Summa projektet</td><td></td><td class="r mono">${fh(x.hours)}</td>${am ? `<td></td><td class="r mono">${fkr(x.amount)}</td>` : ''}</tr></tbody></table>`;
-    h += costTableHtml(x.costs, am);
+    if (x.rows.length && d.lay === 'week') h += `<table class="pp-t dgrp"><thead><tr><th>Datum</th><th class="w">Anteckning</th>${bTh}</tr></thead><tbody>${weekRowsHtml(weekItems(x.rows, x.from, d.to, { empty: d.empty, task: mt }), am, isSpec(x) ? mz : fkr, hh)}</tbody></table>`;
+    else if (x.rows.length) h += `<table class="pp-t"><thead><tr><th>Datum</th>${mt ? '<th>Uppgift</th>' : ''}<th class="w">Anteckning</th>${bTh}</tr></thead><tbody>${x.rows.map(rw => `<tr><td class="nw">${sdate(rw.date)}</td>${mt ? `<td>${esc(rw.task)}</td>` : ''}<td class="w${rw.miss ? ' miss' : ''}">${rw.miss ? 'Anteckning saknas' : esc(rw.note)}</td>${hh ? `<td class="r mono">${fh(rw.hours)}</td>` : ''}${am ? `<td class="r mono">${rw.np ? '–' : fkr(rw.amount)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+    h += lineHtml(d, x, am);
+    h += costTableHtml(x.costs, am, 'Kostnader', d.hrs === 'share');
   }
   if (d.hd?.length) h += `<div class="hd-sec"><h3 class="pp-h">Redan hanterat – ingår inte i summan</h3>${d.hd.map(x => hdProjHtml(d, x, am)).join('')}</div>`;
-  h += waitHtml(d, am) + xrTableHtml(d.xr, am);
+  h += waitHtml(d, am) + xrTableHtml(d.xr, am, d.hrs);
   if (am) {
     const net = d.amount + d.exA, vatA = d.vatA + d.vatX;
-    h += `<h3 class="pp-h">Att fakturera</h3><table class="pp-t sum"><tbody>${d.ex.length || d.fixH ? `${noTid(d) ? '' : `<tr><td class="w">Tid</td><td class="r mono">${fh(d.hours - d.fixH)} h</td><td class="r mono">${fkr(d.amount)}</td></tr>`}${d.ex.map(([n, a]) => `<tr><td class="w">${n}</td><td></td><td class="r mono">${fkc(a)}</td></tr>`).join('')}` : ''}<tr${d.ex.length || d.fixH ? ' class="tot"' : ''}><td class="w">Summa exkl. moms</td><td class="r mono">${d.ex.length || d.fixH ? '' : fh(d.hours) + ' h'}</td><td class="r mono">${fkr(net)}</td></tr><tr><td class="w">Moms ${fhs(d.vat)} %</td><td></td><td class="r mono">${fkr(vatA)}</td></tr><tr class="tot"><td class="w">Summa inkl. moms</td><td></td><td class="r mono">${fkr(net + vatA)}</td></tr>${d.visH ? `<tr><td class="w muted">${FIXH_T}</td><td class="r mono muted">${fh(d.visH)} h</td><td></td></tr>` : ''}${d.hd?.length ? `<tr><td class="w muted">Redan hanterat i perioden, ingår inte</td><td class="r mono muted">${fh(d.hdH)} h</td><td class="r mono muted">${fkr(d.hdA + d.hdC)}</td></tr>` : ''}</tbody></table>`;
+    h += `<h3 class="pp-h">Att fakturera</h3><table class="pp-t sum"><tbody>${sumRows(d).map(x => `<tr${x.b ? ' class="tot"' : ''}>${x.c.map((v, i) => `<td class="${i ? 'r mono' : 'w'}${x.m ? ' muted' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     if (d.prev) h += prevHtml(d.prev);
-  } else h += `<h3 class="pp-h">Summa</h3><table class="pp-t sum"><tbody><tr class="tot"><td class="w">Öppen tid${d.projects.length > 1 ? `, ${d.projects.length} projekt` : ''}</td><td class="r mono">${fh(d.hours - d.hidH)} h</td></tr>${d.nc ? `<tr><td class="w">Kostnader</td><td class="r mono">${d.nc} st</td></tr>` : ''}</tbody></table>`;
-  h += `<p class="pp-hd-note">${am ? INV_NOTE : INV_NOTE_H}${d.done.h && !d.hd?.length ? ` ${fh(d.done.h)} h i perioden är redan hanterade och ingår inte.` : ''}</p>`;
+  } else if (!hh) h += shareTab(d).length ? `<h3 class="pp-h">Fördelning</h3><table class="pp-t sum"><tbody>${shareTab(d).map(([n, v, b]) => `<tr${b ? ' class="tot"' : ''}><td class="w">${esc(n)}</td><td class="r mono">${v}</td></tr>`).join('')}</tbody></table>` : '';
+  else h += `<h3 class="pp-h">Summa</h3><table class="pp-t sum"><tbody><tr class="tot"><td class="w">Öppen tid${d.projects.length > 1 ? `, ${d.projects.length} projekt` : ''}</td><td class="r mono">${fh(d.hours - d.hidH)} h</td></tr>${d.nc ? `<tr><td class="w">Kostnader</td><td class="r mono">${d.nc} st</td></tr>` : ''}</tbody></table>`;
+  h += `<p class="pp-hd-note">${am || !hh ? INV_NOTE : INV_NOTE_H}${hh && d.done.h && !d.hd?.length ? ` ${fh(d.done.h)} h i perioden är redan hanterade och ingår inte.` : ''}</p>`;
   return h;
 }
+/* Raderna i Att fakturera: [text, timmar eller andel, belopp], b = fet, m = grå. Samma på skärmen och i PDF:en */
+function sumRows(d) {
+  const H = d.hrs || 'h', net = d.amount + d.exA, vatA = d.vatA + d.vatX, ex = d.ex.length || d.fixH, all = H === 'share' ? pctTxt(net > .004 ? 100 : null) : '', ls = d.projects.flatMap(x => x.lines);
+  return [...(ex ? [...(noTid(d) ? [] : [{ c: [H === 'h' ? 'Tid' : 'Arbete', H === 'h' ? fh(d.hours - d.fixH) + ' h' : H === 'share' ? pctTxt(ls.some(l => l.sh != null) ? shSum(ls) : null) : '', fkr(d.amount)] }]), ...d.ex.map(([n, a, sh]) => ({ c: [n, H === 'share' ? pctTxt(net > .004 ? sh : null) : '', fkc(a)] }))] : []),
+    { b: !!ex, c: ['Summa exkl. moms', H !== 'h' ? all : ex ? '' : fh(d.hours) + ' h', fkr(net)] }, { c: [`Moms ${fhs(d.vat)} %`, '', fkr(vatA)] }, { b: true, c: ['Summa inkl. moms', '', fkr(net + vatA)] },
+    ...(d.visH && H === 'h' ? [{ m: true, c: [FIXH_T, fh(d.visH) + ' h', ''] }] : []), ...(d.hd?.length ? [{ m: true, c: ['Redan hanterat i perioden, ingår inte', H === 'h' ? fh(d.hdH) + ' h' : '', fkr(d.hdA + d.hdC)] }] : [])];
+}
+// Utan belopp, med Andel: hur underlaget fördelar sig
+const shareTab = d => { const ls = d.projects.flatMap(x => x.lines); return d.hrs !== 'share' || !(d.amount + d.exA > .004) ? [] : [...(noTid(d) ? [] : [['Arbete', pctTxt(shSum(ls))]]), ...d.ex.map(([n, , sh]) => [n, pctTxt(sh)]), ['Summa', '100 %', true]]; };
 /* Hanterad tid i perioden (0.22.0): rad för rad, grupperad per rapport. Samma rader som för öppen tid. */
 const hdHead = g => `Hanterad${g.at ? ' ' + repDay(g.at) : ''}`;
 function hdProjHtml(d, x, am) {
-  const mt = x.P.tasks.length > 1, sp = mt ? 3 : 2;
-  return `<h4 class="pp-h2">${esc(invPHead(d, x.P))}</h4><table class="pp-t hd-t"><thead><tr><th>Datum</th>${mt ? '<th>Uppgift</th>' : ''}<th class="w">Anteckning</th><th class="r">Timmar</th>${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>${x.groups.map(g => `<tr class="hd-g"><td colspan="${sp}">${ic('lock')}${hdHead(g)}${orgMember() ? '' : g.r ? ` · i ${repLnk(g.r.id, repShort(g.r))}` : ' · ingen sparad rapport'}</td><td class="r mono">${fh(g.hours)}</td>${am ? `<td class="r mono">${fkr(g.amount + g.csA + g.pA)}</td>` : ''}</tr>${(g.parts || []).map(q => `<tr class="${d.show === 'both' ? 'hd' : ''}"><td></td>${mt ? `<td>${isPlan(q) ? 'Fast pris' : 'Fast belopp'}</td>` : ''}<td class="w">${esc(q.name)}</td><td></td>${am ? `<td class="r mono">${fkc(q.amount)}</td>` : ''}</tr>`).join('')}${g.rows.map(rw => `<tr class="${d.show === 'both' ? 'hd' : ''}"><td class="nw">${sdate(rw.date)}</td>${mt ? `<td>${esc(rw.task)}</td>` : ''}<td class="w${rw.miss ? ' miss' : ''}">${rw.miss ? 'Anteckning saknas' : esc(rw.note)}</td><td class="r mono">${fh(rw.hours)}</td>${am ? `<td class="r mono">${rw.np ? '–' : fkr(rw.amount)}</td>` : ''}</tr>`).join('')}${g.costs.map(c => `<tr class="${d.show === 'both' ? 'hd' : ''}"><td class="nw">${sdate(c.date)}</td>${mt ? '<td>Kostnad</td>' : ''}<td class="w">${mt ? '' : 'Kostnad: '}${esc(c.text)}</td><td class="r mono">${esc(cRowQty(c))}</td>${am ? `<td class="r mono">${fkc(c.total)}</td>` : ''}</tr>`).join('')}`).join('')}</tbody></table>`;
+  const mt = x.P.tasks.length > 1, sp = mt ? 3 : 2, hh = hTim(d), td = v => hh ? `<td class="r mono">${v}</td>` : '';
+  return `<h4 class="pp-h2">${esc(invPHead(d, x.P))}</h4><table class="pp-t hd-t"><thead><tr><th>Datum</th>${mt ? '<th>Uppgift</th>' : ''}<th class="w">Anteckning</th>${hh ? '<th class="r">Timmar</th>' : ''}${am ? '<th class="r">Belopp</th>' : ''}</tr></thead><tbody>${x.groups.map(g => `<tr class="hd-g"><td colspan="${sp}">${ic('lock')}${hdHead(g)}${orgMember() ? '' : g.r ? ` · i ${repLnk(g.r.id, repShort(g.r))}` : ' · ingen sparad rapport'}</td>${td(fh(g.hours))}${am ? `<td class="r mono">${fkr(g.amount + g.csA + g.pA)}</td>` : ''}</tr>${(g.parts || []).map(q => `<tr class="${d.show === 'both' ? 'hd' : ''}"><td></td>${mt ? `<td>${isPlan(q) ? 'Fast pris' : 'Fast belopp'}</td>` : ''}<td class="w">${esc(q.name)}</td>${hh ? '<td></td>' : ''}${am ? `<td class="r mono">${fkc(q.amount)}</td>` : ''}</tr>`).join('')}${g.rows.map(rw => `<tr class="${d.show === 'both' ? 'hd' : ''}"><td class="nw">${sdate(rw.date)}</td>${mt ? `<td>${esc(rw.task)}</td>` : ''}<td class="w${rw.miss ? ' miss' : ''}">${rw.miss ? 'Anteckning saknas' : esc(rw.note)}</td>${td(fh(rw.hours))}${am ? `<td class="r mono">${rw.np ? '–' : fkr(rw.amount)}</td>` : ''}</tr>`).join('')}${g.costs.map(c => `<tr class="${d.show === 'both' ? 'hd' : ''}"><td class="nw">${sdate(c.date)}</td>${mt ? '<td>Kostnad</td>' : ''}<td class="w">${mt ? '' : 'Kostnad: '}${esc(c.text)}</td>${td(esc(cRowQty(c)))}${am ? `<td class="r mono">${fkc(c.total)}</td>` : ''}</tr>`).join('')}`).join('')}</tbody></table>`;
 }
 // En ren delbetalning har ingen rad för tid
-const noTid = d => !(d.hours - d.fixH > 0) && d.projects.some(x => x.parts.some(isPlan));
+const noTid = d => !(d.hours - d.fixH > 0) && (d.lv > 1 || d.projects.some(x => x.parts.some(isPlan)));
 const FIXH_T = 'Tid inom fast pris eller fast belopp, faktureras inte per timme';
 const HD_NOTE = 'Tid som redan är hanterad (fakturerad). Belopp exkl. moms.';
-const HDC_T = d => (g => (p => p.some(isPlan) ? g.some(x => x.costs.length) || p.some(x => !isPlan(x)) ? 'Delbetalningar, fasta ÄTA och kostnader' : PLAN_FX : p.length ? g.some(x => x.costs.length) ? 'Kostnader och ÄTA med fast belopp' : ATA_FX : 'Kostnader')(g.flatMap(x => x.parts)))(d.hd.flatMap(x => x.groups));
+const HDC_T = d => (g => (p => p.some(isPlan) ? g.some(x => x.costs.length) || p.some(x => !isPlan(x)) ? 'Delbetalningar, fasta ÄTA och kostnader' : p.every(x => partFx(x) === partFx(p[0])) ? partFx(p[0]) : 'Fast pris, delbetalningar' : p.length ? g.some(x => x.costs.length) ? 'Kostnader och ÄTA med fast belopp' : ATA_FX : 'Kostnader')(g.flatMap(x => x.parts)))(d.hd.flatMap(x => x.groups));
 function hdPreview(d) {
   const am = d.money; if (!d.hd.length) return `<p class="muted">Ingen hanterad debiterbar tid i perioden.</p>`;
   return d.hd.map(x => hdProjHtml(d, x, am)).join('') + `<h3 class="pp-h">Summa hanterat</h3><table class="pp-t sum"><tbody>${d.hdC && am ? `<tr><td class="w">Tid</td><td class="r mono">${fh(d.hdH)} h</td><td class="r mono">${fkr(d.hdA)}</td></tr><tr><td class="w">${HDC_T(d)}</td><td></td><td class="r mono">${fkc(d.hdC)}</td></tr>` : ''}<tr class="tot"><td class="w">Summa${am ? ' exkl. moms' : ''}</td><td class="r mono">${fh(d.hdH)} h</td>${am ? `<td class="r mono">${fkr(d.hdA + d.hdC)}</td>` : ''}</tr></tbody></table><p class="pp-hd-note">${am ? HD_NOTE : 'Tid som redan är hanterad (fakturerad).'}</p>`;
 }
 function hdProjPdf(doc, d, x, am) {
-  const mt = x.P.tasks.length > 1, dim = c => d.show === 'both' ? { cells: c, muted: true } : c;
-  pdfTable(doc, [{ h: 'Datum', w: 58 }, ...(mt ? [{ h: 'Uppgift', w: 92, wrap: true }] : []), { h: 'Anteckning', wrap: true }, { h: 'Timmar', w: 52, align: 'right' }, ...(am ? [{ h: 'Belopp', w: 86, align: 'right' }] : [])],
-    x.groups.flatMap(g => [{ cells: [`${hdHead(g)}${g.r && !orgMember() ? ' · i ' + repShort(g.r) : ''}`, fh(g.hours), ...(am ? [fkr(g.amount + g.csA + g.pA)] : [])], span: mt ? 3 : 2, bold: true, fill: SOFT },
-      ...(g.parts || []).map(q => dim(['', ...(mt ? [isPlan(q) ? 'Fast pris' : 'Fast belopp'] : []), q.name, '', ...(am ? [fkc(q.amount)] : [])])),
-      ...g.rows.map(rw => dim([sdate(rw.date), ...(mt ? [rw.task] : []), rw.miss ? '(anteckning saknas)' : rw.note, fh(rw.hours), ...(am ? [rw.np ? '–' : fkr(rw.amount)] : [])])),
-      ...g.costs.map(c => dim([sdate(c.date), ...(mt ? ['Kostnad'] : []), (mt ? '' : 'Kostnad: ') + c.text, cRowQty(c), ...(am ? [fkc(c.total)] : [])]))]));
+  const mt = x.P.tasks.length > 1, hh = hTim(d), td = v => hh ? [v] : [], dim = c => d.show === 'both' ? { cells: c, muted: true } : c;
+  pdfTable(doc, [{ h: 'Datum', w: 58 }, ...(mt ? [{ h: 'Uppgift', w: 92, wrap: true }] : []), { h: 'Anteckning', wrap: true }, ...td({ h: 'Timmar', w: 52, align: 'right' }), ...(am ? [{ h: 'Belopp', w: 86, align: 'right' }] : [])],
+    x.groups.flatMap(g => [{ cells: [`${hdHead(g)}${g.r && !orgMember() ? ' · i ' + repShort(g.r) : ''}`, ...td(fh(g.hours)), ...(am ? [fkr(g.amount + g.csA + g.pA)] : [])], span: mt ? 3 : 2, bold: true, fill: SOFT },
+      ...(g.parts || []).map(q => dim(['', ...(mt ? [isPlan(q) ? 'Fast pris' : 'Fast belopp'] : []), q.name, ...td(''), ...(am ? [fkc(q.amount)] : [])])),
+      ...g.rows.map(rw => dim([sdate(rw.date), ...(mt ? [rw.task] : []), rw.miss ? '(anteckning saknas)' : rw.note, ...td(fh(rw.hours)), ...(am ? [rw.np ? '–' : fkr(rw.amount)] : [])])),
+      ...g.costs.map(c => dim([sdate(c.date), ...(mt ? ['Kostnad'] : []), (mt ? '' : 'Kostnad: ') + c.text, ...td(cRowQty(c)), ...(am ? [fkc(c.total)] : [])]))]));
 }
 const INV_NOTE_H = 'Öppen tid – timmar som ännu inte är hanterade (fakturerade).';
 // Tabellen "Hanterat före och med detta underlag" (0.20.2): rad per projekt, egna rader för sig, budget när den finns (inte för medarbetare)
@@ -8504,7 +8639,7 @@ function prevPdf(doc, p) {
   doc.ensure(20); doc.pdf.wrap(PREV_NOTE, 8, false, doc.w).forEach(l => { doc.pdf.text(doc.x, doc.y, l, { size: 8, color: MUTED }); doc.y += 11; }); doc.y += 6;
 }
 function invoicePdf(d, sel) {
-  const am = d.money, doc = makeDoc(invTitle(sel, d.withRows, am, d.show), sel === 'all' ? '' : d.name ?? invName(sel), d.co), bC = am ? [{ h: 'Belopp', w: 86, align: 'right' }] : [];
+  const am = d.money, doc = makeDoc(invTitle(sel, hasRows(d), am, d.show, d.hrs), sel === 'all' ? '' : d.name ?? invName(sel), d.co), hh = hTim(d), td = v => hh ? [v] : [], bC = [...td({ h: 'Timmar', w: 52, align: 'right' }), ...(am ? [{ h: 'Belopp', w: 86, align: 'right' }] : [])];
   pdfFacts(doc, invFacts(d));
   const note = t => { doc.ensure(30); doc.pdf.wrap(t, 8, false, doc.w).forEach(l => { doc.pdf.text(doc.x, doc.y, l, { size: 8, color: MUTED }); doc.y += 11; }); };
   if (d.show === 'hd') {
@@ -8516,27 +8651,25 @@ function invoicePdf(d, sel) {
   for (const x of d.projects) {
     const mt = x.P.tasks.length > 1;
     pdfH2(doc, `${invPHead(d, x.P)}${x.P.property ? ' · ' + x.P.property : ''}`);
-    if (x.rows.length && d.lay === 'week') pdfTable(doc, [{ h: 'Datum', w: 58 }, { h: 'Anteckning', wrap: true }, { h: 'Timmar', w: 52, align: 'right' }, ...bC], weekRowsPdf(weekItems(x.rows, x.from, d.to, { empty: d.empty, task: mt }), am, isSpec(x) ? mz : fkr));
-    else if (x.rows.length) pdfTable(doc, [{ h: 'Datum', w: 58 }, ...(mt ? [{ h: 'Uppgift', w: 92, wrap: true }] : []), { h: 'Anteckning', wrap: true }, { h: 'Timmar', w: 52, align: 'right' }, ...bC], x.rows.map(rw => [sdate(rw.date), ...(mt ? [rw.task] : []), rw.miss ? '(anteckning saknas)' : rw.note, fh(rw.hours), ...(am ? [rw.np ? '–' : fkr(rw.amount)] : [])]));
-    if (isSpec(x)) specPdf(doc, x, am);
-    else if (x.lines.length) pdfTable(doc, [{ h: 'Uppgift', wrap: true }, { h: 'Roll', w: 100, wrap: true }, { h: 'Timmar', w: 56, align: 'right' }, ...(am ? [{ h: 'À-pris', w: 76, align: 'right' }, { h: 'Belopp', w: 88, align: 'right' }] : [])],
-      [...x.lines.map(l => [l.task, l.role, fh(l.hours), ...(am ? [fkr(l.rate), fkr(l.amount)] : [])]), { cells: ['Summa projektet', '', fh(x.hours), ...(am ? ['', fkr(x.amount)] : [])], bold: true }]);
-    costTablePdf(doc, x.costs, am);
+    if (x.rows.length && d.lay === 'week') pdfTable(doc, [{ h: 'Datum', w: 58 }, { h: 'Anteckning', wrap: true }, ...bC], weekRowsPdf(weekItems(x.rows, x.from, d.to, { empty: d.empty, task: mt }), am, isSpec(x) ? mz : fkr, hh));
+    else if (x.rows.length) pdfTable(doc, [{ h: 'Datum', w: 58 }, ...(mt ? [{ h: 'Uppgift', w: 92, wrap: true }] : []), { h: 'Anteckning', wrap: true }, ...bC], x.rows.map(rw => [sdate(rw.date), ...(mt ? [rw.task] : []), rw.miss ? '(anteckning saknas)' : rw.note, ...td(fh(rw.hours)), ...(am ? [rw.np ? '–' : fkr(rw.amount)] : [])]));
+    linePdf(doc, d, x, am);
+    costTablePdf(doc, x.costs, am, 'Kostnader', d.hrs === 'share');
   }
   for (const x of d.hd || []) { pdfH2(doc, `Redan hanterat, ingår inte i summan · ${invPHead(d, x.P)}`); hdProjPdf(doc, d, x, am); }
   waitPdf(doc, d, am);
-  xrTablePdf(doc, d.xr, am);
+  xrTablePdf(doc, d.xr, am, d.hrs);
   if (am) {
-    const net = d.amount + d.exA, vatA = d.vatA + d.vatX;
-    pdfH2(doc, 'Att fakturera');
-    pdfTable(doc, [{ h: '', wrap: true }, { h: 'Timmar', w: 70, align: 'right' }, { h: 'Belopp', w: 96, align: 'right' }],
-      [...(d.ex.length || d.fixH ? [...(noTid(d) ? [] : [['Tid', fh(d.hours - d.fixH) + ' h', fkr(d.amount)]]), ...d.ex.map(([n, a]) => [n, '', fkc(a)])] : []), d.ex.length || d.fixH ? { cells: ['Summa exkl. moms', '', fkr(net)], bold: true } : ['Summa exkl. moms', fh(d.hours) + ' h', fkr(net)], [`Moms ${fhs(d.vat)} %`, '', fkr(vatA)], { cells: ['Summa inkl. moms', '', fkr(net + vatA)], bold: true }, ...(d.visH ? [{ cells: [FIXH_T, fh(d.visH) + ' h', ''], muted: true }] : []), ...(d.hd?.length ? [{ cells: ['Redan hanterat i perioden, ingår inte', fh(d.hdH) + ' h', fkr(d.hdA + d.hdC)], muted: true }] : [])]);
+    const R = sumRows(d); pdfH2(doc, 'Att fakturera');
+    pdfTable(doc, [{ h: '', wrap: true }, { h: d.lv > 1 && !R.some(x => x.c[1]) ? '' : d.hrs === 'share' ? 'Andel' : 'Timmar', w: 70, align: 'right' }, { h: 'Belopp', w: 96, align: 'right' }], R.map(x => x.b || x.m ? { cells: x.c, ...(x.b ? { bold: true } : { muted: true }) } : x.c));
     if (d.prev) prevPdf(doc, d.prev);
+  } else if (!hh) {
+    const R = shareTab(d); if (R.length) { pdfH2(doc, 'Fördelning'); pdfTable(doc, [{ h: '', wrap: true }, { h: 'Andel', w: 70, align: 'right' }], R.map(([n, v, b]) => b ? { cells: [n, v], bold: true } : [n, v])); }
   } else {
     pdfH2(doc, 'Summa');
     pdfTable(doc, [{ h: '', wrap: true }, { h: 'Timmar', w: 70, align: 'right' }], [{ cells: ['Öppen tid' + (d.projects.length > 1 ? `, ${d.projects.length} projekt` : ''), fh(d.hours - d.hidH) + ' h'], bold: true }, ...(d.nc ? [['Kostnader', d.nc + ' st']] : [])]);
   }
-  doc.ensure(30); doc.pdf.wrap((am ? INV_NOTE : INV_NOTE_H) + (d.done.h && !d.hd?.length ? ` ${fh(d.done.h)} h i perioden är redan hanterade och ingår inte.` : ''), 8, false, doc.w).forEach(l => { doc.pdf.text(doc.x, doc.y, l, { size: 8, color: MUTED }); doc.y += 11; });
+  doc.ensure(30); doc.pdf.wrap((am || !hh ? INV_NOTE : INV_NOTE_H) + (hh && d.done.h && !d.hd?.length ? ` ${fh(d.done.h)} h i perioden är redan hanterade och ingår inte.` : ''), 8, false, doc.w).forEach(l => { doc.pdf.text(doc.x, doc.y, l, { size: 8, color: MUTED }); doc.y += 11; });
   return doc.finish();
 }
 // CSV för kalkylprogram och bokföringsprogram: semikolon, decimalkomma, UTF-8 med BOM (öppnas rätt i Excel)
@@ -8546,18 +8679,18 @@ function invoiceCsv(d) {
   const head = ['Kund', 'Kundens org.nr', 'Kundens referens', 'Fakturaadress', 'Projektnummer', 'Projekt', 'Fastighet', 'Uppgift', 'Roll', 'Från', 'Till', 'Timmar', 'À-pris', 'Belopp exkl. moms', 'Momssats %', 'Moms', 'Belopp inkl. moms'];
   const rows = [head];
   for (const x of d.projects) for (const l of x.lines) { const m = l.amount * d.vat / 100, K = d.all ? invCust(d, x.P) : C; rows.push([K?.name || '', K?.orgNr || '', K?.ref || '', (K?.invoiceAddress || K?.address || '').replace(/\n/g, ', '), x.P.number === '–' ? '' : x.P.number, x.P.name, x.P.property || '', l.task, l.kl === 'run' ? l.role : [l.role, KL_TXT[l.kl]].filter(Boolean).join(', '), from, d.to, n(l.hours), l.kl === 'run' ? n(l.rate) : '', n(l.amount), n(d.vat), n(m), n(l.amount + m)]); }
-  for (const x of d.projects) for (const c of x.parts || []) { const m = c.amount * d.vat / 100, K = d.all ? invCust(d, x.P) : C; rows.push([K?.name || '', K?.orgNr || '', K?.ref || '', (K?.invoiceAddress || K?.address || '').replace(/\n/g, ', '), x.P.number === '–' ? '' : x.P.number, x.P.name, x.P.property || '', c.name, partFx(c), from, d.to, '', '', n(c.amount), n(d.vat), n(m), n(c.amount + m)]); }
+  for (const x of d.projects) for (const c of x.parts || []) { const m = c.amount * d.vat / 100, K = d.all ? invCust(d, x.P) : C; rows.push([K?.name || '', K?.orgNr || '', K?.ref || '', (K?.invoiceAddress || K?.address || '').replace(/\n/g, ', '), x.P.number === '–' ? '' : x.P.number, x.P.name, x.P.property || '', c.full ?? c.name, partFx(c), from, d.to, '', '', n(c.amount), n(d.vat), n(m), n(c.amount + m)]); }
   for (const x of d.projects) for (const c of x.costs || []) { const m = c.total * d.vat / 100, K = d.all ? invCust(d, x.P) : C; rows.push([K?.name || '', K?.orgNr || '', K?.ref || '', (K?.invoiceAddress || K?.address || '').replace(/\n/g, ', '), x.P.number === '–' ? '' : x.P.number, x.P.name, x.P.property || '', c.text + (c.qty != null ? ` (${fhs(c.qty)}${c.unit ? ' ' + c.unit : ''} à ${n(c.price)})` : ''), c.markup ? `Kostnad, påslag ${fhs(c.markup)} %` : 'Kostnad', c.date, c.date, '', '', n(c.total), n(d.vat), n(m), n(c.total + m)]); }
   for (const x of d.xr || []) { const m = x.total * d.vat / 100; rows.push([C?.name || '', C?.orgNr || '', C?.ref || '', (C?.invoiceAddress || C?.address || '').replace(/\n/g, ', '), '', '', '', x.text, x.markup ? `Egen rad, påslag ${fhs(x.markup)} %` : 'Egen rad', from, d.to, x.hours ? n(x.hours) : '', x.rate != null ? n(x.rate) : '', n(x.total), n(d.vat), n(m), n(x.total + m)]); }
   // Med hanterad tid får filen en kolumn som säger vad som redan är hanterat, så att inget faktureras två gånger (0.22.0)
   if (d.show && d.show !== 'open') {
     rows.forEach((x, i) => x.push(i ? 'Öppen' : 'Status'));
     for (const x of d.hd) { const K = d.all ? invCust(d, x.P) : C, kd = [K?.name || '', K?.orgNr || '', K?.ref || '', (K?.invoiceAddress || K?.address || '').replace(/\n/g, ', '), x.P.number === '–' ? '' : x.P.number, x.P.name, x.P.property || ''], m = a => [n(a), n(d.vat), n(a * d.vat / 100), n(a * (1 + d.vat / 100))];
-      for (const g of x.groups) { const s = 'Hanterad' + (g.at ? ' ' + ymd(new Date(g.at)) : ''); for (const l of g.lines) rows.push([...kd, l.task, l.kl === 'run' ? l.role : [l.role, KL_TXT[l.kl]].filter(Boolean).join(', '), g.first, g.last, n(l.hours), l.kl === 'run' ? n(l.rate) : '', ...m(l.amount), s]); for (const c of g.parts || []) rows.push([...kd, c.name, partFx(c), '', '', '', '', ...m(c.amount), s]); for (const c of g.costs) rows.push([...kd, c.text, 'Kostnad', c.date, c.date, '', '', ...m(c.total), s]); } }
+      for (const g of x.groups) { const s = 'Hanterad' + (g.at ? ' ' + ymd(new Date(g.at)) : ''); for (const l of g.lines) rows.push([...kd, l.task, l.kl === 'run' ? l.role : [l.role, KL_TXT[l.kl]].filter(Boolean).join(', '), g.first, g.last, n(l.hours), l.kl === 'run' ? n(l.rate) : '', ...m(l.amount), s]); for (const c of g.parts || []) rows.push([...kd, c.full ?? c.name, partFx(c), '', '', '', '', ...m(c.amount), s]); for (const c of g.costs) rows.push([...kd, c.text, 'Kostnad', c.date, c.date, '', '', ...m(c.total), s]); } }
   }
   return '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n') + '\r\n';
 }
-const invFile = (d, sel, ext) => fileSafe(`${invTitle(sel, d.withRows, ext === 'csv' || d.money, d.show)} ${sel === 'all' ? '' : invName(sel)} ${(d.first && d.first < d.from ? d.first : d.from)}–${d.to}.${ext}`);
+const invFile = (d, sel, ext) => fileSafe(`${invTitle(sel, hasRows(d), ext === 'csv' || d.money, d.show, d.hrs)} ${sel === 'all' ? '' : invName(sel)} ${(d.first && d.first < d.from ? d.first : d.from)}–${d.to}.${ext}`);
 async function invDownload(kind) {
   const v = invSel(), [from, to] = invPeriod(), d = invoiceData(v.sel, from, to, v.old, v.rows, v.show);
   if (!d.any && !d.hd.length) { toast(v.show === 'hd' ? 'Ingen hanterad tid i perioden' : 'Ingen öppen tid att fakturera'); return; }
@@ -8577,9 +8710,10 @@ function invHandleAsk() {
 }
 function invHandleDo() {
   const v = invSel(), [from, to] = invPeriod(), d = invoiceData(v.sel, from, to, v.old, v.rows), ok = d.spans, undo = hdUndo(ok.map(s => s.pid)), xr = v.xr?.[v.sel];
-  const x = repAdd(repMake({ kind: 'invoice', sel: v.sel, from, to, spans: repNew(ok), parts: invParts(d), wait: d.wait, xr, facts: invFacts(d), prev: d.prev, dh: d.done.h, opt: { rows: !!v.rows, lay: d.lay, empty: d.empty, money: d.money } }));
+  const x = repAdd(repMake({ kind: 'invoice', sel: v.sel, from, to, spans: repNew(ok), parts: invParts(d), wait: d.wait, xr, facts: invFacts(d), prev: d.prev, dh: d.done.h, opt: { rows: !!v.rows, lay: d.lay, empty: d.empty, money: d.money, ...hrsOpt(d.hrs) } }));
   // De egna raderna följde med rapporten – de ska inte stå på nästa också
   if (x && xr?.length) { HOPS.push(['xr', v.xr, v.sel, xr]); v.xr[v.sel] = []; }
+  if (x) { delete v.per?.[v.sel]; v.inc = {}; }
   for (const s of ok) hdSet(s.pid, s.from, s.to, true, spOf(s));
   save(); closeDlg(); closeFloating(); renderMain();
   toast(`${ok.length === 1 ? proj(ok[0].pid).name + ', ' + perTxt(ok[0].from, ok[0].to) + ':' : ok.length + ' projekt'} hanterat och låst${planTxt(x?.parts)}`, { label: 'Ångra', fn: undo });
@@ -8587,7 +8721,7 @@ function invHandleDo() {
 function invPanelHtml() {
   const v = invSel(), [from, to] = invPeriod(), d = invoiceData(v.sel, from, to, v.old, v.rows);
   const l = openProjects();
-  let h = pHead(simple() ? 'Öppen tid' : 'Fakturaunderlag', esc(invName(v.sel) || '')) + `<div class="p-body">`;
+  let h = pHead('Fakturaunderlag', esc(invName(v.sel) || '')) + `<div class="p-body">`;
   if (d.any) h += `<section class="psec"><h3>I underlaget</h3>${d.first ? pkv('Från', dYear(d.first), d.first < from ? 'warn' : '') : ''}${pkv('Till och med', dYear(to))}${pkv('Exkl. moms', `${fkr(d.amount + d.exA)}<small>${fh(d.hours)} h${d.nc ? ` · ${d.nc} ${d.nc === 1 ? 'kostnad' : 'kostnader'}` : ''}</small>`)}${pkv('Inkl. moms', fkr(d.amount + d.exA + d.vatA + d.vatX), 'tot big')}${d.later.h ? pkv('Öppet efter perioden', hk(d.later)) : ''}</section>`;
   h += `<section class="psec"><h3>Att fakturera</h3>${l.length ? `<ul class="plist">${l.slice(0, 10).map(({ p, o }) => `<li class="pl-li"><button class="pl" data-act="ivPick" data-s="p:${esc(p.id)}" style="--pc:${pc(p)}"><span class="dot"></span><span class="r-text"><span class="r-name">${esc(p.name)}</span><span class="r-sub">${simple() ? '' : esc(cust(p.customerId)?.name || 'ingen kund') + ' · '}från ${dYear(o.first)}</span></span><span class="mono small${o.first < cm1() ? ' open-t due' : ''}">${nk(o.all.a)}</span></button></li>`).join('')}</ul>${l.length > 10 ? `<p class="p-note">… och ${l.length - 10} till.</p>` : ''}` : '<p class="p-note">Ingen öppen tid – allt är hanterat.</p>'}</section>`;
   return h + helpSec(simple() ? ['Visar <b>öppen debiterbar tid</b> per projekt – tid som redan är hanterad ingår inte.', 'Välj <b>alla projekt</b> eller ett projekt, och hur långt fram underlaget ska gå.', '<b>Innehåll</b> väljer vad som står med: dagboksrader, belopp, eller den tid som redan är hanterad.', '<b>PDF</b> att bifoga, <b>CSV</b> för Excel eller bokföringsprogrammet.', invOn() ? '<b>Skapa faktura</b> gör ett utkast av ett projekts öppna tid. När fakturan utfärdas låses tiden av sig själv.' : 'När du har fakturerat: <b>Markera som hanterat</b> låser tiden så att den inte kommer med igen.'] : ['Underlaget tar med <b>öppen debiterbar tid</b> – tid som redan är hanterad ingår inte.', 'Välj en <b>kund</b> för alla dess projekt på ett underlag, eller ett enskilt projekt.', '<b>Innehåll</b> väljer vad som står med: dagboksrader, belopp, eller den tid som redan är hanterad.', '<b>PDF</b> att läsa eller bifoga, <b>CSV</b> att öppna i Excel eller föra in i bokföringsprogrammet. Projektdagboken är specifikationen.', ...(invOn() ? ['<b>Skapa faktura</b> gör ett utkast av underlaget. När fakturan utfärdas låses tiden av sig själv.'] : ['När fakturan är skickad: <b>Markera som hanterat</b> låser tiden så att den inte kommer med igen.', 'Tidfull gör inga fakturor om du inte slår på dem under Inställningar → Fakturor – annars sköts löpnummer, moms och arkivering i bokföringsprogrammet.'])]) + `</div>`;
@@ -8663,23 +8797,24 @@ function repData(r) {
   const xr = xrRows(r.xr), xrA = xr.reduce((s, x) => s + x.total, 0), vat = +r.vat || 0;
   const cid = r.sel === 'all' ? null : r.sel.startsWith('c:') ? r.sel.slice(2) : H.P?.[r.sel.slice(2)]?.customerId;
   const d = { C: cid ? H.C?.[cid] || null : null, custs: H.C || {}, facts: H.facts, co: repCo(r), name: H.name, from: r.from, to: r.to, old: true, vat, projects: [], hours: 0, amount: 0, csA: 0, nc: 0, first: null, last: null, done: { h: +r.dh || 0, a: 0, c: 0 }, later: { h: 0, a: 0, c: 0 }, miss: 0, spans: [], pA: 0, np: 0, fixH: 0, wait: (r.wait || []).map(x => { const P = repP(r, x.pid); return { ...x, P, name: taskOf(P, x.taskId)?.name || 'ÄTA' }; }),
-    show: 'open', all: r.sel === 'all', withRows: !!o.rows, lay: o.rows && o.lay === 'week' ? 'week' : 'rows', empty: o.lay === 'week' && !!o.empty, money: o.money !== false, xr, xrA, prev: r.prev || null };
-  for (const pid of repPids(r)) { const P = repP(r, pid), { es, cs } = repSrc(r, pid), x = invCollect(P, es, cs, o.rows, H.roles, repPartsAll(r).filter(q => q.pid === pid), o.fixT === false); if (x.lines.length || x.costs.length || x.parts.length || x.hidH) invAdd(d, x, r.from); }
+    show: 'open', all: r.sel === 'all', withRows: !!o.rows, lay: o.rows && o.lay === 'week' ? 'week' : 'rows', empty: o.lay === 'week' && !!o.empty, money: o.money !== false, xr, xrA, prev: r.prev || null, lv: +o.lv || 1, hrs: o.hrs || 'h' };
+  for (const pid of repPids(r)) { const P = repP(r, pid), { es, cs } = repSrc(r, pid), x = invCollect(P, es, cs, o.rows, H.roles, repPartsAll(r).filter(q => q.pid === pid), o.fixT === false, { pt: H.P?.[pid]?.pt, hrs: d.hrs }); if (x.lines.length || x.costs.length || x.parts.length || x.hidH) invAdd(d, x, r.from); }
   return invSum(d);
 }
 /* Nytt recept. b: { kind, sel, from, to, spans, opt, xr?, facts?, name?, prev?, dh?, inv?, at?, re? } – null om perioden saknar tid.
    Summorna räknas ur receptet självt, så att listan och den omritade rapporten alltid stämmer överens. */
+const hrsOpt = h => h && h !== 'h' ? { hrs: h } : {};
 function repMake(b) {
   if (!b.spans.length && !b.parts?.length) return null;
   const B = R().book, pids = b.kind === 'diary' ? [b.sel.slice(2)] : [...new Set([...b.spans, ...(b.parts || []), ...(b.wait || [])].map(s => s.pid))], P = {}, C = {}, roles = {};
   for (const pid of pids) {
     const p = proj(pid), c = cust(p?.customerId); if (!p) continue;
-    P[pid] = { name: p.name, number: p.number || '', property: p.property || '', customerId: p.customerId || null, tasks: p.tasks.map(t => [t.id, t.name]), ...(isFix(p) ? { fix: p.budgetKr, ...(b.re ? {} : { paid: planPaid(pid) }) } : {}) };
+    P[pid] = { name: p.name, number: p.number || '', property: p.property || '', customerId: p.customerId || null, tasks: p.tasks.map(t => [t.id, t.name]), ...(isFix(p) ? { fix: p.budgetKr, ...(b.re ? {} : { paid: planPaid(pid) }), ...(t => t ? { pt: t } : {})(payT(p, (b.parts || []).filter(q => q.pid === pid))) } : {}) };
     if (c) C[c.id] = { name: c.name, orgNr: c.orgNr || '', ref: c.ref || '', contact: c.contact || '', address: c.address || '', invoiceAddress: c.invoiceAddress || '' };
   }
   if (b.sel.startsWith('c:')) { const c = cust(b.sel.slice(2)); if (c && !C[c.id]) C[c.id] = { name: c.name, orgNr: c.orgNr || '', ref: c.ref || '', contact: c.contact || '', address: c.address || '', invoiceAddress: c.invoiceAddress || '' }; }
   for (const x of R().roles) roles[x.id] = x.name;
-  const r = { id: b.id || 'r' + uid(), at: b.at || new Date().toISOString(), by: me(), dev: devId(), kind: b.kind, sel: b.sel, from: b.from, to: b.to, spans: b.spans.map(s => ({ pid: s.pid, from: s.from, to: s.to, ...spOf(s) })), opt: { ...b.opt, ...(b.kind === 'invoice' && !b.re && pids.some(pid => isFix(proj(pid))) ? { fixT: !!rep().inv?.fixT } : {}) },
+  const r = { id: b.id || 'r' + uid(), at: b.at || new Date().toISOString(), by: me(), dev: devId(), kind: b.kind, sel: b.sel, from: b.from, to: b.to, spans: b.spans.map(s => ({ pid: s.pid, from: s.from, to: s.to, ...spOf(s) })), opt: { ...b.opt, lv: 2, ...(b.kind === 'invoice' && !b.re && pids.some(pid => isFix(proj(pid))) ? { fixT: !!rep().inv?.fixT } : {}) },
     head: { name: b.name ?? invName(b.sel), P, C, roles, co: { company: B.company || '', address: B.address || '', orgNr: B.orgNr || '', phone: B.phone || '', email: B.email || '', web: B.web || '' } }, vat: +B.vatRate || 0,
     ...(b.dh ? { dh: b.dh } : {}), ...(b.xr?.length ? { xr: b.xr.map(x => ({ text: x.text || '', hours: x.hours, rate: x.rate, amount: x.amount, markup: x.markup || 0 })) } : {}), ...(b.prev ? { prev: b.prev } : {}), ...(b.inv ? { inv: b.inv } : {}), ...(b.re ? { re: true } : {}),
     ...(b.parts?.length ? { parts: b.parts.map(partKeep) } : {}), ...(b.wait?.length ? { wait: b.wait.map(x => ({ pid: x.pid, taskId: x.taskId, hours: x.hours, amount: x.amount })) } : {}) };
@@ -8687,7 +8822,7 @@ function repMake(b) {
   if (!r.re && pids.some(pid => special(proj(pid)))) r.data = repFreeze(r);
   let d = repData(r);
   if (r.kind === 'diary') { r.head.facts = diaryFacts({ ...d, facts: null }); if (d.budget) r.bud = d.budget; }
-  else r.head.facts = b.facts || invFacts({ ...d, facts: null, C: r.sel === 'all' ? null : d.C, label: periodLabel(d.first && d.first < r.from ? d.first : r.from, r.to) });
+  else r.head.facts = b.facts || invFacts({ ...d, facts: null, C: r.sel === 'all' ? null : d.C, label: periodLabel(d.first && d.first < r.from ? d.first : r.from, r.to), per: b.per || '' });
   // Dagbokens grå rader hanterades av en tidigare rapport och räknas där
   const k = r.kind === 'diary' && r.opt.amt === 'inc' ? 1 + r.vat / 100 : 1, own = r.kind === 'diary', h = own ? d.hours - d.hdH - d.wH : d.hours, a = (own ? d.amount - d.hdA : d.amount) / k, cs = (own ? d.cs.filter(c => !c.hd).reduce((s, c) => s + c.total, 0) : d.csA) / k, xr = d.xrA / k, pa = d.pA / k;
   if (!(h > 0) && !cs && !b.parts?.length) return null;
@@ -8702,7 +8837,7 @@ const repNew = spans => spans.flatMap(s => proj(s.pid) ? hdNew(s) : []);
 // Hanteras ett projekt i taget (projektdagboken, månadsmenyn, projektsidan, smartshell): dagboken, eller öppen tid i enkelt läge
 function repOfProject(pid, from, to) {
   const spans = repNew([{ pid, from, to }]), sel = 'p:' + pid, P = proj(pid), parts = openParts(pid, to, from), wait = waitList(pid, to, from);
-  const v = simple() && !P.internal ? { kind: 'invoice', opt: { rows: true, lay: rep().inv?.lay === 'week' ? 'week' : 'rows', empty: !!rep().inv?.empty, money: rep().inv?.money !== false } } : null;
+  const v = simple() && !P.internal ? { kind: 'invoice', opt: { rows: true, lay: rep().inv?.lay === 'week' ? 'week' : 'rows', empty: !!rep().inv?.empty, money: rep().inv?.money !== false, ...hrsOpt(rep().inv?.hrs) } } : null;
   if (v) return repMake({ ...v, sel, from, to, spans, parts, wait });
   const r = rep(), here = st.page === 'rapporter' && r.tab === 'diary' && r.pid === pid, xr = here ? r.xr?.[pid] : null;
   const x = repMake({ kind: 'diary', sel, from, to, spans, parts, xr, opt: { amt: r.amount || 'ex', lay: r.lay === 'week' ? 'week' : 'task', empty: !!r.empty, showBud: !!r.budget } });
@@ -8754,8 +8889,8 @@ function repGet(id) {
   const inv = simple() && !P.internal, r = repMake({ id, re: true, at: handled(pid, from)?.at || '', kind: inv ? 'invoice' : 'diary', sel: 'p:' + pid, from, to, spans: repLoose(pid).find(x => x.id === id)?.spans || [{ pid, from, to }], opt: inv ? { rows: true, lay: 'rows', money: true } : { amt: 'ex', lay: 'task', showBud: false } });
   return r || null;
 }
-const repKind = r => r.kind === 'diary' ? 'Projektdagbok' : r.opt?.money === false ? 'Öppen tid' : r.opt?.rows ? 'Fakturaunderlag och dagbok' : 'Fakturaunderlag';
-const repTitle = r => r.kind === 'diary' ? 'Projektdagbok' : invTitle(r.sel, !!r.opt?.rows, r.opt?.money !== false);
+const repKind = r => r.kind === 'diary' ? 'Projektdagbok' : r.opt?.money === false && hTim(r.opt) ? 'Öppen tid' : r.opt?.rows ? 'Fakturaunderlag och dagbok' : 'Fakturaunderlag';
+const repTitle = r => r.kind === 'diary' ? 'Projektdagbok' : invTitle(r.sel, !!r.opt?.rows, r.opt?.money !== false, null, r.opt?.hrs);
 const repNet = r => (r.sum?.a || 0) + (r.sum?.cs || 0) + (r.sum?.xr || 0) + (r.sum?.pa || 0);
 const repShort = r => `${r.kind === 'diary' ? 'dagboken' : 'underlaget'} ${dSpan(repFirst(r), r.to)}`;
 const repFirst = r => (r.spans || []).reduce((m, s) => s.from < m ? s.from : m, r.from);
@@ -8796,7 +8931,7 @@ function histTabHtml() {
   const r = rep(), one = r.hist ? repGet(r.hist) : null; if (one) return repOneHtml(one);
   r.hist = null;
   const ids = new Set(repAll().flatMap(repPids)), ps = [...ids].map(id => proj(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'sv')); if (r.hp && !ids.has(r.hp)) r.hp = '';
-  return `<div class="rep-ctl"><div class="fld"><label for="hiQ">Sök</label><input id="hiQ" type="search" value="${esc(r.hq || '')}" placeholder="projekt, kund, faktura" autocomplete="off"></div><div class="fld"><label for="hiP">Projekt</label><select id="hiP"><option value="">Alla projekt</option>${ps.map(p => `<option value="${esc(p.id)}" ${r.hp === p.id ? 'selected' : ''}>${esc(p.number && p.number !== '–' ? p.number + ' ' : '')}${esc(p.name)}</option>`).join('')}</select></div></div><div id="hiBody">${histRows()}</div>`;
+  return `<div class="rep-ctl"><div class="fld"><label for="hiQ">Sök</label><input id="hiQ" type="search" value="${esc(r.hq || '')}" placeholder="projekt, kund, faktura" autocomplete="off"></div>${r.fp ? '' : `<div class="fld"><label for="hiP">Projekt</label><select id="hiP"><option value="">Alla projekt</option>${ps.map(p => `<option value="${esc(p.id)}" ${r.hp === p.id ? 'selected' : ''}>${esc(p.number && p.number !== '–' ? p.number + ' ' : '')}${esc(p.name)}</option>`).join('')}</select></div>`}</div><div id="hiBody">${histRows()}</div>`;
 }
 function repOneHtml(r) {
   const d = repData(r), iv = r.inv && INVS().find(x => x.id === r.inv), left = repOwn(r), ch = !r.re && !r.data && repSig(r) !== r.chk, n = [];
@@ -8826,7 +8961,7 @@ function histPanel() {
   const l = REPS().filter(repLive), y = today().slice(0, 4), iy = l.filter(r => ymd(new Date(r.at)).startsWith(y));
   return pHead('Historik', 'Rapporter som är markerade som hanterade') + `<div class="p-body"><section class="psec"><h3>${y}</h3>${pkv('Rapporter', iy.length)}${pkv('Timmar', fh(iy.reduce((s, r) => s + (r.sum?.h || 0), 0)) + ' h')}${pkv('Exkl. moms', fkr(iy.reduce((s, r) => s + repNet(r), 0)), 'tot big')}</section>` + helpSec(['När du markerar ett underlag eller en projektdagbok som <b>hanterad</b> sparas rapporten här, med dina egna rader och kundens uppgifter som de var.', 'Öppna en rapport för att se den igen eller ladda ner den på nytt.', '<b>Häv</b> låser upp tiden. Rapporten ligger kvar som den var, märkt <i>hävd</i>.', 'Tid som hanterades innan Tidfull sparade rapporter står som <b>ingen sparad rapport</b> och återskapas ur boken när du öppnar den.']) + `</div>`;
 }
-A.repOpen = el => { const id = el.dataset.id; closeFloating(); if (!repGet(id)) { toast('Rapporten finns inte längre'); return; } const r = rep(); r.tab = 'history'; r.hist = id; if (st.page !== 'rapporter') { st.page = 'rapporter'; st.pid = null; st.cid = null; render(); } else renderMain(); $('#main').scrollTop = 0; };
+A.repOpen = el => { const id = el.dataset.id; closeFloating(); if (!repGet(id)) { toast('Rapporten finns inte längre'); return; } const r = rep(); if (st.page !== 'rapporter') repFocusFrom(); r.tab = 'history'; r.hist = id; if (st.page !== 'rapporter') { st.page = 'rapporter'; st.pid = null; st.cid = null; render(); } else renderMain(); $('#main').scrollTop = 0; };
 A.repBack = () => { rep().hist = null; renderMain(); $('#main').scrollTop = 0; };
 A.repPdf = el => repDownload(el.dataset.id, 'pdf');
 A.repCsv = el => repDownload(el.dataset.id, 'csv');
@@ -8844,7 +8979,7 @@ function repPopHtml() {
   const sel = (id, lbl, opts, v, off) => `<div class="fld"><label for="${esc(id)}">${lbl}</label><select id="${esc(id)}" ${off ? 'disabled' : ''}>${opts.map(([k, t]) => `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
   if (r.tab === 'diary') return sel('rpAmt', 'Belopp', [['none', 'Visa inte belopp'], ['ex', 'Exkl. moms'], ['inc', `Inkl. moms ${fhs(+R().book.vatRate || 0)} %`]], r.amount) + chk('rpBud', r.budget, 'Visa budgetläge') + `<hr>` + sel('rpLay', 'Uppställning', [['task', 'Per uppgift'], ['week', 'Per dag och vecka']], r.lay === 'week' ? 'week' : 'task') + chk('rpEmpty', r.empty && r.lay === 'week', 'Visa veckor utan tid', r.lay !== 'week');
   const v = invSel(), hd = v.show === 'hd', am = v.money !== false;
-  return sel('ivShow', 'Tid', [['open', 'Öppen'], ['hd', 'Hanterad'], ['both', 'Båda']], v.show || 'open') + chk('ivOld', v.old, 'All öppen tid före perioden', hd) + `<hr>` + chk('ivRows', v.rows || hd, 'Dagboksrader med datum och anteckning', hd) + sel('ivLay', 'Uppställning', [['rows', 'En rad per tidpost'], ['week', 'Per dag och vecka']], v.lay === 'week' ? 'week' : 'rows', !v.rows || hd) + chk('ivEmpty', v.empty && v.lay === 'week', 'Visa veckor utan tid', !(v.rows && v.lay === 'week') || hd) + `<hr>` + chk('ivAmt', am, 'Visa belopp (av = bara timmar)') + (invProjects(v.sel).some(isFix) && !orgMember() ? chk('ivFixT', v.fixT, 'Visa timmar inom fast pris', hd) : '') + chk('ivPrev', v.prev && am && !hd, 'Summering av tidigare hanterat', !am || hd);
+  return sel('ivShow', 'Tid', [['open', 'Öppen'], ['hd', 'Hanterad'], ['both', 'Båda']], v.show || 'open') + chk('ivOld', v.old, 'All öppen tid före perioden', hd) + perTxtHtml(v, hd) + `<hr>` + chk('ivRows', v.rows || hd, 'Dagboksrader med datum och anteckning', hd) + sel('ivLay', 'Uppställning', [['rows', 'En rad per tidpost'], ['week', 'Per dag och vecka']], v.lay === 'week' ? 'week' : 'rows', !v.rows || hd) + chk('ivEmpty', v.empty && v.lay === 'week', 'Visa veckor utan tid', !(v.rows && v.lay === 'week') || hd) + `<hr>` + sel('ivHrs', 'Timmar', [['h', 'Visa timmar'], ['share', 'Andel av beloppet, %'], ['none', 'Visa inte']], hd ? 'h' : v.hrs || 'h', hd) + chk('ivAmt', am, 'Visa belopp') + (invProjects(v.sel).some(isFix) && !orgMember() ? chk('ivFixT', v.fixT, hTim(v) ? 'Visa timmar inom fast pris' : 'Visa arbetet inom fast pris, utan timmar', hd) : '') + chk('ivPrev', v.prev && am && !hd, 'Summering av tidigare hanterat', !am || hd);
 }
 // Smartshell står också fast överst: åtgärdsraden stannar under den
 function repBarTop() { const b = $('.rep-bar'), k = $('#shDock'); if (!b || !k) return; const c = getComputedStyle(k), fast = c.position === 'sticky' && c.display !== 'none'; b.style.setProperty('--dock-b', (fast ? (parseFloat(c.top) || 0) + k.offsetHeight : -12) + 'px'); }
@@ -8986,6 +9121,8 @@ function invBasis(spans, parts = []) {
 const invCovering = (pid, from, to, sp = {}) => invIssued().filter(x => x.kind === 'invoice' && !invCreditOf(x) && (x.spans || []).some(s => s.pid === pid && spLap(s, { from, to, ...spOf(sp) })));
 
 /* ── Utkast ── */
+// Fast pris, delbetalning: Skiss, 30 % · Fast pris, slutbetalning, 60 % · Fast pris
+const planLine = q => { const t = partFx(q), n = q.full; return n === 'Hela fastpriset' ? t : /^(Delbetalning|Slutbetalning)(, |$)/.test(n) ? `Fast pris, ${n[0].toLowerCase()}${n.slice(1)}` : `${t}: ${n}`; };
 function invNewFromBasis() {
   if (!invOn()) { A.page({ dataset: { page: 'installningar' } }); return; }
   const v = invSel(), [from, to] = invPeriod();
@@ -8994,14 +9131,14 @@ function invNewFromBasis() {
   const c = invCfg(), C = d.C, lines = [];
   for (const x of d.projects) {
     for (const l of x.lines) if (l.kl === 'run' && (l.amount || !l.ata)) lines.push(l.cut ? { text: `${invPHead({ all: false }, x.P)}: ${l.task} (${fh(l.hours)} h, tak ${fkr(l.cap)})`, qty: 1, unit: 'st', price: r2(l.amount), amount: r2(l.amount) } : { text: `${invPHead({ all: false }, x.P)}: ${l.task}${!simple() && l.role ? ` (${l.role})` : ''}`, qty: r2(l.hours), unit: 'h', price: r2(l.rate), amount: r2(l.amount) });
-    for (const q of x.parts) lines.push({ text: `${invPHead({ all: false }, x.P)}: ${isPlan(q) ? 'Fast pris, ' : ''}${q.name}`, qty: 1, unit: 'st', price: r2(q.amount), amount: r2(q.amount) });
+    for (const q of x.parts) lines.push({ text: `${invPHead({ all: false }, x.P)}: ${isPlan(q) ? planLine(q) : q.full}`, qty: 1, unit: 'st', price: r2(q.amount), amount: r2(q.amount) });
     // Kostnader (0.20.0): en rad var – antal × à-pris (med påslaget) eller 1 st × beloppet
     for (const c of x.costs) { const q = c.qty != null ? r2(c.qty) : 1, pr = c.qty != null ? r2(c.price) : r2(c.total); lines.push({ text: `${invPHead({ all: false }, x.P)}: ${c.text}`, qty: q, unit: c.qty != null ? c.unit || 'st' : 'st', price: pr, amount: r2(q * pr) }); }
   }
   // Bara tid inom fastpriset: välj vad som ska faktureras av det
   if (!lines.length) { const q = d.projects.find(x => isFix(x.P)); if (q) { planPartDlg(q.P.id); toast('Inget skede är klart. Välj vad som ska faktureras av fastpriset.'); } else toast('Inget i underlaget ska faktureras'); return; }
   const parts = invParts(d).map(partKeep);
-  const x = { id: 'f' + uid(), kind: 'invoice', status: 'draft', created: new Date().toISOString(), by: me(), dev: devId(), issued: today(), terms: Math.max(0, Math.floor(+(C?.terms ?? c.terms))) || 0, buyer: invBuyerOf(C), ourRef: meP().name || '', msg: '', period: { from: d.first && d.first < from ? d.first : from, to }, lines, vatMode: zoneMode(C?.zone), vat: (C?.zone || 'se') === 'se' ? d.vat : 0, spans: d.spans.map(s => ({ pid: s.pid, from: s.from, to: s.to, ...spOf(s) })), ...(parts.length ? { parts } : {}), basis: { h: r2(d.hours), a: r2(d.amount + d.csA + d.pA) } };
+  const x = { id: 'f' + uid(), kind: 'invoice', status: 'draft', created: new Date().toISOString(), by: me(), dev: devId(), issued: today(), terms: Math.max(0, Math.floor(+(C?.terms ?? c.terms))) || 0, buyer: invBuyerOf(C), ourRef: meP().name || '', msg: '', period: { from: d.first && d.first < from ? d.first : from, to }, ...(d.per ? { perTxt: d.per } : {}), lines, vatMode: zoneMode(C?.zone), vat: (C?.zone || 'se') === 'se' ? d.vat : 0, spans: d.spans.map(s => ({ pid: s.pid, from: s.from, to: s.to, ...spOf(s) })), ...(parts.length ? { parts } : {}), basis: { h: r2(d.hours), a: r2(d.amount + d.csA + d.pA) } };
   if (!C && d.projects.length === 1) x.buyer.customerId = null;
   INVS().push(x); save(); renderMain(); invEdit(x.id);
 }
@@ -9026,7 +9163,7 @@ function invEdit(id) {
    ${fld('ieBVat', 'Kundens momsregistreringsnummer', b.vatNo, { attr: 'class="mono" autocomplete="off"', hint: 'Behövs bara för kunder i andra EU-länder' })}${fld('ieRef', 'Er referens', b.ref)}
    <h3 class="dsub fld full">Datum och villkor</h3>
    ${fld('ieDate', 'Fakturadatum', x.issued, { attr: 'type="date"', req: 1 })}${fld('ieTerms', 'Betalningsvillkor, dagar', x.terms, { attr: 'class="mono" inputmode="numeric"', hint: 'Förfaller …', hid: 'ieDue' })}
-   ${fld('ieOur', 'Vår referens', x.ourRef)}
+   ${fld('ieOur', 'Vår referens', x.ourRef)}${fld('iePer', 'Avser period', x.perTxt || '', { attr: `autocomplete="off" placeholder="${x.period ? esc(invPerLabel(x.period.from, x.period.to)) : ''}"` })}
    <div class="fld"><label for="ieMode">Moms</label><select id="ieMode">${INV_MODES.map(([v, l]) => `<option value="${esc(v)}" ${invMode(x) === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="fld-hint" id="ieModeH"></span></div>
    ${fld('ieVat', 'Momssats, %', fhs(+x.vat || 0), { attr: `class="mono" inputmode="decimal" ${invMode(x) === 'se' ? '' : 'disabled'}`, hint: '', hid: 'ieVatH' })}
    <h3 class="dsub fld full">Rader</h3>${per}
@@ -9043,7 +9180,7 @@ function invEdRead() {
   const x = invEdX(), F = $('#ieForm'); if (!x || !F) return x;
   const g = id => $('#' + id)?.value ?? '';
   Object.assign(x.buyer, { name: g('ieName').trim(), orgNr: g('ieOrg').trim(), address: g('ieAddr').replace(/\s+$/, ''), vatNo: g('ieBVat').trim().toUpperCase(), ref: g('ieRef').trim() });
-  x.ourRef = g('ieOur').trim(); x.msg = g('ieMsg').replace(/\s+$/, '');
+  x.ourRef = g('ieOur').trim(); if (g('iePer').trim()) x.perTxt = g('iePer').trim(); else delete x.perTxt; x.msg = g('ieMsg').replace(/\s+$/, '');
   if (/^\d{4}-\d{2}-\d{2}$/.test(g('ieDate'))) x.issued = g('ieDate');
   const t = Math.floor(pNum(g('ieTerms'))); if (t >= 0 && t <= 365) x.terms = t;
   const md = g('ieMode'); if (INV_MODES.some(m => m[0] === md)) x.vatMode = md;
@@ -9118,7 +9255,7 @@ async function invIssueFlow(prep) {
     if (x.kind === 'invoice' && x.spans?.length) x.spans = x.spans.flatMap(s => proj(s.pid) ? hdNew(s) : [s]);
     HOPS = [];
     if (x.kind === 'invoice') { const L = (x.spans || []).filter(s => proj(s.pid)), Q = (x.parts || []).filter(q => proj(q.pid)), ids = [...new Set([...L, ...Q].map(s => s.pid))], cs = [...new Set(ids.map(p => proj(p).customerId || ''))];
-      if (L.length || Q.length) repAdd(repMake({ parts: Q, kind: 'invoice', sel: ids.length === 1 ? 'p:' + ids[0] : cs.length === 1 && cs[0] ? 'c:' + cs[0] : 'all', from: x.period?.from || L.reduce((m, s) => s.from < m ? s.from : m, L[0]?.from || x.issued), to: x.period?.to || L.reduce((m, s) => s.to > m ? s.to : m, L[0]?.to || x.issued), spans: L, inv: x.id, opt: { rows: true, lay: 'rows', money: true } })); }
+      if (L.length || Q.length) repAdd(repMake({ parts: Q, kind: 'invoice', sel: ids.length === 1 ? 'p:' + ids[0] : cs.length === 1 && cs[0] ? 'c:' + cs[0] : 'all', from: x.period?.from || L.reduce((m, s) => s.from < m ? s.from : m, L[0]?.from || x.issued), to: x.period?.to || L.reduce((m, s) => s.to > m ? s.to : m, L[0]?.to || x.issued), spans: L, inv: x.id, per: x.perTxt, opt: { rows: true, lay: 'rows', money: true } })); }
     for (const s of x.spans || []) if (proj(s.pid)) hdSet(s.pid, s.from, s.to, true, spOf(s));
     for (const s of x.unlock || []) if (proj(s.pid)) hdOff(s.pid, s.from, s.to, spOf(s));
     if (x.freeParts) for (const r of REPS().filter(r => r.inv === x.credits)) repFreeParts(r.id);
@@ -9147,7 +9284,7 @@ function invCreditGo() {
   invIssueFlow(() => {
     const o = INVS().find(i => i.id === id); if (!o || o.status !== 'issued') return null;
     if (invCreditOf(o)) { toast(`Faktura ${o.num} är redan krediterad`); return null; }
-    const cr = { id: 'f' + uid(), kind: 'credit', status: 'draft', created: new Date().toISOString(), by: me(), dev: devId(), issued: today(), terms: 0, credits: o.id, creditsNum: o.num, creditsDate: o.issued, buyer: { ...o.buyer }, ourRef: o.ourRef, msg: '', period: o.period, lines: o.lines.map(l => ({ ...l, qty: -l.qty, amount: -l.amount })), ...(o.vatMode ? { vatMode: o.vatMode } : {}), vat: o.vat, spans: [], ...(unlock && invUnlockOf(o).length ? { unlock: invUnlockOf(o) } : {}), ...(unlock && o.parts?.length ? { freeParts: true } : {}) };
+    const cr = { id: 'f' + uid(), kind: 'credit', status: 'draft', created: new Date().toISOString(), by: me(), dev: devId(), issued: today(), terms: 0, credits: o.id, creditsNum: o.num, creditsDate: o.issued, buyer: { ...o.buyer }, ourRef: o.ourRef, msg: '', period: o.period, ...(o.perTxt ? { perTxt: o.perTxt } : {}), lines: o.lines.map(l => ({ ...l, qty: -l.qty, amount: -l.amount })), ...(o.vatMode ? { vatMode: o.vatMode } : {}), vat: o.vat, spans: [], ...(unlock && invUnlockOf(o).length ? { unlock: invUnlockOf(o) } : {}), ...(unlock && o.parts?.length ? { freeParts: true } : {}) };
     INVS().push(cr); return cr;
   });
 }
@@ -9177,7 +9314,7 @@ function invPdf(x, draft) {
   const fx = W / 2 + 30; let yr = y0;
   for (const [k, v] of facts) { pdf.text(fx, yr, k, { size: 8.5, color: MUTED }); pdf.text(W - M, yr, String(v), { size: 9.5, bold: k.endsWith('nummer'), align: 'right' }); yr += 14; }
   doc.y = Math.max(yl, yr) + 18;
-  const intro = [credit ? `Kreditering av faktura ${x.creditsNum} daterad ${x.creditsDate}.` : '', x.period ? `Avser perioden ${invPerLabel(x.period.from, x.period.to).toLowerCase()}.` : '', x.msg || ''].filter(Boolean);
+  const intro = [credit ? `Kreditering av faktura ${x.creditsNum} daterad ${x.creditsDate}.` : '', x.perTxt ? `Avser: ${String(x.perTxt).replace(/\.$/, '')}.` : x.period ? `Avser perioden ${invPerLabel(x.period.from, x.period.to).toLowerCase()}.` : '', x.msg || ''].filter(Boolean);
   for (const t of intro) for (const w of pdf.wrap(t, 9.5, false, doc.w)) { doc.ensure(13); pdf.text(M, doc.y, w, { size: 9.5 }); doc.y += 13; }
   if (intro.length) doc.y += 8;
   pdfTable(doc, [{ h: 'Beskrivning', wrap: true }, { h: 'Antal', w: 52, align: 'right' }, { h: 'Enhet', w: 40 }, { h: 'À-pris', w: 76, align: 'right' }, { h: 'Belopp', w: 86, align: 'right' }], x.lines.filter(l => l.text || l.amount).map(l => [l.text, fq(l.qty), l.unit || '', fkr2(l.price), fkr2(l.amount)]), { size: 9 });
@@ -9643,15 +9780,27 @@ Object.assign(A, {
   custDelete: () => { const c = cust(st.editCust); if (R().projects.some(p => p.customerId === c.id)) return; R().customers = R().customers.filter(x => x.id !== c.id); if (st.cid === c.id) st.cid = null; save(); closeDlg(); renderMain(); toast(`${c.name} är borttagen`); },
   pf: el => { st.pf = el.dataset.f; renderMain(); },
   projEdit: el => { closeFloating(); projDlg(el.dataset.p); },
+  custPick: el => { closeFloating(); custPickDlg(el.dataset.p); },
+  custLink: el => { closeFloating(); custLinkDlg(el.dataset.c); },
   pjAddTask: () => { const P = proj(st.editProj), ul = $('#pjTasks'); ul.insertAdjacentHTML('beforeend', taskRowHtml(P, { name: '', billable: !$('#pjInt')?.checked, absence: 'other' })); $('.tk-row:last-child .tk-name', ul).focus(); },
   pjTaskX: el => { const li = el.closest('.tk-row'); if (!el.dataset.ht) { li.remove(); return; } const a = !li.dataset.arch; li.dataset.arch = a ? '1' : ''; li.classList.toggle('arch', a); el.innerHTML = ic(a ? 'sample' : 'hide'); el.title = a ? 'Återställ uppgiften' : 'Arkivera – uppgiften har tid och tas inte bort'; },
   projDelete: () => { const P = proj(st.editProj); if (hasTime(P.id) || hasParts(P)) return; R().projects = R().projects.filter(p => p !== P); if (st.pid === P.id) st.pid = null; save(); closeDlg(); renderMain(); toast(`${P.name} är borttaget`); },
-  repTab: el => { Object.assign(rep(), { tab: el.dataset.tab, hist: null, pop: false }); renderMain(); },
+  repTab: el => {
+    const r = rep(), to = el.dataset.tab, was = r.tab, v = invSel();
+    if (r.fp && proj(r.fp)) { if (to === 'invoice') v.sel = 'p:' + r.fp; else if (to === 'diary') r.pid = r.fp; }
+    else if (!simple()) {
+      // Projektet följer med mellan dagboken och underlaget. ivPid = projektet när man senast lämnade underlaget: samma projekt
+      // kvar i dagboken betyder att urvalet i underlaget (t.ex. en hel kund) ska stå kvar
+      if (was === 'invoice' && to === 'diary') { if (v.sel.startsWith('p:')) r.pid = v.sel.slice(2); r.ivPid = r.pid; }
+      if (was === 'diary' && to === 'invoice' && r.pid !== r.ivPid && proj(r.pid) && !proj(r.pid).internal) { const [from, t] = diaryPeriod(); Object.assign(v, { sel: 'p:' + r.pid, custom: true, from, to: t, show: 'open' }); r.ivPid = r.pid; }
+    }
+    Object.assign(r, { tab: to, hist: null, pop: false }); renderMain();
+  },
   repYear: el => { rep().year += +el.dataset.d; renderMain(); },
   moCell: (el, ev) => { if (el.tagName === 'TR' && !$('#menu').hidden) { closeFloating(); return; } moMenu(el, ev); },
   moRow: (el, ev) => { if (!$('#menu').hidden) { closeFloating(); return; } moRowMenu(el, ev); },
   dlDiary: el => { closeFloating(); const r = rep(); if (el.dataset.p) downloadDiary(el.dataset.p, `${el.dataset.ym}-01`, ymLast(el.dataset.ym), r.amount, r.budget); else { const [f, t] = diaryPeriod(); downloadDiary(r.pid, f, t, r.amount, r.budget); } },
-  showDiary: el => { closeFloating(); if (simple()) { const v = invSel(); rep().tab = 'invoice'; Object.assign(v, { sel: 'p:' + el.dataset.p, rows: true, show: 'open' }); if (el.dataset.ym) { v.custom = false; v.ym = el.dataset.ym; } st.page = 'rapporter'; st.pid = null; st.cid = null; render(); return; } Object.assign(rep(), { tab: 'diary', pid: el.dataset.p, ym: el.dataset.ym, custom: false }); if (st.page !== 'rapporter') { st.page = 'rapporter'; st.pid = null; st.cid = null; render(); $('#main').scrollTop = 0; } else renderMain(); },
+  showDiary: el => { closeFloating(); if (st.page !== 'rapporter') repFocusFrom(); if (simple()) { const v = invSel(); rep().tab = 'invoice'; Object.assign(v, { sel: 'p:' + el.dataset.p, rows: true, show: 'open' }); if (el.dataset.ym) { v.custom = false; v.ym = el.dataset.ym; } st.page = 'rapporter'; st.pid = null; st.cid = null; render(); return; } Object.assign(rep(), { tab: 'diary', pid: el.dataset.p, ym: el.dataset.ym, custom: false }); if (st.page !== 'rapporter') { st.page = 'rapporter'; st.pid = null; st.cid = null; render(); $('#main').scrollTop = 0; } else renderMain(); },
   handle: el => { closeFloating(); handleAsk(el.dataset.p, ...hdPer(el)); },
   forceHandle: el => doHandle(el.dataset.p, ...hdPer(el)),
   unhandle: el => { closeFloating(); doUnhandle(el.dataset.p, ...hdPer(el), false, spFrom(el)); },
@@ -9674,9 +9823,9 @@ Object.assign(A, {
   invHandle: () => invHandleAsk(),
   invHandleDo: () => invHandleDo(),
   ivMonth: el => { perStep(invSel(), invPeriod(), +el.dataset.d); renderMain(); },
-  ivPick: el => { Object.assign(invSel(), { sel: el.dataset.s, show: 'open' }); renderMain(); },
+  ivPick: el => { Object.assign(invSel(), { sel: el.dataset.s, show: 'open' }); renderMain(); renderPanel(); },
   ivSuggest: el => { const t = today(); Object.assign(invSel(), { sel: el.dataset.s, custom: true, from: el.dataset.from < t ? el.dataset.from : t, to: t, old: true, show: 'open' }); renderMain(); renderPanel(); },
-  showInvoice: el => { closeFloating(); const r = rep(); r.tab = 'invoice'; const v = invSel(); v.show = 'open'; if (el.dataset.s) v.sel = el.dataset.s; if (el.dataset.ym) { v.custom = false; v.ym = el.dataset.ym; } if (st.page !== 'rapporter') { st.page = 'rapporter'; st.pid = null; st.cid = null; render(); $('#main').scrollTop = 0; } else renderMain(); }
+  showInvoice: el => { closeFloating(); if (st.page !== 'rapporter') repFocusFrom(); const r = rep(); r.tab = 'invoice'; const v = invSel(); v.show = 'open'; if (el.dataset.s) v.sel = el.dataset.s; if (el.dataset.ym) { v.custom = false; v.ym = el.dataset.ym; } if (st.page !== 'rapporter') { st.page = 'rapporter'; st.pid = null; st.cid = null; render(); $('#main').scrollTop = 0; } else renderMain(); }
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
@@ -9702,9 +9851,10 @@ document.addEventListener('change', ev => {
   if (t.matches('#wzForm [data-w]')) { wizCollect(); if (t.dataset.w === 'emp' || t.dataset.w === 'team' || t.dataset.w === 'savedVac' || t.dataset.w === 'vacStart' || t.dataset.w === 'inv') { if (t.dataset.w === 'team' || t.dataset.w === 'vacStart') { wizRender(); return; } wizSync(); } return; }
   if (t.id === 'cuInvTog') { $('#cuInvF').hidden = !t.checked; if (t.checked) $('#cuInv').focus(); return; }
   if (t.id === 'pjInt') { syncProjDlg(); return; }
-  if (st.rep?.inv && ['ivS', 'ivM', 'ivCustom', 'ivFrom', 'ivTo', 'ivOld', 'ivRows', 'ivLay', 'ivEmpty', 'ivAmt', 'ivPrev', 'ivShow', 'ivFixT'].includes(t.id)) {
+  if (st.rep?.inv && ['ivS', 'ivM', 'ivCustom', 'ivFrom', 'ivTo', 'ivOld', 'ivRows', 'ivLay', 'ivEmpty', 'ivAmt', 'ivPrev', 'ivShow', 'ivFixT', 'ivHrs'].includes(t.id)) {
     const v = st.rep.inv;
     if (t.id === 'ivFixT') v.fixT = t.checked;
+    if (t.id === 'ivHrs') v.hrs = t.value;
     if (t.id === 'ivShow') v.show = t.value;
     if (t.id === 'ivPrev') v.prev = t.checked;
     if ((t.id === 'ivFrom' || t.id === 'ivTo') && t.value) { perSet(v, invPeriod(), t.id === 'ivFrom' ? 'from' : 'to', t.value); renderMain(); return; }
@@ -10016,7 +10166,7 @@ function shGoto(p) {
   return { html: `Enter öppnar <b>${ymLabel(ym).toLowerCase()}</b> i tidbokens månadsvy`, run: () => { st.view = 'month'; st.month = ym; st.sel = null; st.selDay = null; shPage('tid'); } };
 }
 // Byt sida. Tidboken behåller den markering som anropet satt.
-function shPage(pg) { st.page = pg; st.pid = null; st.cid = null; if (pg !== 'tid') { st.sel = null; st.selDay = null; } $('#org').hidden = true; closeDlg(); queueMicrotask(layoutPanel); render(); $('#main').scrollTop = 0; }
+function shPage(pg) { repUnfocus(); st.page = pg; st.pid = null; st.cid = null; if (pg !== 'tid') { st.sel = null; st.selDay = null; } $('#org').hidden = true; closeDlg(); queueMicrotask(layoutPanel); render(); $('#main').scrollTop = 0; }
 function shGotoDay(d) { st.sel = null; st.week = monday(d); st.day = d; if (st.view === 'month') st.month = ymOf(d); st.selDay = st.view === 'day' ? null : d; shPage('tid'); }
 const needP = (what = 'projektet') => ({ info: true, html: `Skriv ${what} – ett ord ur namnet, numret eller en förkortning. Namn med flera ord eller siffror kan skrivas inom citattecken.` });
 const noP = toks => ({ bad: true, html: `Hittar inget projekt som heter <b>${esc(shJoin(toks))}</b>. <b>proj ${esc(shJoin(toks))}</b> skapar det.` });
@@ -10134,7 +10284,7 @@ const SH = {
     const from = set.custom ? set.from : `${set.ym}-01`, to = set.custom ? set.to : ymLast(set.ym), d = invoiceData(sel, from, to, old);
     if (!d.any) return { info: true, html: `${B(invName(sel))} har ingen öppen debiterbar tid ${per.kind === 'open' ? '' : 'till och med ' + esc(dYear(to))}.` };
     const verb = f.dl ? `laddar ner (${csv ? 'CSV' : 'PDF'})` : 'visar';
-    return { html: `Enter ${verb} ${simple() ? 'öppen tid' : 'fakturaunderlaget'} för ${B(invName(sel))}, ${esc(d.label.replace(/^[A-ZÅÄÖ]/, c => c.toLowerCase()))} – ${fh(d.hours)} h, ${fkr(d.amount)} exkl. moms${d.miss ? ` · <span class="sh-warn">${d.miss} utan anteckning</span>` : ''}`,
+    return { html: `Enter ${verb} fakturaunderlaget för ${B(invName(sel))}, ${esc(d.label.replace(/^[A-ZÅÄÖ]/, c => c.toLowerCase()))} – ${fh(d.hours)} h, ${fkr(d.amount)} exkl. moms${d.miss ? ` · <span class="sh-warn">${d.miss} utan anteckning</span>` : ''}`,
       run: () => { const R0 = rep(); R0.tab = 'invoice'; Object.assign(invSel(), set, { sel, old, show: 'open' }); if (f.dl) { if (st.page === 'rapporter') renderMain(); return invDownload(csv ? 'csv' : 'pdf'); } shPage('rapporter'); } };
   },
   pers(a) {
@@ -10593,7 +10743,7 @@ if (/[?&]test\b/.test(location.search)) window.SISYFOS = { get S() { return S; }
   who, viewing, isAdm, asPick, wkChecked, openWeeksOf, repriceOrders, repricePrune, eRate, monday, today, live, mine, priceGate, closeDlg, alertsHtml, budgetPct, get E() { return E; },
   orphanFix, proj, taskOf, parseQuick, r2, invCalc, keyFp, keyFpOk, kdfOk, keyProof, shRefHtml, restoreRow, removeRowData, invUnlockOf, spanMinus, hdSet, invNewFromBasis, invEdRead, orgOverlay, get IDX() { return IDX; },
   joinPlan, withBook, verCheck, verNewer, verAgain: () => { verNext = 0; return verCheck(); }, unsyncSince, webState, webWhy,
-  bookFacts, replaceAsk, invDedupe, tidyBook, int, renumShow, webSaveText, periodLabel, pEs, billable, amountOf, prevRows, invPeriod, diaryPeriod, REPS, repGet, repData, repFor, repSig, repLoose, repAll, repMake, repDownload, joinDlg, bcOld, hdList, hdNew, hdOff, hdCover, hdMo, kl, eKl, isFix, workOf, inBud, used, pMoney, openSplit, openParts, waitList, partRep, repParts, planCalc, planRows, planOpen, planPaid, planRep, planWarn, planSet, planDlg, planPartDlg, ataList, ataPdf, ataDlg, ataDedupe, repKeep, invBasis, matchTarget, handleAsk, projPageHtml, invPreview, diaryPreview };
+  bookFacts, replaceAsk, invDedupe, tidyBook, int, renumShow, webSaveText, periodLabel, pEs, billable, amountOf, prevRows, invPeriod, diaryPeriod, REPS, repGet, repData, repFor, repSig, repLoose, repAll, repMake, repDownload, joinDlg, bcOld, hdList, hdNew, hdOff, hdCover, hdMo, kl, eKl, isFix, workOf, inBud, used, pMoney, openSplit, openParts, waitList, partRep, repParts, planCalc, planRows, planOpen, planPaid, planRep, planWarn, planSet, planDlg, planPartDlg, ataList, ataPdf, ataDlg, ataDedupe, repKeep, invBasis, matchTarget, handleAsk, projPageHtml, invPreview, diaryPreview, shareOut, payT, bareCust, setMode };
 })();
 </script>
 </body>
